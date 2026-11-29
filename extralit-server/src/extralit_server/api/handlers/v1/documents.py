@@ -150,9 +150,11 @@ async def get_document(
     )
 
     if not documents:
+        filters = {"id": id, "pmid": pmid, "doi": doi, "reference": reference}
+        criteria = ", ".join(f"{key}={value}" for key, value in filters.items() if value)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No documents found with reference {reference}",
+            detail=f"No documents found with {criteria}",
         )
 
     # TODO disable due to CORS restrictions from frontend
