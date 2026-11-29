@@ -1,10 +1,19 @@
 from collections.abc import AsyncGenerator
+from pathlib import Path
 
 import pytest
 import pytest_asyncio
 
 from extralit_server.search_engine import ElasticSearchEngine, OpenSearchEngine
 from extralit_server.settings import settings
+
+
+def pytest_collection_modifyitems(items):
+    # The hook sees every collected item, not only this directory's.
+    here = Path(__file__).parent
+    for item in items:
+        if here in item.path.parents:
+            item.add_marker(pytest.mark.slow)
 
 
 @pytest.fixture

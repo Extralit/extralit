@@ -134,7 +134,8 @@ dev = [
 ]
 
 [tool.pytest.ini_options]
-addopts = "--tb=short -q -p no:warnings"
+addopts = "--tb=short -q -p no:warnings -m 'not slow'"
+markers = ["slow: needs a live Elasticsearch/OpenSearch and leaves indexes behind; CI runs them with `-m \"\"`"]
 log_format = "%(asctime)s %(name)s %(levelname)s %(message)s"
 log_date_format = "%Y-%m-%d %H:%M:%S"
 testpaths = ["tests"]
