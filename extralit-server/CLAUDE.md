@@ -21,7 +21,8 @@ uv run alembic -c src/extralit_server/alembic.ini upgrade head  # Run database m
 ## Testing
 
 ```bash
-uv run pytest tests --disable-warnings                         # Run all tests
+uv run pytest tests --disable-warnings                         # All but `slow` (live search engine) tests
+uv run pytest tests -m "" --disable-warnings                   # Also `slow` tests, as CI runs them
 uv run pytest tests --disable-warnings --cov=extralit_server   # Run tests with coverage
 uv run ruff check                                              # Ruff linting
 ```
