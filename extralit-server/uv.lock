@@ -1303,7 +1303,7 @@ requires-dist = [
     { name = "pyyaml", specifier = ">=6.0.4,<6.1.0" },
     { name = "rich", specifier = "!=13.1.0" },
     { name = "rq", specifier = ">=3.0.0" },
-    { name = "social-auth-core", specifier = ">=6.2.0" },
+    { name = "social-auth-core", specifier = ">=7.2.0" },
     { name = "sqlalchemy", specifier = ">=2.1.9" },
     { name = "standardwebhooks", specifier = ">=1.3.0" },
     { name = "tenacity", specifier = ">=9.1.2" },
