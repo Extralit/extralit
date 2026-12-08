@@ -115,14 +115,14 @@ $tooltip-border-radius: $border-radius-s;
 }
 
 %triangle-left {
-  left: calc(100% + $tooltip-triangle-size/2);
+  left: calc(100% + $tooltip-triangle-size / 2);
   top: 50%;
   transform: translateY(-50%);
   @include triangle(left, $tooltip-triangle-size, $tooltip-triangle-size, $tooltip-bg);
 }
 
 %triangle-right {
-  right: calc(100% + $tooltip-triangle-size/2);
+  right: calc(100% + $tooltip-triangle-size / 2);
   top: 50%;
   transform: translateY(-50%);
   @include triangle(right, $tooltip-triangle-size, $tooltip-triangle-size, $tooltip-bg);

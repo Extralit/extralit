@@ -2,11 +2,11 @@
   <div class="export-to-hub" @keydown.stop="">
     <BaseButton
       class="primary export-to-hub__button"
+      :loading="isExporting"
+      :disabled="isExporting"
       @mousedown.prevent="openDialog"
       @mouseenter="openDialogOnHover"
       @mouseleave="closeDialogOnLeave"
-      :loading="isExporting"
-      :disabled="isExporting"
     >
       <svgicon class="export-to-hub__button__icon" name="export" />
       <span class="export-to-hub__button__text">{{ $t("button.exportToHub") }}</span>
@@ -33,33 +33,33 @@
             v-text="exportToHubForm.isPrivate ? $t('exportToHub.private') : $t('exportToHub.public')"
           />
         </div>
-        <form v-else @submit.prevent="exportToHub" class="export-to-hub__form">
+        <form v-else class="export-to-hub__form" @submit.prevent="exportToHub">
           <h2 class="export-to-hub__title" v-text="$t('exportToHub.dialogTitle')" />
 
           <div class="export-to-hub__form__dataset">
             <div class="export-to-hub__form__group --small">
               <div class="export-to-hub__label">
-                <label v-text="$t('owner')" for="owner" />
+                <label for="owner" v-text="$t('owner')" />
                 <BaseIconWithBadge
-                  class="export-to-hub__label__info"
-                  icon="info"
-                  icon-color="var(--fg-tertiary)"
                   v-tooltip="{
                     content: $t('exportToHub.ownerTooltip'),
                   }"
+                  class="export-to-hub__label__info"
+                  icon="info"
+                  icon-color="var(--fg-tertiary)"
                   role="tooltip"
                   :aria-label="$t('exportToHub.ownerTooltip')"
                 />
               </div>
               <input
                 id="owner"
-                type="text"
                 v-model="exportToHubForm.orgOrUsername"
+                type="text"
                 class="input"
-                @blur="validateForm('orgOrUsername')"
-                @input="validateForm('orgOrUsername')"
                 :placeholder="$t('owner')"
                 aria-required="true"
+                @blur="validateForm('orgOrUsername')"
+                @input="validateForm('orgOrUsername')"
               />
             </div>
             <span aria-hidden="true" class="export-to-hub__form__separator" v-text="'/'" />
@@ -67,46 +67,46 @@
               <label for="datasetName">Dataset name</label>
               <input
                 id="datasetName"
-                type="text"
                 v-model="exportToHubForm.datasetName"
+                type="text"
                 class="input"
                 :placeholder="$t('datasetCreation.datasetName')"
+                aria-required="true"
                 @blur="validateForm('datasetName')"
                 @input="validateForm('datasetName')"
-                aria-required="true"
               />
             </div>
           </div>
 
           <div class="export-to-hub__form__group">
             <div class="export-to-hub__label">
-              <label v-text="$t('hfToken')" for="hfToken" />
+              <label for="hfToken" v-text="$t('hfToken')" />
               <BaseIconWithBadge
-                class="export-to-hub__label__info"
-                icon="info"
-                icon-color="var(--fg-tertiary)"
                 v-tooltip="{
                   content: $t('exportToHub.tokenTooltip'),
                 }"
+                class="export-to-hub__label__info"
+                icon="info"
+                icon-color="var(--fg-tertiary)"
                 role="tooltip"
                 :aria-label="$t('exportToHub.tokenTooltip')"
               />
             </div>
             <input
               id="hfToken"
+              v-model="exportToHubForm.hfToken"
               class="input"
               type="password"
               autocomplete="one-time-code"
-              v-model="exportToHubForm.hfToken"
               :placeholder="$t('hfToken')"
+              aria-required="true"
               @blur="validateForm('hfToken')"
               @input="validateForm('hfToken')"
-              aria-required="true"
             />
           </div>
 
           <div class="export-to-hub__form__group">
-            <BaseSwitch class="export-to-hub__form__switch" v-model="exportToHubForm.isPrivate">{{
+            <BaseSwitch v-model="exportToHubForm.isPrivate" class="export-to-hub__form__switch">{{
               $t("private")
             }}</BaseSwitch>
           </div>
@@ -132,6 +132,9 @@ export default {
       required: true,
     },
   },
+  setup(props) {
+    return useExportToHubViewModel(props);
+  },
   methods: {
     closeMiddleware(e) {
       if (e.target.closest(".fixed-tooltip")) {
@@ -139,9 +142,6 @@ export default {
       }
       return true;
     },
-  },
-  setup(props) {
-    return useExportToHubViewModel(props);
   },
 };
 </script>
@@ -198,7 +198,7 @@ export default {
       display: flex;
       flex-direction: column;
       width: 100%;
-      gap: calc($base-space/2);
+      gap: calc($base-space / 2);
       &.--small {
         max-width: 30%;
       }

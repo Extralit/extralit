@@ -39,8 +39,8 @@
         <BaseButton
           variant="outline"
           :disabled="currentPage <= 1"
-          @click="goToPage(currentPage - 1)"
           class="pagination-btn"
+          @click="goToPage(currentPage - 1)"
         >
           Previous
         </BaseButton>
@@ -50,8 +50,8 @@
             v-for="page in visiblePages"
             :key="page"
             :variant="page === currentPage ? 'primary' : 'outline'"
-            @click="goToPage(page)"
             class="page-btn"
+            @click="goToPage(page)"
           >
             {{ page }}
           </BaseButton>
@@ -60,8 +60,8 @@
         <BaseButton
           variant="outline"
           :disabled="currentPage >= historyData.pages"
-          @click="goToPage(currentPage + 1)"
           class="pagination-btn"
+          @click="goToPage(currentPage + 1)"
         >
           Next
         </BaseButton>
@@ -102,6 +102,10 @@ export default {
   },
 
   emits: ["view-details", "close"],
+
+  setup(props) {
+    return useImportHistoryListViewModel(props);
+  },
 
   data() {
     return {
@@ -348,10 +352,6 @@ export default {
       this.$emit("close");
     },
   },
-
-  setup(props) {
-    return useImportHistoryListViewModel(props);
-  },
 };
 </script>
 
@@ -497,7 +497,7 @@ export default {
     }
 
     .view-details-btn {
-      padding: calc($base-space/2) $base-space;
+      padding: calc($base-space / 2) $base-space;
       background: var(--bg-action);
       color: white;
       border: none;
@@ -538,7 +538,7 @@ export default {
     gap: $base-space;
 
     .pagination-btn {
-      padding: calc($base-space/2) $base-space;
+      padding: calc($base-space / 2) $base-space;
       font-size: 0.9rem;
     }
 
@@ -547,7 +547,7 @@ export default {
       gap: calc($base-space / 2);
 
       .page-btn {
-        padding: calc($base-space/2) $base-space;
+        padding: calc($base-space / 2) $base-space;
         font-size: 0.9rem;
         min-width: 36px;
         text-align: center;
