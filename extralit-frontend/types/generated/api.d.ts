@@ -1545,7 +1545,10 @@ export interface components {
         };
         /** Body_put_file_file__workspace___object__post */
         Body_put_file_file__workspace___object__post: {
-            /** File */
+            /**
+             * File
+             * Format: binary
+             */
             file: string;
         };
         /**
