@@ -16,7 +16,7 @@ dynamic = ["version"]
 dependencies = [
     "httpx>=0.26.0",
     "pydantic>=2.14.4, <3.0.0",
-    "huggingface_hub>=2.3.0",
+    "huggingface_hub>=2.5.0",
     "tqdm>=4.60.0",
     "rich>=10.0.0",
     "datasets>=5.2.0,<6",
@@ -114,7 +114,7 @@ dev = [
     "CairoSVG >= 2.9.1",
     "mknotebooks >= 0.8.0",
     "pytest-retry>=1.5",
-    "ty>=0.0.107",
+    "ty>=0.0.113",
 ]
 
 [tool.uv]
@@ -127,7 +127,7 @@ constraint-dependencies = [
     "filelock>=3.20.3",
     "fsspec>=2026.6.0",
     "gitpython>=3.1.60",
-    "huggingface-hub>=2.4.0",
+    "huggingface-hub>=2.5.0",
     "idna>=3.15",
     "mistune>=3.3.0",
     "multidict>=6.9.1",
