@@ -46,7 +46,7 @@
     "@tiptap/vue-3": "^3.34.0",
     "@vueuse/core": "^15.0.0",
     "axios": "^1.21.1",
-    "dompurify": "^3.4.18",
+    "dompurify": "^3.5.0",
     "fit-curve": "^0.2.0",
     "highlight.js": "^11.12.0",
     "interactjs": "^1.10.28",
