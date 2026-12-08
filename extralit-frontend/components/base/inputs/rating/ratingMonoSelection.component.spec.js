@@ -1,4 +1,5 @@
 import { shallowMount } from "@vue/test-utils";
+import { reactive } from "vue";
 import RatingMonoSelectionComponent from "./RatingMonoSelection.component";
 
 let wrapper = null;
@@ -11,13 +12,14 @@ const options = {
     },
   },
   props: {
-    modelValue: [
+    // VTU >=2.6 no longer makes object props deeply reactive; the component mutates them via v-model.
+    modelValue: reactive([
       { id: "helpfulness_reply_1_1", value: 1, text: 1, isSelected: false },
       { id: "helpfulness_reply_1_2", value: 2, text: 2, isSelected: false },
       { id: "helpfulness_reply_1_3", value: 3, text: 3, isSelected: false },
       { id: "helpfulness_reply_1_4", value: 4, text: 4, isSelected: false },
       { id: "helpfulness_reply_1_5", value: 5, text: 5, isSelected: false },
-    ],
+    ]),
   },
 };
 beforeEach(() => {

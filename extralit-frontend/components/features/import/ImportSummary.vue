@@ -91,7 +91,7 @@
         <p class="retry-description">
           You can retry failed imports by fixing the issues and running the import process again.
         </p>
-        <BaseButton variant="outline" @click="retryFailedImports" :disabled="isRetrying">
+        <BaseButton variant="outline" :disabled="isRetrying" @click="retryFailedImports">
           {{ isRetrying ? "Retrying..." : "Retry Failed Imports" }}
         </BaseButton>
       </div>
@@ -122,12 +122,12 @@
 
     <!-- Action Buttons -->
     <div class="summary-actions">
-      <BaseButton variant="outline" @click="viewImportLog" class="action-button">
+      <BaseButton variant="outline" class="action-button" @click="viewImportLog">
         <BaseIcon icon-name="document" />
         View Import Log
       </BaseButton>
 
-      <BaseButton variant="primary" @click="returnToLibrary" class="action-button primary-action">
+      <BaseButton variant="primary" class="action-button primary-action" @click="returnToLibrary">
         <BaseIcon icon-name="external-link" />
         Return to Library
       </BaseButton>
@@ -451,7 +451,7 @@ export default {
       .section-count {
         font-weight: 700;
         font-size: 1.1rem;
-        padding: calc($base-space/2) $base-space;
+        padding: calc($base-space / 2) $base-space;
         border-radius: $border-radius;
         background: var(--bg-solid-grey-3);
         color: var(--fg-primary);
@@ -529,7 +529,7 @@ export default {
       }
 
       .retry-button {
-        padding: calc($base-space/2) $base-space;
+        padding: calc($base-space / 2) $base-space;
         background: var(--bg-action);
         color: white;
         border: none;

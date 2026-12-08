@@ -1,19 +1,19 @@
 <template>
-  <div class="pagination" v-if="records.hasRecordsToAnnotate">
+  <div v-if="records.hasRecordsToAnnotate" class="pagination">
     <PageSizeSelector
       v-if="isBulkMode"
-      :options="recordCriteria.page.options"
       v-model="recordCriteria.page.client.many"
+      :options="recordCriteria.page.options"
     />
     <span class="pagination__info">
       <span aria-label="Current Record">{{ currentPage }}</span>
-      <span class="pagination__info--bulk" v-if="isBulkMode">
+      <span v-if="isBulkMode" class="pagination__info--bulk">
         -
         {{ currentPageEnd }}</span
       >
       <span aria-label="Total Records">of {{ records.total }}</span>
     </span>
-    <Pagination :recordCriteria="recordCriteria" :total="records.total" />
+    <Pagination :record-criteria="recordCriteria" :total="records.total" />
   </div>
 </template>
 
@@ -27,6 +27,9 @@ export default {
       type: Object,
       required: true,
     },
+  },
+  setup() {
+    return usePaginationFeedbackTaskViewModel();
   },
   computed: {
     isBulkMode() {
@@ -44,9 +47,6 @@ export default {
       return this.recordCriteria.committed.page.client.many;
     },
   },
-  setup() {
-    return usePaginationFeedbackTaskViewModel();
-  },
 };
 </script>
 
@@ -59,7 +59,7 @@ export default {
   align-items: center;
   &__info {
     @include font-size(13px);
-    gap: calc($base-space/2);
+    gap: calc($base-space / 2);
     display: flex;
     align-items: center;
     flex-direction: row;
@@ -68,7 +68,7 @@ export default {
     &--bulk {
       align-items: center;
       display: flex;
-      gap: calc($base-space/2);
+      gap: calc($base-space / 2);
     }
   }
 }

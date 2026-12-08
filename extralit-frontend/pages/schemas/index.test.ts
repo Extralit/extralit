@@ -17,6 +17,17 @@ vi.mock("~/composables/useEnsureWorkspaces", () => ({
   useEnsureWorkspaces: vi.fn(() => ({ ensureWorkspaces: vi.fn(async () => {}), selectedWorkspace: ref(null) })),
 }));
 
+// Nuxt >=4.7 compiles template <NuxtLink> into an inline anchor vnode that skips test-utils stubs
+// and needs a Nuxt app; route it back through Vue's createVNode so the NuxtLink stub applies.
+vi.mock("#app/components/nuxt-link", async (importOriginal) => {
+  const { createVNode, createBlock } = await import("vue");
+  return {
+    ...(await importOriginal<object>()),
+    createNuxtLinkVNode: createVNode,
+    createNuxtLinkBlock: createBlock,
+  };
+});
+
 const SCHEMA = new Schema("s-1", "sample_size", "published", "w-1", "v-1", {}, "2026-01-01", "2026-01-01");
 
 // InternalPage is a layout wrapper; render its header + page-content slots so the page body

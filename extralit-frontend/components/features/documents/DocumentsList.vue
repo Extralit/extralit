@@ -23,7 +23,7 @@
             <h3 class="document-group__reference">
               {{ group.reference || "No Reference" }}
             </h3>
-            <div class="document-group__metadata" v-if="group.metadata">
+            <div v-if="group.metadata" class="document-group__metadata">
               <BaseTag
                 v-if="group.metadata.source"
                 :name="group.metadata.source"
@@ -72,16 +72,16 @@
                 <BaseButton
                   v-if="document.metadata"
                   class="document-action"
-                  @on-click="showDocumentMetadata(document)"
                   title="View Metadata"
+                  @on-click="showDocumentMetadata(document)"
                 >
                   <svgicon name="info" width="14" height="14" />
                 </BaseButton>
                 <BaseButton
                   v-if="document.url"
                   class="document-action"
-                  @on-click="openDocument(document)"
                   title="View Document"
+                  @on-click="openDocument(document)"
                 >
                   <svgicon name="external-link" width="14" height="14" />
                 </BaseButton>
@@ -304,7 +304,7 @@ export default {
 
 .document-action {
   &.button {
-    padding: calc($base-space/2);
+    padding: calc($base-space / 2);
     color: var(--fg-tertiary);
 
     &:hover {

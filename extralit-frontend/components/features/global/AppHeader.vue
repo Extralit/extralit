@@ -17,15 +17,15 @@
 import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 
 export default {
-  data() {
-    return {
-      headerHeight: null,
-    };
-  },
   props: {
     breadcrumbs: {
       type: Array as () => BreadcrumbItem[],
     },
+  },
+  data() {
+    return {
+      headerHeight: null,
+    };
   },
   methods: {
     onBreadcrumbAction(action) {
@@ -62,7 +62,7 @@ $header-button-color: #262a2e;
     @extend %has-tooltip--bottom;
     &:before,
     &:after {
-      margin-top: calc($base-space/2);
+      margin-top: calc($base-space / 2);
     }
   }
 }
