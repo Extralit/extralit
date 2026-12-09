@@ -1335,7 +1335,7 @@ wheels = [
 
 [[package]]
 name = "fastapi"
-version = "0.165.1"
+version = "0.165.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "annotated-doc" },
@@ -1346,9 +1346,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "typing-inspection" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/24/06/01d4248ce9aa478969328411e9028c04b07df549239f720457e0a3e8c7a7/fastapi-0.165.1.tar.gz", hash = "sha256:d8c10e536963d61a40379cc9e7e3dc677b4be27061aa4c8b5332dea7ec30c4a8", size = 558685, upload-time = "2026-12-03T13:11:39.62Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/c9/de721ad29209ed50c8a364d119462c02ff49e53c9116f31586f2b8443766/fastapi-0.165.2.tar.gz", hash = "sha256:ffafd88c235d7b710f37f4192ad1cb66ec893ca58dc4af7df7d40914ea703f16", size = 558982, upload-time = "2026-12-05T12:53:15.935Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5f/f7/7b5ee0a6b83e48196f2b7c7f407c917dbaa5996f37e91aa29e4c0f258fe7/fastapi-0.165.1-py3-none-any.whl", hash = "sha256:67064692e45839910709f7d39e1ebaafcc7af022e3b2e1d3a80eea6baceb3c8b", size = 159878, upload-time = "2026-12-03T13:11:38.202Z" },
+    { url = "https://files.pythonhosted.org/packages/47/8b/384714796410f3b953ecd5487ba70d0df8ee5dd9021dd9165e598f962e16/fastapi-0.165.2-py3-none-any.whl", hash = "sha256:152bb705f68001b485d84082cd542b33629515ec6c17038e4bc868581de8a8c1", size = 160295, upload-time = "2026-12-05T12:53:14.663Z" },
 ]
 
 [[package]]
@@ -2992,7 +2992,7 @@ wheels = [
 
 [[package]]
 name = "ocrmypdf"
-version = "17.15.0"
+version = "17.15.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fpdf2" },
@@ -3008,9 +3008,9 @@ dependencies = [
     { name = "typing-extensions", marker = "python_full_version < '3.13'" },
     { name = "uharfbuzz" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/eb/9d/2b7788bb7c41134130fa3e451892babca3745ee1ba529523a9ab64016d08/ocrmypdf-17.15.0.tar.gz", hash = "sha256:360d656e496e37530f3fc42ec46e8589e01c5fff87bfc20db46c8fa659efefe0", size = 7817675, upload-time = "2026-12-05T00:36:29.008Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/4d/98/f879434e6da569c1a7d006f1e66d1ceea3bebe917a87f8bafcfcbf1b5ab5/ocrmypdf-17.15.1.tar.gz", hash = "sha256:fc3cd70ef14bd4b555cd96debb2aabebb657b0b46067f447c2165f6d0a3ebd18", size = 7837845, upload-time = "2026-12-06T05:42:05.896Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6a/6f/3ab06e973534049eb517445d0c901bc99ef38c747fc50ac868a334eef8f8/ocrmypdf-17.15.0-py3-none-any.whl", hash = "sha256:f37dbd480d6d2e62551578f1458a0bd8440d4a72a02f2598c9daea147c0275a5", size = 613234, upload-time = "2026-12-05T00:36:26.808Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/af/e9474c2ec47f33669ce966b409953ceff8ea7627301aa139c16230277295/ocrmypdf-17.15.1-py3-none-any.whl", hash = "sha256:441ac51f8e9ae83f33ca8e33b77c0d907453841c33cf1e6d02563bbca07a18f0", size = 622985, upload-time = "2026-12-06T05:42:04.228Z" },
 ]
 
 [[package]]
@@ -4612,7 +4612,7 @@ wheels = [
 
 [[package]]
 name = "social-auth-core"
-version = "7.2.0"
+version = "7.3.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
@@ -4623,9 +4623,9 @@ dependencies = [
     { name = "requests" },
     { name = "requests-oauthlib" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/2c/fd/f2c7859cb0f3580f3842d713b76d614fbe2292dc4cfcdacb9db403ca5751/social_auth_core-7.2.0.tar.gz", hash = "sha256:43dc6ea460ac4aae0b16c51c3082bd892abb27a0601587ca770ef7b7dcf62943", size = 489575, upload-time = "2026-11-12T10:36:27.609Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/8e/f59b3cc6a1ba933171c60e98d8ddbd655d6fdfc4b766c661fd5e26c58db3/social_auth_core-7.3.0.tar.gz", hash = "sha256:5d6bde370388da6db6332945d36d37ad7897ce238807cdb2e3d6f8a63873f8ce", size = 540552, upload-time = "2026-11-27T07:50:08.94Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d7/44/1f5e2fb0dfe17e4b4918ebe41a60b5446c594d41691bd5ec7bace61ab62c/social_auth_core-7.2.0-py3-none-any.whl", hash = "sha256:56c950226ff67253aa3b21d16165d977015b61c77839c1a59f1f55e10e4a032a", size = 317297, upload-time = "2026-11-12T10:36:25.945Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/a9/199efa7b696c75f653ad855c0ad1dcce90dc4b13ce0bc16ae722ba64e686/social_auth_core-7.3.0-py3-none-any.whl", hash = "sha256:8bc245d3c74a6971c5d9e503792db10ad04a14fcdb19b43b9ed91cde86e5aac8", size = 336543, upload-time = "2026-11-27T07:50:07.045Z" },
 ]
 
 [[package]]
