@@ -32,7 +32,7 @@ async def search_workspace(
     workspace = (await db.execute(select(Workspace).where(Workspace.name == workspace_name))).scalar_one_or_none()
     if workspace is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Workspace `{workspace_name}` not found")
-    await authorize(current_user, DocumentPolicy.get_by_workspace(workspace.id))
+    await authorize(current_user, DocumentPolicy.get(workspace.id))
 
     settings = RetrievalSettings()
     store = ChunkStore.for_workspace(workspace.name)

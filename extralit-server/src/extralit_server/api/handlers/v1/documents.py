@@ -39,7 +39,6 @@ async def add_document(
     storage=Depends(files.get_storage),
     current_user: User = Security(auth.get_current_user),
 ):
-    await authorize(current_user, DocumentPolicy.create())
     try:
         document_dict = json.loads(document_create)
         document_new: DocumentCreate = DocumentCreate.model_validate(document_dict)  # pyright: ignore[reportAssignmentType]
@@ -49,6 +48,8 @@ async def add_document(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Invalid JSON in document_create",
         )
+
+    await authorize(current_user, DocumentPolicy.create(document_new.workspace_id))
 
     workspace = await Workspace.get(db, document_new.workspace_id)
     if not workspace:
@@ -131,7 +132,7 @@ async def get_document(
     storage=Depends(files.get_storage),
     current_user: User = Security(auth.get_current_user),
 ) -> list[DocumentListItem]:
-    await authorize(current_user, DocumentPolicy.get())
+    await authorize(current_user, DocumentPolicy.get(workspace_id))
 
     if not any([id, pmid, doi, reference]):
         raise HTTPException(
@@ -184,7 +185,7 @@ async def update_document(
         )
 
     document: Document = result[0]
-    await authorize(current_user, DocumentPolicy.get())
+    await authorize(current_user, DocumentPolicy.update(document.workspace_id))
 
     update_data = document_update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
@@ -263,8 +264,6 @@ async def get_document_layout(
     storage=Depends(files.get_storage),
     current_user: User = Security(auth.get_current_user),
 ) -> DocumentLayoutOut:
-    await authorize(current_user, DocumentPolicy.get())
-
     document = await db.get(Document, document_id)
     if document is None:
         raise HTTPException(
@@ -272,8 +271,7 @@ async def get_document_layout(
             detail=f"Document with id `{document_id}` not found",
         )
 
-    # This route returns document *contents*, so membership is checked rather than role alone.
-    await authorize(current_user, DocumentPolicy.get_by_workspace(document.workspace_id))
+    await authorize(current_user, DocumentPolicy.get(document.workspace_id))
 
     workspace = await Workspace.get(db, document.workspace_id)
     if workspace is None:
