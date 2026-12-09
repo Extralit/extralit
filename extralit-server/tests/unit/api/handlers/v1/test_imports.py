@@ -12,8 +12,16 @@ from extralit_server.api.schemas.v1.imports import (
     ImportHistoryCreate,
     ImportStatus,
 )
+from extralit_server.constants import API_KEY_HEADER_NAME
 from extralit_server.models import UserRole
-from tests.factories import DocumentFactory, UserFactory, WorkspaceFactory
+from tests.factories import (
+    AnnotatorFactory,
+    DocumentFactory,
+    ImportHistoryFactory,
+    UserFactory,
+    WorkspaceFactory,
+    WorkspaceUserFactory,
+)
 
 
 @pytest.mark.asyncio
@@ -773,3 +781,55 @@ class TestImportsAPI:
             assert "filename" in record
             assert "created_at" in record
             assert "metadata" in record
+
+
+@pytest.mark.asyncio
+class TestImportsWorkspaceAccess:
+    """Import routes check workspace membership, not only the user's role."""
+
+    async def test_analyze_import_outside_the_workspace_is_denied(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        outsider = await AnnotatorFactory.create()
+        request = ImportAnalysisRequest(workspace_id=workspace.id, documents={})
+
+        response = await async_client.post(
+            "/api/v1/imports/analyze",
+            headers={API_KEY_HEADER_NAME: outsider.api_key},
+            json=request.model_dump(mode="json"),
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    async def test_list_import_histories_outside_the_workspace_is_denied(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        outsider = await AnnotatorFactory.create()
+
+        response = await async_client.get(
+            f"/api/v1/imports/history?workspace_id={workspace.id}",
+            headers={API_KEY_HEADER_NAME: outsider.api_key},
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    async def test_get_import_history_outside_the_workspace_is_denied(self, async_client: AsyncClient):
+        history = await ImportHistoryFactory.create(data={})
+        outsider = await AnnotatorFactory.create()
+
+        response = await async_client.get(
+            f"/api/v1/imports/history/{history.id}",
+            headers={API_KEY_HEADER_NAME: outsider.api_key},
+        )
+
+        assert response.status_code == status.HTTP_403_FORBIDDEN
+
+    async def test_get_import_history_inside_the_workspace_is_allowed(self, async_client: AsyncClient):
+        history = await ImportHistoryFactory.create(data={})
+        member = await AnnotatorFactory.create()
+        await WorkspaceUserFactory.create(workspace_id=history.workspace_id, user_id=member.id)
+
+        response = await async_client.get(
+            f"/api/v1/imports/history/{history.id}",
+            headers={API_KEY_HEADER_NAME: member.api_key},
+        )
+
+        assert response.status_code == status.HTTP_200_OK
