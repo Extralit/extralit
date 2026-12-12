@@ -39,6 +39,10 @@ These are the section headers that we use:
 - Removed the `marker` extra (`marker-pdf`, `torch`, `torchvision`, `transformers`) and the unused `async_marker_layout_job`.
 - Removed the deprecated Unstructured-shaped `document/chunks.py` schemas (`Segments`, `TextSegment`, `TableSegment`, `FigureSegment`, `Coordinates`) and the unreferenced `GPU_QUEUE`.
 
+### Security
+
+- Document and import routes (`GET`/`POST`/`PATCH /documents`, `/imports/analyze`, `/imports/history`) now check workspace membership. Before, any logged-in user could read, add or edit documents and read import history in workspaces they were not a member of.
+
 ### Fixed
 
 - `EXTRALIT_DATABASE_POSTGRESQL_CONNECT_TIMEOUT` is now passed to asyncpg; it was defined but never used.

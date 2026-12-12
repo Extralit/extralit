@@ -8,9 +8,10 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from extralit_server.constants import API_KEY_HEADER_NAME
 from extralit_server.contexts.files import get_original_s3_object_path, get_proxy_document_url
 from extralit_server.models.database import Document
-from tests.factories import DocumentFactory, UserFactory, WorkspaceFactory, WorkspaceUserFactory
+from tests.factories import AnnotatorFactory, DocumentFactory, UserFactory, WorkspaceFactory, WorkspaceUserFactory
 
 
 # Mock DocumentDeleteRequest since it's used in tests but might be missing from the current codebase
@@ -364,3 +365,77 @@ class TestUploadObjectLayout:
         stored = await files.get_object(local_storage, workspace.name, listed[1].original_key)
         assert stored.metadata.content_type == "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         workflow.assert_awaited_once()
+
+
+@pytest.mark.asyncio
+class TestDocumentWorkspaceAccess:
+    """Document routes check workspace membership, not only the user's role."""
+
+    async def test_get_documents_outside_the_workspace_is_denied(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        document = await DocumentFactory.create(pmid="999", workspace=workspace)
+        outsider = await AnnotatorFactory.create()
+
+        response = await async_client.get(
+            "/api/v1/documents",
+            params={"pmid": document.pmid, "workspace_id": str(workspace.id)},
+            headers={API_KEY_HEADER_NAME: outsider.api_key},
+        )
+
+        assert response.status_code == 403
+
+    async def test_get_documents_inside_the_workspace_is_allowed(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        document = await DocumentFactory.create(pmid="999", workspace=workspace)
+        member = await AnnotatorFactory.create()
+        await WorkspaceUserFactory.create(workspace_id=workspace.id, user_id=member.id)
+
+        response = await async_client.get(
+            "/api/v1/documents",
+            params={"pmid": document.pmid, "workspace_id": str(workspace.id)},
+            headers={API_KEY_HEADER_NAME: member.api_key},
+        )
+
+        assert response.status_code == 200
+
+    async def test_update_document_outside_the_workspace_is_denied(self, async_client: AsyncClient, db: AsyncSession):
+        workspace = await WorkspaceFactory.create()
+        document = await DocumentFactory.create(reference="original", workspace=workspace)
+        outsider = await AnnotatorFactory.create()
+
+        response = await async_client.patch(
+            f"/api/v1/documents/{document.id}",
+            json={"reference": "changed"},
+            headers={API_KEY_HEADER_NAME: outsider.api_key},
+        )
+
+        assert response.status_code == 403
+        await db.refresh(document)
+        assert document.reference == "original"
+
+    async def test_update_document_inside_the_workspace_is_allowed(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        document = await DocumentFactory.create(reference="original", workspace=workspace)
+        member = await AnnotatorFactory.create()
+        await WorkspaceUserFactory.create(workspace_id=workspace.id, user_id=member.id)
+
+        response = await async_client.patch(
+            f"/api/v1/documents/{document.id}",
+            json={"reference": "changed"},
+            headers={API_KEY_HEADER_NAME: member.api_key},
+        )
+
+        assert response.status_code == 200
+        assert response.json()["reference"] == "changed"
+
+    async def test_add_document_outside_the_workspace_is_denied(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        outsider = await AnnotatorFactory.create()
+
+        response = await async_client.post(
+            "/api/v1/documents",
+            data={"document_create": json.dumps({"workspace_id": str(workspace.id), "reference": "ref"})},
+            headers={API_KEY_HEADER_NAME: outsider.api_key},
+        )
+
+        assert response.status_code == 403
