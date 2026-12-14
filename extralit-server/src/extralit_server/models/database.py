@@ -1,5 +1,6 @@
 import base64
 import secrets
+from collections.abc import Collection
 from datetime import datetime
 from typing import Any, Optional, Union
 from uuid import UUID
@@ -774,16 +775,16 @@ class DocumentWorkflow(DatabaseModel):
     @classmethod
     async def get_by_group_id(cls, db: AsyncSession, group_id: str) -> Optional["DocumentWorkflow"]:
         """Get workflow by RQ Group ID."""
-        result = await db.execute(select(cls).where(cls.group_id == group_id)).order_by(cls.inserted_at.desc())
+        result = await db.execute(select(cls).where(cls.group_id == group_id).order_by(cls.inserted_at.desc()))
         return result.scalars().first()
 
     @classmethod
     async def get_by_reference(
-        cls, db: AsyncSession, reference: str, workspace_id: str | None = None
+        cls, db: AsyncSession, reference: str, workspace_ids: Optional[Collection[UUID]] = None
     ) -> list["DocumentWorkflow"]:
-        """Get workflows by reference (batch tracking)."""
+        """Get workflows by reference (batch tracking), optionally only those in `workspace_ids`."""
         query = select(cls).where(cls.reference == reference)
-        if workspace_id:
-            query = query.where(cls.workspace_id == workspace_id)
+        if workspace_ids is not None:
+            query = query.where(cls.workspace_id.in_(workspace_ids))
         result = await db.execute(query)
         return result.scalars().all()

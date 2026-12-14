@@ -18,6 +18,7 @@ from extralit_server.models import (
     Dataset,
     DatasetUser,
     Document,
+    DocumentWorkflow,
     Field,
     ImportHistory,
     MetadataProperty,
@@ -558,6 +559,19 @@ class DocumentFactory(BaseFactory):
     url = factory.Sequence(lambda n: f"https://example.com/documents/{n}.pdf")
     workspace = factory.SubFactory(WorkspaceFactory)
     workspace_id = factory.SelfAttribute("workspace.id")
+
+
+class DocumentWorkflowFactory(BaseFactory):
+    """Requires `document=`: the async factories cannot resolve attributes through an unawaited SubFactory."""
+
+    class Meta:
+        model = DocumentWorkflow
+
+    document_id = factory.SelfAttribute("document.id")
+    workspace_id = factory.SelfAttribute("document.workspace_id")
+    reference = factory.SelfAttribute("document.reference")
+    workflow_type = "pdf_processing"
+    group_id = factory.Sequence(lambda n: f"document_workflow_{n}")
 
 
 class ImportHistoryFactory(BaseFactory):

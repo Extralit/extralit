@@ -111,12 +111,7 @@ async def list_workspaces_me(
 ) -> Workspaces:
     await authorize(current_user, WorkspacePolicy.list_workspaces_me)
 
-    if current_user.is_owner:
-        workspaces = await accounts.list_workspaces(db)
-    else:
-        workspaces = await accounts.list_workspaces_by_user_id(db, current_user.id)
-
-    return Workspaces(items=workspaces)
+    return Workspaces(items=await accounts.list_workspaces_for_user(db, current_user))
 
 
 @router.get("/workspaces/{workspace_id}/users", response_model=Users)

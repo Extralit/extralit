@@ -1,6 +1,7 @@
 """Workflow job querying and management functions."""
 
 import logging
+from collections.abc import Collection
 from typing import Any, Optional
 from uuid import UUID, uuid4
 
@@ -93,7 +94,9 @@ async def get_jobs_for_document(db: AsyncSession, document_id: UUID) -> list[dic
         return []
 
 
-async def get_jobs_by_reference(db: AsyncSession, reference: str) -> list[dict[str, Any]]:
+async def get_jobs_by_reference(
+    db: AsyncSession, reference: str, workspace_ids: Optional[Collection[UUID]] = None
+) -> list[dict[str, Any]]:
     """
     Get all jobs for documents with a specific reference using RQ Groups.
 
@@ -103,13 +106,14 @@ async def get_jobs_by_reference(db: AsyncSession, reference: str) -> list[dict[s
     Args:
         db: Database session
         reference: Document reference to search for
+        workspace_ids: If given, only documents in these workspaces
 
     Returns:
         List of job dictionaries with status and metadata
     """
     try:
         # Get all workflows with the reference
-        workflows = await DocumentWorkflow.get_by_reference(db, reference)
+        workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
 
         if not workflows:
             _LOGGER.info(f"No workflows found for reference {reference}")
@@ -824,10 +828,12 @@ async def get_workflows_by_reference(
     Returns:
         List of DocumentWorkflow instances
     """
-    return await DocumentWorkflow.get_by_reference(db, reference, str(workspace_id) if workspace_id else None)
+    return await DocumentWorkflow.get_by_reference(db, reference, [workspace_id] if workspace_id else None)
 
 
-async def get_workflow_statuses_by_reference(db: AsyncSession, reference: str) -> list[dict[str, Any]]:
+async def get_workflow_statuses_by_reference(
+    db: AsyncSession, reference: str, workspace_ids: Optional[Collection[UUID]] = None
+) -> list[dict[str, Any]]:
     """
     Get workflow statuses for all documents with a specific reference.
 
@@ -836,12 +842,13 @@ async def get_workflow_statuses_by_reference(db: AsyncSession, reference: str) -
     Args:
         db: Database session
         reference: Document reference to search for
+        workspace_ids: If given, only documents in these workspaces
 
     Returns:
         List of workflow status dictionaries
     """
     try:
-        workflows = await DocumentWorkflow.get_by_reference(db, reference)
+        workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
 
         if not workflows:
             _LOGGER.info(f"No workflows found for reference {reference}")
@@ -916,7 +923,7 @@ async def get_workflow_statuses_by_reference(db: AsyncSession, reference: str) -
 
 async def list_workflows(
     db: AsyncSession,
-    workspace_id: Optional[UUID] = None,
+    workspace_ids: Optional[Collection[UUID]] = None,
     status_filter: Optional[str] = None,
     limit: int = 50,
 ) -> list[dict[str, Any]]:
@@ -925,7 +932,7 @@ async def list_workflows(
 
     Args:
         db: Database session
-        workspace_id: Optional workspace ID filter
+        workspace_ids: If given, only workflows in these workspaces
         status_filter: Optional status filter
         limit: Maximum number of workflows to return
 
@@ -938,8 +945,8 @@ async def list_workflows(
         # Build query with efficient database queries using group_id indexing
         query = select(DocumentWorkflow).order_by(DocumentWorkflow.inserted_at.desc()).limit(limit)
 
-        if workspace_id:
-            query = query.where(DocumentWorkflow.workspace_id == workspace_id)
+        if workspace_ids is not None:
+            query = query.where(DocumentWorkflow.workspace_id.in_(workspace_ids))
 
         if status_filter:
             query = query.where(DocumentWorkflow.status == status_filter)

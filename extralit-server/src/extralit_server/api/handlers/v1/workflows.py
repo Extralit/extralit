@@ -17,13 +17,17 @@ from extralit_server.api.schemas.v1.workflows import (
     StartWorkflowResponse,
     WorkflowStatusResponse,
 )
+from extralit_server.contexts import accounts
 from extralit_server.contexts.workflows import (
     get_workflow_status,
     get_workflow_statuses_by_reference,
     restart_failed_jobs_in_workflow,
     stop_workflow_jobs,
 )
+from extralit_server.contexts.workflows import list_workflows as list_workflow_statuses
 from extralit_server.database import get_async_db
+from extralit_server.errors import ForbiddenOperationError
+from extralit_server.errors.future import NotFoundError
 from extralit_server.jobs.queues import REDIS_CONNECTION
 from extralit_server.models import User
 from extralit_server.models.database import Document, DocumentWorkflow, Workspace
@@ -45,16 +49,9 @@ async def start_workflow(
     current_user: Annotated[User, Security(auth.get_current_user)],
 ) -> StartWorkflowResponse:
     """Start PDF processing workflow for a document."""
-    await authorize(current_user, JobPolicy.get)
-
     try:
-        # Get document and validate it exists
-        document = await db.get(Document, request.document_id)
-        if not document:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"Document with id `{request.document_id}` not found",
-            )
+        document = await Document.get_or_raise(db, request.document_id)
+        await authorize(current_user, JobPolicy.manage(document.workspace_id))
 
         workspace_result = await db.execute(select(Workspace).where(Workspace.name == request.workspace_name))
         workspace = workspace_result.scalar_one_or_none()
@@ -62,6 +59,11 @@ async def start_workflow(
             raise HTTPException(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Workspace `{request.workspace_name}` not found",
+            )
+        if workspace.id != document.workspace_id:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Document `{request.document_id}` is not in workspace `{request.workspace_name}`",
             )
 
         existing_workflow = await DocumentWorkflow.get_by_document_id(db, request.document_id)
@@ -118,7 +120,7 @@ async def start_workflow(
             restarted_jobs=None,
         )
 
-    except HTTPException:
+    except (HTTPException, ForbiddenOperationError, NotFoundError):
         raise
     except MultipleResultsFound as e:
         _LOGGER.error(f"Multiple documents found with ID {request.document_id} %s", e, exc_info=True)
@@ -154,6 +156,10 @@ async def get_workflow_status_endpoint(
             )
 
         if document_id:
+            document = await db.get(Document, document_id)
+            if document is not None:
+                await authorize(current_user, JobPolicy.manage(document.workspace_id))
+
             # Get status for specific document
             workflow_status = await get_workflow_status(db, document_id)
 
@@ -168,7 +174,10 @@ async def get_workflow_status_endpoint(
 
         elif reference:
             # Get status for all documents with reference
-            workflow_statuses = await get_workflow_statuses_by_reference(db, reference)
+            workspaces = await accounts.list_workspaces_for_user(db, current_user)
+            workflow_statuses = await get_workflow_statuses_by_reference(
+                db, reference, [workspace.id for workspace in workspaces]
+            )
 
             results = []
             for workflow_status in workflow_statuses:
@@ -186,7 +195,7 @@ async def get_workflow_status_endpoint(
 
             return results
 
-    except HTTPException:
+    except (HTTPException, ForbiddenOperationError, NotFoundError):
         raise
     except Exception as e:
         _LOGGER.error(f"Error getting workflow status: {e}")
@@ -204,9 +213,10 @@ async def restart_workflow(
     request: RestartWorkflowRequest,
 ) -> StartWorkflowResponse:
     """Restart failed workflow jobs using RQ Groups."""
-    await authorize(current_user, JobPolicy.get)
-
     try:
+        document = await Document.get_or_raise(db, request.document_id)
+        await authorize(current_user, JobPolicy.manage(document.workspace_id))
+
         # Get workflow
         workflow = await DocumentWorkflow.get_by_document_id(db, request.document_id)
         if not workflow:
@@ -242,7 +252,7 @@ async def restart_workflow(
             restarted_jobs=restart_result["restarted_jobs"],
         )
 
-    except HTTPException:
+    except (HTTPException, ForbiddenOperationError, NotFoundError):
         raise
     except Exception as e:
         _LOGGER.error(f"Error restarting workflow for document {request.document_id}: {e}")
@@ -266,72 +276,26 @@ async def list_workflows(
     """List workflows with optional filtering."""
     await authorize(current_user, JobPolicy.get)
 
-    try:
-        from sqlalchemy import select
+    if workspace_name:
+        workspace = await Workspace.get_by(db, name=workspace_name)
+        if not workspace:
+            return []  # No workflows if workspace doesn't exist
+        await authorize(current_user, JobPolicy.manage(workspace.id))
+        workspaces = [workspace]
+    else:
+        workspaces = await accounts.list_workspaces_for_user(db, current_user)
 
-        # Build query
-        query = select(DocumentWorkflow).order_by(DocumentWorkflow.inserted_at.desc()).limit(limit)
+    workspace_names = {workspace.id: workspace.name for workspace in workspaces}
+    workflow_statuses = await list_workflow_statuses(
+        db, workspace_ids=list(workspace_names), status_filter=status_filter, limit=limit
+    )
 
-        # Apply workspace filter
-        if workspace_name:
-            workspace_result = await db.execute(select(Workspace).where(Workspace.name == workspace_name))
-            workspace = workspace_result.scalar_one_or_none()
-            if not workspace:
-                return []  # No workflows if workspace doesn't exist
-            query = query.where(DocumentWorkflow.workspace_id == workspace.id)
-
-        # Apply status filter
-        if status_filter:
-            query = query.where(DocumentWorkflow.status == status_filter)
-
-        # Execute query
-        result = await db.execute(query)
-        workflows = result.scalars().all()
-
-        # Convert to response format
-        workflow_responses = []
-        for workflow in workflows:
-            try:
-                # Get detailed workflow status
-                workflow_status = await get_workflow_status(db, workflow.document_id)
-
-                # Get workspace name
-                workspace = await db.get(Workspace, workflow.workspace_id)
-                workflow_status["workspace_name"] = workspace.name if workspace else None
-
-                workflow_responses.append(_convert_to_workflow_status_response(workflow_status))
-
-            except Exception as workflow_error:
-                _LOGGER.warning(f"Error processing workflow {workflow.id}: {workflow_error}")
-                # Add basic workflow info even if detailed status fails
-                workflow_responses.append(
-                    WorkflowStatusResponse(
-                        workflow_id=str(workflow.id),
-                        document_id=str(workflow.document_id),
-                        group_id=workflow.group_id,
-                        status="error",
-                        progress=0.0,
-                        reference=workflow.reference,
-                        workspace_id=str(workflow.workspace_id),
-                        workflow_type=workflow.workflow_type,
-                        total_jobs=0,
-                        completed_jobs=0,
-                        failed_jobs=0,
-                        running_jobs=0,
-                        created_at=workflow.inserted_at,
-                        updated_at=workflow.updated_at,
-                        error=f"Error processing workflow: {workflow_error}",
-                    )
-                )
-
-        return workflow_responses
-
-    except Exception as e:
-        _LOGGER.error(f"Error listing workflows: {e}")
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to list workflows: {e!s}",
+    return [
+        _convert_to_workflow_status_response(
+            {**workflow_status, "workspace_name": workspace_names[workflow_status["workspace_id"]]}
         )
+        for workflow_status in workflow_statuses
+    ]
 
 
 def _convert_to_workflow_status_response(workflow_status: dict) -> WorkflowStatusResponse:

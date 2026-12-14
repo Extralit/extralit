@@ -42,10 +42,12 @@ These are the section headers that we use:
 ### Security
 
 - Document and import routes (`GET`/`POST`/`PATCH /documents`, `/imports/analyze`, `/imports/history`) now check workspace membership. Before, any logged-in user could read, add or edit documents and read import history in workspaces they were not a member of.
+- Workflow and job routes (`POST /workflows/start`, `POST /workflows/restart`, `GET /workflows/status`, `GET /workflows/`, `GET /jobs/`) now check workspace membership. Before, any admin could start or restart processing on, and read workflow and job status for, documents in workspaces they were not a member of. `POST /workflows/start` also rejects a `workspace_name` that the document is not in. ([#402](https://github.com/Extralit/extralit/issues/402))
 
 ### Fixed
 
 - `EXTRALIT_DATABASE_POSTGRESQL_CONNECT_TIMEOUT` is now passed to asyncpg; it was defined but never used.
+- `GET /jobs/?group_id=` no longer always returns 500: `DocumentWorkflow.get_by_group_id` called `.order_by()` on the un-awaited query.
 - Raised the `asyncpg` floor to 0.31, so statements are unnamed with the cache off and can't collide on transaction-mode poolers such as Supabase port 6543.
 - `extralit_server worker` now listens on `high` before `default` by default. RQ takes jobs from queues in the order listed, so webhook jobs on `high` were waiting behind document processing.
 - Username authentication is now case-insensitive, allowing users to login with any case variation of their username.

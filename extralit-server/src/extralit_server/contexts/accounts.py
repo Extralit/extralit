@@ -51,6 +51,13 @@ async def list_workspaces_by_user_id(db: AsyncSession, user_id: UUID) -> Sequenc
     return result.scalars().all()
 
 
+async def list_workspaces_for_user(db: AsyncSession, user: User) -> Sequence[Workspace]:
+    """Every workspace for an owner; the workspaces they are a member of for anyone else."""
+    if user.is_owner:
+        return await list_workspaces(db)
+    return await list_workspaces_by_user_id(db, user.id)
+
+
 async def create_workspace(db: AsyncSession, workspace_attrs: dict) -> Workspace:
     if await Workspace.get_by(db, name=workspace_attrs["name"]) is not None:
         raise NotUniqueError(f"Workspace name `{workspace_attrs['name']}` is not unique")
