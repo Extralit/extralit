@@ -154,13 +154,7 @@ extralit = "extralit.cli.app:app"
 [tool.pytest.ini_options]
 addopts = "--tb=short -q -p no:warnings"
 testpaths = ["tests"]
-# Set by pytest-env before conftests import `extralit`, which reads EXTRALIT_* at import time.
-# "D:" only fills a variable that is unset, so CI's or your own exported values still win.
-env = [
-    "HF_HUB_DISABLE_TELEMETRY=1",
-    "D:EXTRALIT_API_URL=http://localhost:6900",
-    "D:EXTRALIT_API_KEY=extralit.apikey",
-]
+env = ["HF_HUB_DISABLE_TELEMETRY=1"]
 markers = [
     "slow: marks tests as slow / network-dependent (e.g. live Hugging Face Hub). Omitted by default; run with --runslow.",
 ]
