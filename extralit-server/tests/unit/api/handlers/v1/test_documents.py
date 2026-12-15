@@ -229,6 +229,20 @@ async def test_get_document_not_found_by_pmid_and_reference(async_client: "Async
 
 
 @pytest.mark.asyncio
+async def test_get_document_not_found_names_an_empty_reference(async_client: "AsyncClient", owner_auth_header: dict):
+    workspace = await WorkspaceFactory.create()
+
+    response = await async_client.get(
+        "/api/v1/documents",
+        params={"pmid": "000000", "doi": "", "reference": "", "workspace_id": str(workspace.id)},
+        headers=owner_auth_header,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "No documents found with pmid=000000, reference="
+
+
+@pytest.mark.asyncio
 async def test_get_document_no_parameters(async_client: "AsyncClient", owner_auth_header: dict):
     """Test that requesting documents without any parameters returns a 422 validation error."""
     response = await async_client.get("/api/v1/documents", headers=owner_auth_header)
