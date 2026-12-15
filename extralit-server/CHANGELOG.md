@@ -48,6 +48,7 @@ These are the section headers that we use:
 
 - `EXTRALIT_DATABASE_POSTGRESQL_CONNECT_TIMEOUT` is now passed to asyncpg; it was defined but never used.
 - `GET /jobs/?group_id=` no longer always returns 500: `DocumentWorkflow.get_by_group_id` called `.order_by()` on the un-awaited query.
+- `GET /jobs/?document_id=` and `?reference=` no longer return 500 once a workflow's RQ group has expired: a job's `status` may now also be `expired` or `error`. ([#404](https://github.com/Extralit/extralit/issues/404))
 - Raised the `asyncpg` floor to 0.31, so statements are unnamed with the cache off and can't collide on transaction-mode poolers such as Supabase port 6543.
 - `extralit_server worker` now listens on `high` before `default` by default. RQ takes jobs from queues in the order listed, so webhook jobs on `high` were waiting behind document processing.
 - Username authentication is now case-insensitive, allowing users to login with any case variation of their username.
