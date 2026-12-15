@@ -152,6 +152,16 @@ class TestWorkflowWorkspaceAccess:
 
         assert response.status_code == 403
 
+    async def test_list_workflows_query_error_returns_500(self, async_client: AsyncClient):
+        workspace = await WorkspaceFactory.create()
+        admin = await _member(workspace)
+
+        with patch(f"{HANDLERS}.list_workflow_statuses", new_callable=AsyncMock, side_effect=RuntimeError("down")):
+            response = await async_client.get("/api/v1/workflows/", headers=_auth(admin))
+
+        assert response.status_code == 500
+        assert response.json() == {"detail": "Failed to list workflows: down"}
+
     async def test_list_workflows_as_owner_returns_every_workspace(
         self, async_client: AsyncClient, owner_auth_header: dict
     ):

@@ -286,9 +286,16 @@ async def list_workflows(
         workspaces = await accounts.list_workspaces_for_user(db, current_user)
 
     workspace_names = {workspace.id: workspace.name for workspace in workspaces}
-    workflow_statuses = await list_workflow_statuses(
-        db, workspace_ids=list(workspace_names), status_filter=status_filter, limit=limit
-    )
+    try:
+        workflow_statuses = await list_workflow_statuses(
+            db, workspace_ids=list(workspace_names), status_filter=status_filter, limit=limit
+        )
+    except Exception as e:
+        _LOGGER.error(f"Error listing workflows: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Failed to list workflows: {e!s}",
+        )
 
     return [
         _convert_to_workflow_status_response(
