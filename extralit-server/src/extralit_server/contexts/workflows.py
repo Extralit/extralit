@@ -1,6 +1,7 @@
 """Workflow job querying and management functions."""
 
 import logging
+from collections.abc import Collection
 from typing import Any, Optional
 from uuid import UUID, uuid4
 
@@ -93,7 +94,9 @@ async def get_jobs_for_document(db: AsyncSession, document_id: UUID) -> list[dic
         return []
 
 
-async def get_jobs_by_reference(db: AsyncSession, reference: str) -> list[dict[str, Any]]:
+async def get_jobs_by_reference(
+    db: AsyncSession, reference: str, workspace_ids: Optional[Collection[UUID]] = None
+) -> list[dict[str, Any]]:
     """
     Get all jobs for documents with a specific reference using RQ Groups.
 
@@ -103,13 +106,14 @@ async def get_jobs_by_reference(db: AsyncSession, reference: str) -> list[dict[s
     Args:
         db: Database session
         reference: Document reference to search for
+        workspace_ids: If given, only documents in these workspaces
 
     Returns:
         List of job dictionaries with status and metadata
     """
     try:
         # Get all workflows with the reference
-        workflows = await DocumentWorkflow.get_by_reference(db, reference)
+        workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
 
         if not workflows:
             _LOGGER.info(f"No workflows found for reference {reference}")
@@ -824,10 +828,12 @@ async def get_workflows_by_reference(
     Returns:
         List of DocumentWorkflow instances
     """
-    return await DocumentWorkflow.get_by_reference(db, reference, str(workspace_id) if workspace_id else None)
+    return await DocumentWorkflow.get_by_reference(db, reference, [workspace_id] if workspace_id else None)
 
 
-async def get_workflow_statuses_by_reference(db: AsyncSession, reference: str) -> list[dict[str, Any]]:
+async def get_workflow_statuses_by_reference(
+    db: AsyncSession, reference: str, workspace_ids: Optional[Collection[UUID]] = None
+) -> list[dict[str, Any]]:
     """
     Get workflow statuses for all documents with a specific reference.
 
@@ -836,12 +842,13 @@ async def get_workflow_statuses_by_reference(db: AsyncSession, reference: str) -
     Args:
         db: Database session
         reference: Document reference to search for
+        workspace_ids: If given, only documents in these workspaces
 
     Returns:
         List of workflow status dictionaries
     """
     try:
-        workflows = await DocumentWorkflow.get_by_reference(db, reference)
+        workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
 
         if not workflows:
             _LOGGER.info(f"No workflows found for reference {reference}")
@@ -916,7 +923,7 @@ async def get_workflow_statuses_by_reference(db: AsyncSession, reference: str) -
 
 async def list_workflows(
     db: AsyncSession,
-    workspace_id: Optional[UUID] = None,
+    workspace_ids: Optional[Collection[UUID]] = None,
     status_filter: Optional[str] = None,
     limit: int = 50,
 ) -> list[dict[str, Any]]:
@@ -925,92 +932,87 @@ async def list_workflows(
 
     Args:
         db: Database session
-        workspace_id: Optional workspace ID filter
+        workspace_ids: If given, only workflows in these workspaces
         status_filter: Optional status filter
         limit: Maximum number of workflows to return
 
     Returns:
         List of workflow status dictionaries with RQ Group information
     """
-    try:
-        from sqlalchemy import select
+    from sqlalchemy import select
 
-        # Build query with efficient database queries using group_id indexing
-        query = select(DocumentWorkflow).order_by(DocumentWorkflow.inserted_at.desc()).limit(limit)
+    # Build query with efficient database queries using group_id indexing
+    query = select(DocumentWorkflow).order_by(DocumentWorkflow.inserted_at.desc()).limit(limit)
 
-        if workspace_id:
-            query = query.where(DocumentWorkflow.workspace_id == workspace_id)
+    if workspace_ids is not None:
+        query = query.where(DocumentWorkflow.workspace_id.in_(workspace_ids))
 
-        if status_filter:
-            query = query.where(DocumentWorkflow.status == status_filter)
+    if status_filter:
+        query = query.where(DocumentWorkflow.status == status_filter)
 
-        # Execute query
-        result = await db.execute(query)
-        workflows = result.scalars().all()
+    # Execute query
+    result = await db.execute(query)
+    workflows = result.scalars().all()
 
-        workflow_statuses = []
-        for workflow in workflows:
-            try:
-                # Get workflow status using RQ Groups with enhanced error handling
-                workflow_status = get_workflow_status_from_group(workflow.group_id)
+    workflow_statuses = []
+    for workflow in workflows:
+        try:
+            # Get workflow status using RQ Groups with enhanced error handling
+            workflow_status = get_workflow_status_from_group(workflow.group_id)
 
-                # Add workflow metadata including RQ Group information
-                workflow_status.update(
-                    {
-                        "document_id": workflow.document_id,
-                        "workflow_id": workflow.id,
-                        "workflow_type": workflow.workflow_type,
-                        "group_id": workflow.group_id,
-                        "reference": workflow.reference,
-                        "workspace_id": workflow.workspace_id,
-                        "created_at": workflow.inserted_at,
-                        "updated_at": workflow.updated_at,
-                        "cached_status": workflow.status,
-                    }
-                )
+            # Add workflow metadata including RQ Group information
+            workflow_status.update(
+                {
+                    "document_id": workflow.document_id,
+                    "workflow_id": workflow.id,
+                    "workflow_type": workflow.workflow_type,
+                    "group_id": workflow.group_id,
+                    "reference": workflow.reference,
+                    "workspace_id": workflow.workspace_id,
+                    "created_at": workflow.inserted_at,
+                    "updated_at": workflow.updated_at,
+                    "cached_status": workflow.status,
+                }
+            )
 
-                workflow_statuses.append(workflow_status)
+            workflow_statuses.append(workflow_status)
 
-                # Update cached status if needed for performance optimization
-                if workflow.status != workflow_status["status"] and workflow_status["status"] not in [
-                    "error",
-                    "expired",
-                ]:
-                    try:
-                        await update_workflow_status(db, workflow, workflow_status["status"])
-                    except Exception as update_error:
-                        _LOGGER.warning(
-                            f"Failed to update cached workflow status for workflow {workflow.id}: {update_error}"
-                        )
+            # Update cached status if needed for performance optimization
+            if workflow.status != workflow_status["status"] and workflow_status["status"] not in [
+                "error",
+                "expired",
+            ]:
+                try:
+                    await update_workflow_status(db, workflow, workflow_status["status"])
+                except Exception as update_error:
+                    _LOGGER.warning(
+                        f"Failed to update cached workflow status for workflow {workflow.id}: {update_error}"
+                    )
 
-            except Exception as workflow_error:
-                # Handle missing groups and RQ connection issues gracefully
-                _LOGGER.warning(f"Error processing workflow {workflow.id}: {workflow_error}")
-                # Add basic workflow info even if RQ Group access fails
-                workflow_statuses.append(
-                    {
-                        "document_id": workflow.document_id,
-                        "workflow_id": workflow.id,
-                        "workflow_type": workflow.workflow_type,
-                        "group_id": workflow.group_id,
-                        "reference": workflow.reference,
-                        "workspace_id": workflow.workspace_id,
-                        "status": "error",
-                        "progress": 0.0,
-                        "total_jobs": 0,
-                        "completed_jobs": 0,
-                        "failed_jobs": 0,
-                        "running_jobs": 0,
-                        "jobs": [],
-                        "error": f"RQ Group access error: {workflow_error}",
-                        "created_at": workflow.inserted_at,
-                        "updated_at": workflow.updated_at,
-                        "cached_status": workflow.status,
-                    }
-                )
+        except Exception as workflow_error:
+            # Handle missing groups and RQ connection issues gracefully
+            _LOGGER.warning(f"Error processing workflow {workflow.id}: {workflow_error}")
+            # Add basic workflow info even if RQ Group access fails
+            workflow_statuses.append(
+                {
+                    "document_id": workflow.document_id,
+                    "workflow_id": workflow.id,
+                    "workflow_type": workflow.workflow_type,
+                    "group_id": workflow.group_id,
+                    "reference": workflow.reference,
+                    "workspace_id": workflow.workspace_id,
+                    "status": "error",
+                    "progress": 0.0,
+                    "total_jobs": 0,
+                    "completed_jobs": 0,
+                    "failed_jobs": 0,
+                    "running_jobs": 0,
+                    "jobs": [],
+                    "error": f"RQ Group access error: {workflow_error}",
+                    "created_at": workflow.inserted_at,
+                    "updated_at": workflow.updated_at,
+                    "cached_status": workflow.status,
+                }
+            )
 
-        return workflow_statuses
-
-    except Exception as e:
-        _LOGGER.error(f"Error listing workflows: {e}")
-        return []
+    return workflow_statuses
