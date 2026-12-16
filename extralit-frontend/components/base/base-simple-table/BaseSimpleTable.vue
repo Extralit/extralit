@@ -6,7 +6,8 @@
       :editable="editable"
       :hasValidValues="hasValidValues"
       :questions="questions"
-      :validation="validation || validators"
+      :fetch-schema="false"
+      :options="tableOptions"
       @table-built="$emit('table-built')"
       @row-click="(e, row) => $emit('row-click', e, row)"
       @cell-edited="(cell) => $emit('cell-edited', cell)"
@@ -43,10 +44,6 @@ export default {
       type: Object,
       default: () => ({}),
     },
-    loading: {
-      type: Boolean,
-      default: false,
-    },
     editable: {
       type: Boolean,
       default: false,
@@ -72,29 +69,28 @@ export default {
   computed: {
     // Convert simple data/columns to TableData format for RenderTable
     computedTableJSON(): TableData {
-      // FIX 1: Use "...col" to preserve editor config (dropdowns), validators, and freezing
+      // Each column keeps its Tabulator config (title, formatter, cellClick, frozen...)
       const fields = this.columns.map((col: any) => ({
         name: col.field,
         type: col.type || "string",
-        ...col, // <--- THIS IS THE MAGIC FIX
+        ...col,
+        ...(this.validators?.[col.field] && { validator: this.validators[col.field] }),
       }));
 
       const schema = new DataFrameSchema(fields, [], null, "simple-table");
 
       const tableData = new TableData([...this.data] as any[], schema, null);
-
-      // FIX 2: Handle both 'validation' and 'validators' props
-      // ImportFileUpload passes :validators, so we must prioritize that.
-      if (this.validators) {
-        // We wrap it in a structure RenderTable understands
-        tableData.validation = { columns: {}, ...this.validation } as typeof tableData.validation;
-        // We might need to pass this directly to the RenderTable prop instead,
-        // but attaching it to tableData is the safest way for the Schema to know about it.
-      } else if (this.validation) {
+      if (this.validation) {
         tableData.validation = this.validation as typeof tableData.validation;
       }
 
       return tableData;
+    },
+
+    tableOptions() {
+      // A read-only table has no rows to drag, number or edit
+      const readOnlyOptions = this.editable ? {} : { movableRows: false, rowHeader: false, rowContextMenu: undefined };
+      return { ...readOnlyOptions, ...this.options };
     },
   },
 
@@ -145,7 +141,7 @@ export default {
 };
 </script>
 
-<style lang="scss">
+<style lang="scss" scoped>
 // Styles for BaseSimpleTable wrapping RenderTable
 .tabulator-container--simple {
   display: flex;

@@ -34,7 +34,6 @@
           :data="filteredData"
           :columns="tableColumns"
           :options="tableOptions"
-          :loading="loading"
           @row-click="handleRowClick"
         />
       </div>
@@ -210,11 +209,7 @@ export default {
         placeholder: "No records found",
         renderVerticalBuffer: 300,
         renderHorizontal: "virtual",
-        resizableColumns: true,
         movableColumns: false,
-        selectable: false,
-        tooltipsHeader: true,
-        tooltips: true,
       };
     },
   },

@@ -39,8 +39,6 @@
         :loading="isLoading"
         :error="error"
         @retry="loadDetails"
-        @row-selected="handleRowSelected"
-        @field-selected="handleFieldSelected"
       />
     </div>
 
@@ -122,16 +120,6 @@ export default {
       } finally {
         this.isLoading = false;
       }
-    },
-
-    handleRowSelected(rowData: any) {
-      // Handle row selection if needed
-      console.log("Row selected:", rowData);
-    },
-
-    handleFieldSelected(fieldData: any) {
-      // Handle field selection if needed
-      console.log("Field selected:", fieldData);
     },
 
     close() {

@@ -256,8 +256,6 @@ export default {
         paginationSizeSelector: [5, 10, 20],
         movableColumns: false,
         resizableRows: false,
-        selectable: false,
-        tooltips: true,
         layout: "fitColumns",
       };
     },

@@ -237,8 +237,6 @@ export default {
         pagination: false, // We handle pagination manually
         movableColumns: false,
         resizableRows: false,
-        selectable: false,
-        tooltips: true,
         layout: "fitColumns",
         placeholder: "No import history found",
       };
