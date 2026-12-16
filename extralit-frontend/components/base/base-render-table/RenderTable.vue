@@ -500,15 +500,16 @@ export default {
       }
       return isValid;
     },
-    loadTableJSON(previous: TableData) {
+    async loadTableJSON(previous: TableData) {
       if (!this.isLoaded) return; // tableBuilt loads the current tableJSON
 
       if (!isEqual(this.tableJSON.schema?.fields, previous?.schema?.fields)) {
         this.tabulator.setColumns(this.columnsConfig);
       }
       if (this.tableJSON.data !== previous?.data) {
-        this.tabulator.setData(this.tableJSON.data);
+        await this.tabulator.setData(this.tableJSON.data);
       }
+      this.validateTable(); // neither setColumns nor setData validates
     },
     toggleShowRefColumns() {
       this.showRefColumns = !this.showRefColumns;
@@ -1022,11 +1023,11 @@ export default {
 
       this.tabulator.on("rowClick", (e: UIEvent, row: RowComponent) => this.$emit("row-click", e, row));
 
-      this.tabulator.on("tableBuilt", () => {
+      this.tabulator.on("tableBuilt", async () => {
         this.isLoaded = true;
         this.tabulator?.setColumns(this.columnsConfig);
         if (!this.editable && this.tableJSON.data !== builtData) {
-          this.tabulator.setData(this.tableJSON.data); // it changed while the table was building
+          await this.tabulator.setData(this.tableJSON.data); // it changed while the table was building
         }
         this.validateTable();
         this.$emit("table-built");

@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { shallowMount, Wrapper } from "@vue/test-utils";
+import { flushPromises, shallowMount, Wrapper } from "@vue/test-utils";
 import RenderTable from "./RenderTable.vue";
 import { TableData } from "~/v1/domain/entities/table/TableData";
 import { DataFrameSchema } from "~/v1/domain/entities/table/Schema";
@@ -202,6 +202,19 @@ describe("RenderTable", () => {
 
       expect(tabulatorOf().setData).toHaveBeenCalledWith(rows);
       expect(tabulatorOf().setColumns).toHaveBeenCalledTimes(1); // only from tableBuilt: same fields
+    });
+
+    it("revalidates once the new rows are loaded", async () => {
+      const wrapper = createReadOnly(table([{ col1: "a" }]));
+      await handlerOf("tableBuilt")();
+      tabulatorOf().validate.mockReturnValue([]); // the new rows have errors
+
+      await wrapper.setProps({ tableJSON: table([{ col1: "" }]) });
+      await flushPromises();
+
+      const { setData, validate } = tabulatorOf();
+      expect(validate.mock.invocationCallOrder.at(-1)).toBeGreaterThan(setData.mock.invocationCallOrder[0]);
+      expect(wrapper.emitted("updateValidValues").at(-1)).toEqual([false]);
     });
 
     it("resets the columns when the fields change", async () => {
