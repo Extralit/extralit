@@ -138,7 +138,7 @@ def _convert_job_data_to_result(job_data: dict) -> WorkflowJobResult:
     """Convert job data to WorkflowJobResult."""
     return WorkflowJobResult(
         id=job_data.get("id", ""),
-        status=job_data.get("status", "unknown"),
+        status=job_data["status"],
         document_id=job_data.get("document_id"),
         reference=job_data.get("reference"),
         workspace_id=job_data.get("workspace_id"),

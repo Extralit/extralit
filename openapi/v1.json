@@ -7490,8 +7490,20 @@
             "title": "Started At"
           },
           "status": {
-            "$ref": "#/components/schemas/JobStatus",
-            "description": "Job status"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobStatus"
+              },
+              {
+                "enum": [
+                  "expired",
+                  "error"
+                ],
+                "type": "string"
+              }
+            ],
+            "description": "Job status; `expired` when the job's RQ group is gone, `error` when the job could not be read",
+            "title": "Status"
           },
           "total_jobs": {
             "anyOf": [

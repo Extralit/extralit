@@ -194,14 +194,13 @@ class TestJobWorkspaceAccess:
         await _workflow(other_workspace)
         admin = await _member(own_workspace)
 
-        async def finished_job(_db, document_id):
-            return [{"id": f"job-{document_id}", "status": "finished", "document_id": document_id}]
-
-        with patch("extralit_server.contexts.workflows.get_jobs_for_document", side_effect=finished_job):
-            response = await async_client.get("/api/v1/jobs/", params={"reference": "shared-ref"}, headers=_auth(admin))
+        response = await async_client.get("/api/v1/jobs/", params={"reference": "shared-ref"}, headers=_auth(admin))
 
         assert response.status_code == 200
-        assert [item["document_id"] for item in response.json()] == [str(own.document_id)]
+        # The groups were never enqueued, so each workflow reports one expired placeholder.
+        assert [(item["document_id"], item["status"]) for item in response.json()] == [
+            (str(own.document_id), "expired")
+        ]
 
     async def test_jobs_by_group_outside_the_workspace_is_denied(self, async_client: AsyncClient):
         own_workspace, other_workspace = await WorkspaceFactory.create_batch(2)
