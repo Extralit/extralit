@@ -151,9 +151,14 @@ async def get_document(
     )
 
     if not documents:
+        # Name the filters query_documents applied: it skips empty id, pmid and doi, but not an empty reference.
+        filters = [f"{key}={value}" for key, value in {"id": id, "pmid": pmid, "doi": doi}.items() if value]
+        if reference is not None:
+            filters.append(f"reference={reference}")
+        criteria = ", ".join(filters)
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No documents found with reference {reference}",
+            detail=f"No documents found with {criteria}",
         )
 
     # TODO disable due to CORS restrictions from frontend
