@@ -2,10 +2,27 @@
 import { shallowMount, Wrapper } from "@vue/test-utils";
 import RenderTable from "./RenderTable.vue";
 import { TableData } from "~/v1/domain/entities/table/TableData";
+import { DataFrameSchema } from "~/v1/domain/entities/table/Schema";
 import { TabulatorFull as Tabulator, ColumnComponent } from "tabulator-tables";
 
-// Mock Tabulator functionality
-vi.mock("tabulator-tables");
+// Mock Tabulator, keeping each instance it builds
+const tabulators = vi.hoisted(() => [] as any[]);
+vi.mock("tabulator-tables", async (importOriginal) => {
+  const TabulatorFull = vi.fn(function (_element, options) {
+    const tabulator = {
+      options,
+      on: vi.fn(),
+      setData: vi.fn(),
+      setColumns: vi.fn(),
+      validate: vi.fn(() => true),
+      getColumns: vi.fn(() => []),
+    };
+    tabulators.push(tabulator);
+    return tabulator;
+  });
+  TabulatorFull.extendModule = vi.fn();
+  return { ...(await importOriginal()), TabulatorFull };
+});
 
 interface RenderTableInstance extends Vue {
   tabulator: Tabulator;
@@ -21,6 +38,10 @@ interface RenderTableInstance extends Vue {
 
 vi.mock("./useSchemaTableViewModel", () => ({
   useSchemaTableViewModel: () => ({
+    validation: null,
+    indexColumns: [],
+    refColumns: [],
+    groupbyColumns: [],
     fetchValidation: vi.fn().mockResolvedValue(undefined),
   }),
 }));
@@ -56,11 +77,13 @@ describe("RenderTable", () => {
         questions: [],
         ...props,
       },
-      stubs: ["BaseButton", "BaseDropdown", "svgicon"],
-      mocks: {
-        $notification: {
-          notify: vi.fn(),
-          clear: vi.fn(),
+      global: {
+        stubs: ["BaseButton", "BaseDropdown", "svgicon"],
+        mocks: {
+          $notification: {
+            notify: vi.fn(),
+            clear: vi.fn(),
+          },
         },
       },
     });
@@ -83,7 +106,8 @@ describe("RenderTable", () => {
     it("validates table data", () => {
       const wrapper = createWrapper();
 
-      // Mock tabulator instance
+      // Mock a built tabulator instance
+      wrapper.vm.isLoaded = true;
       wrapper.vm.tabulator = {
         validate: vi.fn().mockReturnValue(true),
         getColumns: vi.fn().mockReturnValue([]),
@@ -149,6 +173,78 @@ describe("RenderTable", () => {
           disabled: false,
         })
       );
+    });
+  });
+
+  describe("Read-only tables", () => {
+    const table = (data: any[], fields = [{ name: "col1", type: "string" }]) =>
+      new TableData(data, new DataFrameSchema(fields, [], null, "simple-table"));
+    const createReadOnly = (tableJSON: TableData, props = {}) =>
+      createWrapper({ tableJSON, editable: false, ...props });
+    const tabulatorOf = () => tabulators.at(-1);
+    const handlerOf = (event: string) => tabulatorOf().on.mock.calls.find(([name]) => name === event)[1];
+
+    beforeEach(() => vi.mocked(Tabulator).mockClear());
+
+    it("builds the table even before its rows arrive", () => {
+      createReadOnly(table([]));
+
+      expect(Tabulator).toHaveBeenCalledTimes(1);
+      expect(vi.mocked(Tabulator).mock.calls[0][1].data).toEqual([]);
+    });
+
+    it("loads new rows from a new tableJSON once built", async () => {
+      const wrapper = createReadOnly(table([{ col1: "a" }]));
+      handlerOf("tableBuilt")();
+
+      const rows = [{ col1: "b" }];
+      await wrapper.setProps({ tableJSON: table(rows) });
+
+      expect(tabulatorOf().setData).toHaveBeenCalledWith(rows);
+      expect(tabulatorOf().setColumns).toHaveBeenCalledTimes(1); // only from tableBuilt: same fields
+    });
+
+    it("resets the columns when the fields change", async () => {
+      const wrapper = createReadOnly(table([{ col1: "a" }]));
+      handlerOf("tableBuilt")();
+
+      await wrapper.setProps({ tableJSON: table([{ col2: "b" }], [{ name: "col2", type: "string" }]) });
+
+      expect(tabulatorOf().setColumns).toHaveBeenCalledTimes(2);
+    });
+
+    it("loads rows that arrived while the table was building", async () => {
+      const wrapper = createReadOnly(table([]));
+      const rows = [{ col1: "late" }];
+      await wrapper.setProps({ tableJSON: table(rows) });
+      expect(tabulatorOf().setData).not.toHaveBeenCalled();
+
+      handlerOf("tableBuilt")();
+
+      expect(tabulatorOf().setData).toHaveBeenCalledWith(rows);
+    });
+
+    it("emits row-click", () => {
+      const wrapper = createReadOnly(table([{ col1: "a" }]));
+      const event = new MouseEvent("click");
+      const row = {};
+
+      handlerOf("rowClick")(event, row);
+
+      expect(wrapper.emitted("row-click")[0]).toEqual([event, row]);
+    });
+
+    it("lets options override the defaults", () => {
+      createReadOnly(table([]), { options: { movableRows: false, placeholder: "Nothing yet" } });
+
+      expect(vi.mocked(Tabulator).mock.calls[0][1]).toMatchObject({ movableRows: false, placeholder: "Nothing yet" });
+    });
+
+    it("treats an unbuilt table as valid", () => {
+      const wrapper = createReadOnly(table([]));
+
+      expect(wrapper.vm.validateTable()).toBe(true);
+      expect(tabulatorOf().validate).not.toHaveBeenCalled();
     });
   });
 });
