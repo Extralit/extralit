@@ -1,5 +1,6 @@
 import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
+import type { DummyRuleMap } from "oxlint";
 
 const off = (rules: Array<string>) => Object.fromEntries(rules.map((rule) => [rule, "off" as const]));
 
@@ -40,11 +41,11 @@ const pendingRules = off([
 ]);
 
 // Matches a layer directory imported through an alias (~/pages/x) or a relative path (../../pages/x).
-const forbidImports = (names: Array<string>, message: string) => ({
+const forbidImports = (names: Array<string>, message: string): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
     { patterns: [{ regex: `^(?:[~@]/|(?:\\.\\.?/)+)(?:${names.join("|")})(?:/|$)`, message }] },
-  ] as const,
+  ],
 });
 
 export default defineConfig({
