@@ -4,7 +4,7 @@ import type { DocumentRepository } from "@/v1/infrastructure/repositories/Docume
 export class GetDocumentsByWorkspaceUseCase {
   constructor(private readonly documentRepository: DocumentRepository) {}
 
-  async execute(workspaceId: string): Promise<Document[]> {
+  async execute(workspaceId: string): Promise<Array<Document>> {
     return await this.documentRepository.getDocumentsByWorkspace(workspaceId);
   }
 }

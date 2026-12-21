@@ -23,7 +23,7 @@ export class GetJobStatusUseCase {
   /**
    * Poll multiple job statuses in batches to avoid overwhelming the connection pool
    */
-  async executeMultiple(jobIds: string[], batchSize = 5): Promise<Record<string, JobResponse>> {
+  async executeMultiple(jobIds: Array<string>, batchSize = 5): Promise<Record<string, JobResponse>> {
     const statusMap: Record<string, JobResponse> = {};
 
     // Process job IDs in batches

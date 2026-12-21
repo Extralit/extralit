@@ -8,7 +8,7 @@ interface BackendAgent {
     name: string;
   };
 
-  agents: string[];
+  agents: Array<string>;
 }
 
 const enum AGENTS_API_ERRORS {
@@ -17,9 +17,9 @@ const enum AGENTS_API_ERRORS {
 
 export class AgentRepository {
   constructor(private readonly axios: AxiosInstance) {}
-  async getAgents(datasetId: string): Promise<BackendAgent[]> {
+  async getAgents(datasetId: string): Promise<Array<BackendAgent>> {
     try {
-      const { data } = await this.axios.get<Response<BackendAgent[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendAgent>>>(
         `/v1/datasets/${datasetId}/records/search/suggestions/options`,
         mediumCache()
       );

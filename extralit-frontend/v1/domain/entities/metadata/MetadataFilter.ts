@@ -3,13 +3,13 @@ import type { Metadata } from "./Metadata";
 
 export interface MetadataSearch {
   name: string;
-  value: string[] | RangeValue;
+  value: Array<string> | RangeValue;
 }
 
 // TODO: Add base class to support two types of filter, like a SuggestionFilter.ts
 class MetadataFilter {
   public rangeValue: RangeValue;
-  public options: OptionForFilter[] = [];
+  public options: Array<OptionForFilter> = [];
   constructor(private metadata: Metadata) {
     if (this.isTerms) {
       this.options =
@@ -58,18 +58,18 @@ class MetadataFilter {
       : this.rangeValue.ge !== this.settings.min || this.rangeValue.le !== this.settings.max;
   }
 
-  get selectedOptions(): OptionForFilter[] {
+  get selectedOptions(): Array<OptionForFilter> {
     return this.options.filter((option) => option.selected);
   }
 
-  completeMetadata(value: string[] | RangeValue) {
+  completeMetadata(value: Array<string> | RangeValue) {
     if (!value) {
       return;
     }
 
     if (this.isTerms) {
       // TODO: The base method resolve this
-      const labels = value as string[];
+      const labels = value as Array<string>;
       labels.forEach((label) => {
         const option = this.options.find((option) => option.value === label);
         if (option) {
@@ -95,11 +95,11 @@ class MetadataFilter {
 }
 
 export class MetadataFilterList {
-  private readonly metadata: MetadataFilter[];
-  private readonly filteredMetadata: MetadataFilter[] = [];
-  private latestCommit: MetadataSearch[] = [];
+  private readonly metadata: Array<MetadataFilter>;
+  private readonly filteredMetadata: Array<MetadataFilter> = [];
+  private latestCommit: Array<MetadataSearch> = [];
 
-  constructor(metadata: Metadata[]) {
+  constructor(metadata: Array<Metadata>) {
     this.metadata = metadata.map((m) => new MetadataFilter(m));
   }
 
@@ -131,11 +131,11 @@ export class MetadataFilterList {
     return this.hasChangesSinceLatestCommitWith(this.createCommit());
   }
 
-  hasChangesSinceLatestCommitWith(compare: MetadataSearch[]) {
+  hasChangesSinceLatestCommitWith(compare: Array<MetadataSearch>) {
     return JSON.stringify(this.latestCommit) !== JSON.stringify(compare);
   }
 
-  commit(): MetadataSearch[] {
+  commit(): Array<MetadataSearch> {
     this.synchronizeFiltered();
 
     this.latestCommit = this.createCommit();
@@ -143,7 +143,7 @@ export class MetadataFilterList {
     return this.latestCommit;
   }
 
-  complete(params: MetadataSearch[]) {
+  complete(params: Array<MetadataSearch>) {
     if (!this.hasChangesSinceLatestCommitWith(params)) {
       return;
     }
@@ -171,7 +171,7 @@ export class MetadataFilterList {
     this.commit();
   }
 
-  private createCommit(): MetadataSearch[] {
+  private createCommit(): Array<MetadataSearch> {
     return this.filteredMetadata.map((metadata) => {
       return {
         name: metadata.name,

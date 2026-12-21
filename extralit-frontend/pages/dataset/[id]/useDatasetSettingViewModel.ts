@@ -25,7 +25,7 @@ export const useDatasetSettingViewModel = () => {
 
   const getDatasetSetting = useResolve(GetDatasetSettingsUseCase);
 
-  const tabs = ref<Tab[]>([]);
+  const tabs = ref<Array<Tab>>([]);
 
   const configureTabs = (datasetSettings: DatasetSetting) => {
     tabs.value.push({

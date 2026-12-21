@@ -4,7 +4,7 @@ import type { AgentRepository } from "~/v1/infrastructure/repositories/AgentRepo
 export class GetDatasetSuggestionsAgentsUseCase {
   constructor(private readonly agentRepository: AgentRepository) {}
 
-  execute(datasetId: string): Promise<Agent[]> {
+  execute(datasetId: string): Promise<Array<Agent>> {
     return this.agentRepository.getAgents(datasetId);
   }
 }

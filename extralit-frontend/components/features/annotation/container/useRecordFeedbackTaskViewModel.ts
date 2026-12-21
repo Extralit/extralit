@@ -15,7 +15,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
   const getDatasetVectorsUseCase = useResolve(GetDatasetVectorsUseCase);
   const loadRecordsUseCase = useResolve(LoadRecordsToAnnotateUseCase);
 
-  const datasetVectors = ref<DatasetVector[]>([]);
+  const datasetVectors = ref<Array<DatasetVector>>([]);
   const { state: records } = useRecords();
 
   const loadRecords = async (criteria: RecordCriteria) => {

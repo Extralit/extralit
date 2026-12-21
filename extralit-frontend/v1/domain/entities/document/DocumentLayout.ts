@@ -62,7 +62,7 @@ export interface LayoutItemFields {
   selfRef: string;
   label: string;
   readingOrder: number;
-  prov?: Provenance[];
+  prov?: Array<Provenance>;
   parentRef?: string | null;
   contentLayer?: string | null;
   level?: number | null;
@@ -74,7 +74,7 @@ export class LayoutItem {
   readonly selfRef: string;
   readonly label: string;
   readonly readingOrder: number;
-  readonly prov: Provenance[];
+  readonly prov: Array<Provenance>;
   readonly parentRef: string | null;
   readonly contentLayer: string | null;
   readonly level: number | null;
@@ -94,7 +94,7 @@ export class LayoutItem {
   }
 
   /** Every page this item touches; more than one when it spans a page break. */
-  get pageNumbers(): number[] {
+  get pageNumbers(): Array<number> {
     return [...new Set(this.prov.map((p) => p.pageNo))].sort((a, b) => a - b);
   }
 
@@ -110,7 +110,7 @@ export class LayoutItem {
     return this.label === "section_header" || this.label === "title";
   }
 
-  provenanceOnPage(pageNo: number): Provenance[] {
+  provenanceOnPage(pageNo: number): Array<Provenance> {
     return this.prov.filter((p) => p.pageNo === pageNo);
   }
 }
@@ -127,8 +127,8 @@ export class DocumentLayout {
   constructor(
     public readonly documentId: string,
     public readonly doclingVersion: string,
-    public readonly pages: LayoutPage[] = [],
-    public readonly items: LayoutItem[] = []
+    public readonly pages: Array<LayoutPage> = [],
+    public readonly items: Array<LayoutItem> = []
   ) {}
 
   get numPages(): number {
@@ -143,7 +143,7 @@ export class DocumentLayout {
     return this.pages.find((p) => p.pageNo === pageNo);
   }
 
-  itemsOnPage(pageNo: number): LayoutItem[] {
+  itemsOnPage(pageNo: number): Array<LayoutItem> {
     return this.items.filter((item) => item.pageNumbers.includes(pageNo));
   }
 

@@ -38,7 +38,7 @@ export function groupHeader(
   data: any,
   group: GroupComponent,
   referenceValues: ReferenceValues,
-  refColumns: string[]
+  refColumns: Array<string>
 ) {
   const schema_ref = (group as any)._group.field;
   let header = index;
@@ -170,7 +170,7 @@ export function getRangeRowData(range: RangeComponent): Record<string, Record<st
   return rangeData;
 }
 
-export function getRangeColumns(range: RangeComponent): string[] {
+export function getRangeColumns(range: RangeComponent): Array<string> {
   const columns = range.getColumns().map((col) => col.getField());
   return columns;
 }
@@ -188,8 +188,8 @@ function regexToHumanReadable(regex: string): string {
   return example;
 }
 
-function getListAutocompleteValues(values: SuggestionCheck): any[] {
-  let editorParamsValues: any[] = [];
+function getListAutocompleteValues(values: SuggestionCheck): Array<any> {
+  let editorParamsValues: Array<any> = [];
 
   if (Array.isArray(values)) {
     editorParamsValues = values.map((value) => ({ label: value, value: value, data: {} }));
@@ -202,7 +202,7 @@ function getListAutocompleteValues(values: SuggestionCheck): any[] {
 export function getColumnEditorParams(
   fieldName: string,
   validation: ValidationSchema,
-  refColumns: string[],
+  refColumns: Array<string>,
   referenceValues: ReferenceValues
 ): any {
   let config: any = { editorParams: {} };
@@ -229,7 +229,7 @@ export function getColumnEditorParams(
           };
         }
       } else if (suggestions) {
-        let suggestionValues: any[] = getListAutocompleteValues(suggestions);
+        let suggestionValues: Array<any> = getListAutocompleteValues(suggestions);
 
         if (suggestionValues.length) {
           config.editorParams.valuesLookup = (cell: CellComponent, filterTerm: string) => {

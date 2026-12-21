@@ -3,7 +3,7 @@ import type { RangeValue } from "../common/Filter";
 import type { MetadataSearch } from "./MetadataFilter";
 
 export class MetadataCriteria extends Criteria {
-  public value: MetadataSearch[] = [];
+  public value: Array<MetadataSearch> = [];
   complete(urlParams: string) {
     if (!urlParams) {
       return;
@@ -63,7 +63,7 @@ export class MetadataCriteria extends Criteria {
           return `${response.name}.ge${rangeValue.ge}.le${rangeValue.le}`;
         }
 
-        const values = response.value as string[];
+        const values = response.value as Array<string>;
 
         return `${response.name}.${values.map((v) => v).join(".")}`;
       })

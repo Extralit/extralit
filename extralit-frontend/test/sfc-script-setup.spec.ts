@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 const root = join(__dirname, "..");
 const sourceDirs = ["components", "pages", "layouts"];
 
-const walk = (dir: string): string[] =>
+const walk = (dir: string): Array<string> =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {

@@ -31,9 +31,9 @@ export class QuestionRepository implements IQuestionRepository {
     }
   }
 
-  async getQuestions(datasetId: string): Promise<BackendQuestion[]> {
+  async getQuestions(datasetId: string): Promise<Array<BackendQuestion>> {
     try {
-      const { data } = await this.axios.get<Response<BackendQuestion[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendQuestion>>>(
         `/v1/datasets/${datasetId}/questions`,
         mediumCache()
       );

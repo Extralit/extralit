@@ -1,19 +1,19 @@
 export type ColumnsConsistencyCheck = {
-  columns_a?: string[];
-  columns_b?: string[];
-  columns_target?: string[];
-  columns_lower?: string[];
-  columns_upper?: string[];
-  or_equal?: boolean[];
+  columns_a?: Array<string>;
+  columns_b?: Array<string>;
+  columns_target?: Array<string>;
+  columns_lower?: Array<string>;
+  columns_upper?: Array<string>;
+  or_equal?: Array<boolean>;
 };
 
 export type MultiselectCheck = {
   delimiter?: string;
-  isin?: string[];
+  isin?: Array<string>;
 };
 
 export type SuggestionCheck =
-  | string[]
+  | Array<string>
   | {
       [columnName: string]:
         | Record<string, unknown>
@@ -55,7 +55,7 @@ export type SchemaIndexColumns = {
 export interface ValidationSchema {
   name: string;
   columns: SchemaColumns;
-  index: SchemaIndexColumns[];
+  index: Array<SchemaIndexColumns>;
   checks?: Checks;
 }
 
@@ -63,4 +63,4 @@ export type Validator =
   | string
   | CallableFunction
   | { type: (cell: any, value: string, parameters: any) => boolean; parameters?: any };
-export type Validators = Record<string, Validator[]>;
+export type Validators = Record<string, Array<Validator>>;

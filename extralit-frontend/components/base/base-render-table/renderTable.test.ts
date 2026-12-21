@@ -11,12 +11,12 @@ vi.mock("tabulator-tables");
 interface RenderTableInstance extends Vue {
   tabulator: Tabulator;
   tableJSON: TableData;
-  columns: string[];
+  columns: Array<string>;
   validateTable: (data: any) => boolean;
   clearTable: () => void;
   columnTitleChanged: (column: any) => Promise<void>;
-  columnContextMenu: () => any[];
-  rowContextMenu: () => any[];
+  columnContextMenu: () => Array<any>;
+  rowContextMenu: () => Array<any>;
   addRow: (position: any, data: any) => Promise<any>;
 }
 

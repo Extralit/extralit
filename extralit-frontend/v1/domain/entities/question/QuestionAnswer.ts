@@ -69,13 +69,13 @@ type Option = {
 };
 
 export class SpanQuestionAnswer extends QuestionAnswer {
-  public readonly options: Option[] = [];
-  public values: SpanAnswer[] = [];
+  public readonly options: Array<Option> = [];
+  public values: Array<SpanAnswer> = [];
 
   constructor(
     public readonly type: QuestionType,
     questionName: string,
-    options: Omit<Option, "isSelected" | "id">[]
+    options: Array<Omit<Option, "isSelected" | "id">>
   ) {
     super(type);
 
@@ -101,7 +101,7 @@ export class SpanQuestionAnswer extends QuestionAnswer {
   }
 
   protected fill(answer: Answer) {
-    this.values = answer.value as SpanAnswer[];
+    this.values = answer.value as Array<SpanAnswer>;
   }
 
   clear() {
@@ -112,7 +112,7 @@ export class SpanQuestionAnswer extends QuestionAnswer {
     return true;
   }
 
-  get valuesAnswered(): SpanAnswer[] {
+  get valuesAnswered(): Array<SpanAnswer> {
     return this.values.map((value) => ({
       start: value.start,
       end: value.end,
@@ -129,12 +129,12 @@ type SingleLabelValue = {
   isSelected: boolean;
 };
 export class SingleLabelQuestionAnswer extends QuestionAnswer {
-  public readonly values: SingleLabelValue[];
+  public readonly values: Array<SingleLabelValue>;
 
   constructor(
     public readonly type: QuestionType,
     questionName: string,
-    value: SingleLabelValue[]
+    value: Array<SingleLabelValue>
   ) {
     super(type);
     this.values = value.map((label) => ({
@@ -174,12 +174,12 @@ type MultiLabelValue = {
   isSelected: boolean;
 };
 export class MultiLabelQuestionAnswer extends QuestionAnswer {
-  public readonly values: MultiLabelValue[];
+  public readonly values: Array<MultiLabelValue>;
 
   constructor(
     public readonly type: QuestionType,
     questionName: string,
-    value: MultiLabelValue[]
+    value: Array<MultiLabelValue>
   ) {
     super(type);
     this.values = value.map((label) => ({
@@ -190,7 +190,7 @@ export class MultiLabelQuestionAnswer extends QuestionAnswer {
   }
 
   protected fill(answer: Answer) {
-    const answerValues = answer.value as string[];
+    const answerValues = answer.value as Array<string>;
     this.values.forEach((label) => {
       label.isSelected = answerValues.includes(label.value);
     });
@@ -208,7 +208,7 @@ export class MultiLabelQuestionAnswer extends QuestionAnswer {
     return this.values.some((label) => label.isSelected);
   }
 
-  get valuesAnswered(): string[] {
+  get valuesAnswered(): Array<string> {
     return this.values.filter((label) => label.isSelected).map((label) => label.value);
   }
 }
@@ -218,12 +218,12 @@ type RatingValue = {
   isSelected: boolean;
 };
 export class RatingLabelQuestionAnswer extends QuestionAnswer {
-  public readonly values: RatingValue[];
+  public readonly values: Array<RatingValue>;
 
   constructor(
     public readonly type: QuestionType,
     questionName: string,
-    value: RatingValue[]
+    value: Array<RatingValue>
   ) {
     super(type);
     this.values = value.map((rating) => ({
@@ -263,12 +263,12 @@ type RankingValue = {
   rank?: number;
 };
 export class RankingQuestionAnswer extends QuestionAnswer {
-  public values: RankingValue[];
+  public values: Array<RankingValue>;
 
   constructor(
     public readonly type: QuestionType,
     questionName: string,
-    value: RankingValue[]
+    value: Array<RankingValue>
   ) {
     super(type);
     this.values = value.map((ranking) => ({
@@ -279,7 +279,7 @@ export class RankingQuestionAnswer extends QuestionAnswer {
   }
 
   protected fill(answer: Answer) {
-    const value = answer.value as RankingAnswer[];
+    const value = answer.value as Array<RankingAnswer>;
 
     this.values.forEach((ranking) => {
       ranking.rank = value.find((s) => s.value === ranking.value)?.rank;
@@ -304,7 +304,7 @@ export class RankingQuestionAnswer extends QuestionAnswer {
     return !this.values.some((option) => option.rank) || this.values.every((option) => option.rank);
   }
 
-  get valuesAnswered(): RankingValue[] {
+  get valuesAnswered(): Array<RankingValue> {
     return this.values;
   }
 }

@@ -53,7 +53,7 @@ export class TableData {
     });
   }
 
-  get columns(): string[] {
+  get columns(): Array<string> {
     return this.schema.fieldNames;
   }
 

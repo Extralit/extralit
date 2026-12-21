@@ -6,7 +6,7 @@ import { OAuthLoginUseCase } from "~/v1/domain/usecases/oauth-login-use-case";
 
 export const useOAuthLoginViewModel = () => {
   const oauthLogin = useResolve(OAuthLoginUseCase);
-  const providers = ref<OAuthProvider[]>([]);
+  const providers = ref<Array<OAuthProvider>>([]);
 
   onMounted(() => {
     loadProviders();

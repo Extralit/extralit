@@ -33,7 +33,7 @@ export class MetadataRepository {
   async getMetadataProperties(datasetId: string) {
     try {
       // TODO: Review this endpoint, for admin should be /v1/datasets/${datasetId}/metadata-properties without ME.
-      const { data } = await this.axios.get<Response<BackendMetadata[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendMetadata>>>(
         `/v1/me/datasets/${datasetId}/metadata-properties`,
         mediumCache()
       );
@@ -90,7 +90,9 @@ export class MetadataRepository {
     };
   }
 
-  private async completeEmptyMetadataFilters(metadataFilters?: BackendMetadata[]): Promise<BackendMetadata[]> {
+  private async completeEmptyMetadataFilters(
+    metadataFilters?: Array<BackendMetadata>
+  ): Promise<Array<BackendMetadata>> {
     if (!metadataFilters) {
       return [];
     }

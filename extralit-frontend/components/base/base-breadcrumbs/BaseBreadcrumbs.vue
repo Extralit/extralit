@@ -56,7 +56,7 @@ export default {
   },
   props: {
     breadcrumbs: {
-      type: Array as () => BreadcrumbItem[],
+      type: Array as () => Array<BreadcrumbItem>,
       default: () => [],
     },
     copyButton: {
@@ -65,7 +65,7 @@ export default {
     },
   },
   computed: {
-    filteredBreadcrumbs(): BreadcrumbItem[] {
+    filteredBreadcrumbs(): Array<BreadcrumbItem> {
       return this.breadcrumbs.filter((breadcrumb) => breadcrumb.name);
     },
   },

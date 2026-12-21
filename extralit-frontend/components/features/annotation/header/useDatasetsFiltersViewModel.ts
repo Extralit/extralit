@@ -11,9 +11,9 @@ import { GetMetadataUseCase } from "~/v1/domain/usecases/get-metadata-use-case";
 export const useDatasetsFiltersViewModel = ({ recordCriteria }: { recordCriteria: RecordCriteria }) => {
   const datasetMetadataIsLoaded = ref(false);
   const datasetQuestionIsLoaded = ref(false);
-  const datasetMetadata = ref<Metadata[]>([]);
-  const datasetQuestions = ref<Question[]>([]);
-  const datasetFields = ref<Field[]>([]);
+  const datasetMetadata = ref<Array<Metadata>>([]);
+  const datasetQuestions = ref<Array<Question>>([]);
+  const datasetFields = ref<Array<Field>>([]);
   const getMetadataUseCase = useResolve(GetMetadataUseCase);
   const getQuestionsUseCase = useResolve(GetDatasetQuestionsFilterUseCase);
   const getFieldsUseCase = useResolve(GetFieldsUseCase);

@@ -15,7 +15,7 @@ export interface ImportHistoryListItem {
 }
 
 export interface ImportHistoryListResponse {
-  items: ImportHistoryListItem[];
+  items: Array<ImportHistoryListItem>;
   total: number;
   page: number;
   size: number;
@@ -47,9 +47,9 @@ interface ImportHistoryResponse {
     string,
     {
       status: ImportStatus;
-      associated_files: string[];
+      associated_files: Array<string>;
       error_message?: string;
-      validation_errors?: string[];
+      validation_errors?: Array<string>;
       import_timestamp?: string;
     }
   >;
@@ -87,13 +87,15 @@ export class GetImportHistoryUseCase {
       }
     }
 
-    const response = await this.axios.get<ImportHistoryResponse[]>(`/v1/imports/history?${queryParams.toString()}`);
+    const response = await this.axios.get<Array<ImportHistoryResponse>>(
+      `/v1/imports/history?${queryParams.toString()}`
+    );
 
     // The API returns an array directly, not an object with items property
     const rawItems = Array.isArray(response.data) ? response.data : [];
 
     // Transform backend response to frontend format with calculated fields
-    const items: ImportHistoryListItem[] = rawItems.map((item) => {
+    const items: Array<ImportHistoryListItem> = rawItems.map((item) => {
       const counts = this.calculateCountsFromMetadata(item.metadata);
 
       return {

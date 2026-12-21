@@ -52,7 +52,7 @@ const viewerEl = ref<HTMLPerspectiveViewerElement | null>(null);
 
 // Reference-group row banding is a pure function of the projection: recomputed whenever
 // `props.projection` changes so it never lags behind the rows currently on screen.
-let bandByRow: number[] = bandParity(props.projection);
+let bandByRow: Array<number> = bandParity(props.projection);
 
 let client: Client | null = null;
 let table: Table | null = null;

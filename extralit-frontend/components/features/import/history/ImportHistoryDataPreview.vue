@@ -128,7 +128,7 @@ export default {
       );
     },
 
-    tableData(): PreviewRecord[] {
+    tableData(): Array<PreviewRecord> {
       if (!this.importHistoryDetails?.records) {
         return [];
       }
@@ -146,7 +146,7 @@ export default {
       });
     },
 
-    filteredData(): PreviewRecord[] {
+    filteredData(): Array<PreviewRecord> {
       let data = [...this.tableData];
 
       // Apply search filter
@@ -170,12 +170,12 @@ export default {
       return data;
     },
 
-    tableColumns(): ColumnComponent[] {
+    tableColumns(): Array<ColumnComponent> {
       if (!this.importHistoryDetails?.schema?.fields) {
         return [];
       }
 
-      const columns: ColumnComponent[] = [];
+      const columns: Array<ColumnComponent> = [];
 
       // Add reference column first (frozen)
       columns.push({
@@ -332,7 +332,7 @@ export default {
       this.statusFilter = "";
     },
 
-    exportData(): PreviewRecord[] {
+    exportData(): Array<PreviewRecord> {
       return this.filteredData;
     },
 

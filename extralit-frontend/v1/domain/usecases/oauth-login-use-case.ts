@@ -11,7 +11,7 @@ export class OAuthLoginUseCase {
     private readonly loadUser: LoadUserUseCase
   ) {}
 
-  async getProviders(): Promise<OAuthProvider[]> {
+  async getProviders(): Promise<Array<OAuthProvider>> {
     try {
       return await this.oauthRepository.getProviders();
     } catch {

@@ -3,7 +3,7 @@ import type { RangeValue, ValuesOption } from "../common/Filter";
 import type { ResponseSearch } from "./ResponseFilter";
 
 export class ResponseCriteria extends Criteria {
-  public value: ResponseSearch[] = [];
+  public value: Array<ResponseSearch> = [];
 
   complete(urlParams: string) {
     if (!urlParams) {
@@ -87,7 +87,7 @@ export class ResponseCriteria extends Criteria {
           return `${response.name}.operator.${valuesOption.operator}.values.${valuesOption.values.join(".")}`;
         }
 
-        const values = response.value as string[];
+        const values = response.value as Array<string>;
 
         return `${response.name}.${values.join(".")}`;
       })

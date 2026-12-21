@@ -9,7 +9,7 @@ export const useSuggestionFilterViewModel = ({
   datasetQuestions,
   datasetId,
 }: {
-  datasetQuestions: Question[];
+  datasetQuestions: Array<Question>;
   datasetId: string;
 }) => {
   const debounce = useDebounce(500);

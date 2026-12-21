@@ -11,9 +11,9 @@ interface DatasetMetadata {
   subset: string;
   split: string;
   mapping: {
-    fields: { source: string; target: string }[];
-    metadata: { source: string; target: string }[];
-    suggestions: { source: string; target: string }[];
+    fields: Array<{ source: string; target: string }>;
+    metadata: Array<{ source: string; target: string }>;
+    suggestions: Array<{ source: string; target: string }>;
     external_id?: string;
   };
 }
@@ -115,8 +115,8 @@ export class Dataset {
     this.updatedAt = when;
   }
 
-  validate(): Record<"guidelines" | "distribution", string[]> {
-    const validations: Record<"guidelines" | "distribution", string[]> = {
+  validate(): Record<"guidelines" | "distribution", Array<string>> {
+    const validations: Record<"guidelines" | "distribution", Array<string>> = {
       guidelines: [],
       distribution: [],
     };

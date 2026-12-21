@@ -141,7 +141,7 @@ export class DatasetRepository implements IDatasetRepository {
     );
   }
 
-  async getAll(): Promise<Dataset[]> {
+  async getAll(): Promise<Array<Dataset>> {
     const response = await this.getDatasets();
 
     const feedbackDatasets = response.feedbackDatasetsWithWorkspaces.map((datasetFromBackend) => {
@@ -253,7 +253,7 @@ export class DatasetRepository implements IDatasetRepository {
 
   private fetchFeedbackDatasets = async () => {
     try {
-      const { data } = await this.axios.get<Response<BackendDataset[]>>("/v1/me/datasets");
+      const { data } = await this.axios.get<Response<Array<BackendDataset>>>("/v1/me/datasets");
 
       return data;
     } catch (err) {
@@ -278,7 +278,7 @@ export class DatasetRepository implements IDatasetRepository {
   private factoryFeedbackDatasetsWithCorrespondingWorkspaceName = (
     feedbackDatasets,
     workspaces
-  ): BackendDatasetWithWorkspace[] => {
+  ): Array<BackendDatasetWithWorkspace> => {
     const newFeedbackDatasets = feedbackDatasets.map((feedbackDataset) => {
       return {
         ...feedbackDataset,

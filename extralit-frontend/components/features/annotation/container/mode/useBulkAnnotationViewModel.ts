@@ -34,7 +34,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     status: AvailableStatus,
     criteria: RecordCriteria,
     recordReference: Record,
-    selectedRecords: Record[]
+    selectedRecords: Array<Record>
   ) => {
     let allSuccessful = false;
     try {
@@ -76,7 +76,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     return allSuccessful;
   };
 
-  const discard = async (criteria: RecordCriteria, recordReference: Record, records: Record[]) => {
+  const discard = async (criteria: RecordCriteria, recordReference: Record, records: Array<Record>) => {
     isDiscarding.value = true;
 
     const allSuccessful = await annotateBulk("discarded", criteria, recordReference, records);
@@ -86,7 +86,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     return allSuccessful;
   };
 
-  const submit = async (criteria: RecordCriteria, recordReference: Record, records: Record[]) => {
+  const submit = async (criteria: RecordCriteria, recordReference: Record, records: Array<Record>) => {
     isSubmitting.value = true;
 
     const allSuccessful = await annotateBulk("submitted", criteria, recordReference, records);
@@ -96,7 +96,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     return allSuccessful;
   };
 
-  const saveAsDraft = async (criteria: RecordCriteria, recordReference: Record, records: Record[]) => {
+  const saveAsDraft = async (criteria: RecordCriteria, recordReference: Record, records: Array<Record>) => {
     isDraftSaving.value = true;
 
     const allSuccessful = await annotateBulk("draft", criteria, recordReference, records);

@@ -7,21 +7,21 @@ import { QuestionCreation } from "./QuestionCreation";
 
 type Structure = {
   name: string;
-  options?: string[];
+  options?: Array<string>;
   role?: string;
   content?: string;
-  structure?: Structure[];
+  structure?: Array<Structure>;
   kindObject?: "Value" | "Image" | "ClassLabel" | "Sequence";
   type?: "string" | "boolean" | "float32" | MetadataTypes;
   feature?: Feature;
 };
 
 export class Subset {
-  public readonly fields: FieldCreation[] = [];
-  public readonly questions: QuestionCreation[] = [];
-  public readonly metadata: MetadataCreation[] = [];
-  private readonly structures: Structure[] = [];
-  private readonly splits: any[];
+  public readonly fields: Array<FieldCreation> = [];
+  public readonly questions: Array<QuestionCreation> = [];
+  public readonly metadata: Array<MetadataCreation> = [];
+  private readonly structures: Array<Structure> = [];
+  private readonly splits: Array<any>;
   public selectedSplit: any;
 
   constructor(

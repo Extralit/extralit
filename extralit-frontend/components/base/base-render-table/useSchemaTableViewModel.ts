@@ -15,16 +15,16 @@ import { waitForAsyncValue } from "~/v1/infrastructure/services/useWait";
 export interface SchemaTableViewModel {
   tableJSON: Ref<TableData>;
   validation: Ref<ValidationSchema | null>;
-  indexColumns: Ref<string[]>;
-  refColumns: Ref<string[]>;
-  groupbyColumns: Ref<string[] | null>;
+  indexColumns: Ref<Array<string>>;
+  refColumns: Ref<Array<string>>;
+  groupbyColumns: Ref<Array<string> | null>;
 }
 
 export const useSchemaTableViewModel = (props: {
   tableJSON: TableData;
   editable: boolean;
   hasValidValues: boolean;
-  questions: Question[];
+  questions: Array<Question>;
 }) => {
   const getSchema = useResolve(GetExtractionSchemaUseCase);
   const { state: dataset } = useDataset();

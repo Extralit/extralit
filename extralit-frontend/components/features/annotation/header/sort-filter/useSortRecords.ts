@@ -9,8 +9,8 @@ export const useSortRecords = ({
   datasetMetadata,
   datasetQuestions,
 }: {
-  datasetMetadata: Metadata[];
-  datasetQuestions: Question[];
+  datasetMetadata: Array<Metadata>;
+  datasetQuestions: Array<Question>;
 }) => {
   const { getValue } = useFeatureToggle();
   const debounce = useDebounce(getValue("sort-delay", "integer") ?? 500);

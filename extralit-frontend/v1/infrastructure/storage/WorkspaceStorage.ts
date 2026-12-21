@@ -4,7 +4,7 @@ import { useStoreFor } from "@/v1/store/create";
 
 class Workspaces {
   constructor(
-    public readonly workspaces: Workspace[] = [],
+    public readonly workspaces: Array<Workspace> = [],
     public readonly selectedWorkspace: Workspace | null = null
   ) {}
 }
@@ -46,7 +46,7 @@ const useStoreForWorkspaces = useStoreFor<Workspaces, IWorkspaceStorage>(Workspa
 export const useWorkspaces = () => {
   const workspaceStore = useStoreForWorkspaces();
 
-  const saveWorkspaces = (workspaces: Workspace[]) => {
+  const saveWorkspaces = (workspaces: Array<Workspace>) => {
     const currentState = workspaceStore.get();
     // Try to restore selected workspace from persisted ID if it exists in the new workspace list
     let selectedWorkspace = currentState.selectedWorkspace;

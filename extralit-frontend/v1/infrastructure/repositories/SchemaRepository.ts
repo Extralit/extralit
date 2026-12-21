@@ -23,7 +23,7 @@ interface BackendDataset {
 }
 
 interface BackendDatasets {
-  items: BackendDataset[];
+  items: Array<BackendDataset>;
 }
 
 interface BackendSchemaVersion {
@@ -41,7 +41,7 @@ interface BackendSchemaVersion {
 
 interface BackendQuestionSettings {
   type: string;
-  columns?: string[] | null;
+  columns?: Array<string> | null;
   [key: string]: unknown;
 }
 
@@ -58,7 +58,7 @@ interface BackendQuestion {
 }
 
 interface BackendQuestions {
-  items: BackendQuestion[];
+  items: Array<BackendQuestion>;
 }
 
 interface BackendColumnFieldSettings {
@@ -80,7 +80,7 @@ interface BackendField {
 }
 
 interface BackendFields {
-  items: BackendField[];
+  items: Array<BackendField>;
 }
 
 const toSchema = (backend: BackendDataset): Schema =>
@@ -114,7 +114,7 @@ const toQuestion = (backend: BackendQuestion): SchemaQuestion =>
 export class SchemaRepository {
   constructor(private readonly axios: AxiosInstance) {}
 
-  async getSchemas(workspaceId: string): Promise<Schema[]> {
+  async getSchemas(workspaceId: string): Promise<Array<Schema>> {
     const { data } = await this.axios.get<BackendDatasets>("/v1/me/datasets", {
       params: { workspace_id: workspaceId },
     });
@@ -127,19 +127,19 @@ export class SchemaRepository {
     return toSchema(data);
   }
 
-  async getVersions(schemaId: string): Promise<SchemaVersion[]> {
-    const { data } = await this.axios.get<BackendSchemaVersion[]>(`/v1/datasets/${schemaId}/schema-versions`);
+  async getVersions(schemaId: string): Promise<Array<SchemaVersion>> {
+    const { data } = await this.axios.get<Array<BackendSchemaVersion>>(`/v1/datasets/${schemaId}/schema-versions`);
     return data.map(toVersion);
   }
 
-  async getQuestions(schemaId: string): Promise<SchemaQuestion[]> {
+  async getQuestions(schemaId: string): Promise<Array<SchemaQuestion>> {
     const { data } = await this.axios.get<BackendQuestions>(`/v1/datasets/${schemaId}/questions`);
     return data.items.map(toQuestion);
   }
 
   // Column manifest, replacing the deleted `SchemaVersion.columns_cache` — sourced from the
   // dataset's `Field` rows of settings.type === "column" (v2->v1 fold, api/schemas/v1/fields.py).
-  async getColumns(datasetId: string): Promise<ColumnMeta[]> {
+  async getColumns(datasetId: string): Promise<Array<ColumnMeta>> {
     const { data } = await this.axios.get<BackendFields>(`/v1/datasets/${datasetId}/fields`);
     return data.items
       .filter(

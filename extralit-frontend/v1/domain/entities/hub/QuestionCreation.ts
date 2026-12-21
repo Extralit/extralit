@@ -102,7 +102,7 @@ export class QuestionCreation {
     return validation.field.length === 0 && validation.options.length === 0;
   }
 
-  validate(): Record<"options" | "field", string[]> {
+  validate(): Record<"options" | "field", Array<string>> {
     const validation = {
       options: [],
       field: [],

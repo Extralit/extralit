@@ -8,7 +8,7 @@ export class GetWorkspacesUseCase {
     private workspaceStorage: IWorkspaceStorage
   ) {}
 
-  async execute(): Promise<Workspace[]> {
+  async execute(): Promise<Array<Workspace>> {
     try {
       const backendWorkspaces = await this.workspaceRepository.getWorkspaces();
       const workspaces = backendWorkspaces.map((w) => new Workspace(w.id, w.name));
@@ -41,7 +41,7 @@ export class GetWorkspacesUseCase {
     }
   }
 
-  async executeWithRetry(maxRetries = 3, retryDelay = 1000): Promise<Workspace[]> {
+  async executeWithRetry(maxRetries = 3, retryDelay = 1000): Promise<Array<Workspace>> {
     try {
       const backendWorkspaces = await this.workspaceRepository.getWorkspacesWithRetry(maxRetries, retryDelay);
       const workspaces = backendWorkspaces.map((w) => new Workspace(w.id, w.name));

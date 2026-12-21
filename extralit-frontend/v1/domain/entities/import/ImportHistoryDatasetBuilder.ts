@@ -271,14 +271,14 @@ export class ImportHistoryDatasetBuilder {
    * Get all data records from ImportHistory
    * This is used for preview and dataset creation
    */
-  get allRecords(): Record<string, any>[] {
+  get allRecords(): Array<Record<string, any>> {
     return this.importHistoryData.data.data;
   }
 
   /**
    * Get field names available for mapping
    */
-  get availableFields(): string[] {
+  get availableFields(): Array<string> {
     return this.importHistoryData.data.schema.fields.map((field) => field.name);
   }
 
@@ -513,7 +513,7 @@ export class ImportHistoryDatasetBuilder {
   /**
    * Get unique values for a field (limited to first 100 for performance)
    */
-  private getUniqueValues(fieldName: string): any[] {
+  private getUniqueValues(fieldName: string): Array<any> {
     const values = this.importHistoryData.data.data
       .slice(0, 100) // Limit for performance
       .map((record) => record[fieldName])
@@ -525,7 +525,7 @@ export class ImportHistoryDatasetBuilder {
   /**
    * Get numeric values for a field
    */
-  private getNumericValues(fieldName: string): number[] {
+  private getNumericValues(fieldName: string): Array<number> {
     return this.importHistoryData.data.data
       .slice(0, 100) // Limit for performance
       .map((record) => record[fieldName])

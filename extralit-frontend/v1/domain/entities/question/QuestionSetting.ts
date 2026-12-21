@@ -6,7 +6,7 @@ export interface QuestionPrototype {
   use_markdown?: boolean;
   use_table?: boolean;
   visible_options?: number;
-  options?: any[];
+  options?: Array<any>;
   options_order?: "natural" | "suggestion";
   allow_overlapping?: boolean;
   allow_character_annotation?: boolean;

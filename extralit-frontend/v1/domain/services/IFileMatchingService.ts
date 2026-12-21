@@ -9,10 +9,10 @@ export interface FileMatchResult {
 }
 
 export interface FileMatchingResult {
-  matchedFiles: FileMatchResult[];
-  unmatchedFiles: File[];
+  matchedFiles: Array<FileMatchResult>;
+  unmatchedFiles: Array<File>;
 }
 
 export interface IFileMatchingService {
-  matchFiles(files: File[], dataframeData: TableData | null): FileMatchingResult;
+  matchFiles(files: Array<File>, dataframeData: TableData | null): FileMatchingResult;
 }

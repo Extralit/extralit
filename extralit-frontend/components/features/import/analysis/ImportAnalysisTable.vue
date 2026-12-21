@@ -96,7 +96,7 @@ export default {
       default: null,
     },
     pdfData: {
-      type: Object as () => { matchedFiles: any[]; unmatchedFiles?: any[] } | null,
+      type: Object as () => { matchedFiles: Array<any>; unmatchedFiles?: Array<any> } | null,
       default: () => ({ matchedFiles: [], unmatchedFiles: [] }),
     },
     workspace: {
@@ -118,7 +118,7 @@ export default {
   data() {
     return {
       localDocumentActions: { ...this.initialDocumentActions } as Record<string, ImportStatus>,
-      editableTableData: [] as any[],
+      editableTableData: [] as Array<any>,
     };
   },
 
@@ -138,7 +138,7 @@ export default {
       };
     },
 
-    allTableData(): AnalysisTableRow[] {
+    allTableData(): Array<AnalysisTableRow> {
       if (!this.dataframeData || !this.dataframeData.data.length) {
         return [];
       }
@@ -181,7 +181,7 @@ export default {
       });
     },
 
-    tableData(): AnalysisTableRow[] {
+    tableData(): Array<AnalysisTableRow> {
       const filteredData = this.allTableData.filter((row) => row.filePaths && row.filePaths.length > 0);
 
       return filteredData;
@@ -212,8 +212,8 @@ export default {
       } as TableData;
     },
 
-    tableColumns(): TableColumn[] {
-      const columns: TableColumn[] = [
+    tableColumns(): Array<TableColumn> {
+      const columns: Array<TableColumn> = [
         {
           field: "reference",
           title: "Reference",
@@ -359,7 +359,7 @@ export default {
       this.editableTableData.forEach((row: any) => {
         (Array.isArray(row.files) ? row.files : row.files ? [row.files] : []).forEach((f: string) => assigned.add(f));
       });
-      return (this.allPdfFileNames as string[]).filter((n: string) => !assigned.has(n));
+      return (this.allPdfFileNames as Array<string>).filter((n: string) => !assigned.has(n));
     },
 
     editableTableColumns() {
@@ -734,7 +734,7 @@ export default {
     },
 
     initializeEditableTable() {
-      const pdfFiles = this.allPdfFileNames as string[];
+      const pdfFiles = this.allPdfFileNames as Array<string>;
       this.editableTableData =
         pdfFiles.length > 0
           ? pdfFiles.map((filename: string) => ({
@@ -779,7 +779,7 @@ export default {
 
       // Convert analysis data to dataframe format if needed
       if (this.analysisResult && this.analysisResult.documents) {
-        const dataRows: any[] = [];
+        const dataRows: Array<any> = [];
         Object.entries(this.analysisResult.documents).forEach(([reference, docInfo]: [string, any]) => {
           dataRows.push({
             reference,

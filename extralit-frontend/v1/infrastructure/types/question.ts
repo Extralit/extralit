@@ -1,8 +1,8 @@
 interface RatingSetting {
   type: "rating";
-  options: {
+  options: Array<{
     value: number;
-  }[];
+  }>;
 }
 interface TextSetting {
   type: "text";
@@ -11,37 +11,37 @@ interface TextSetting {
 }
 interface RankingSetting {
   type: "ranking";
-  options: {
+  options: Array<{
     description?: string;
     text: string;
     value: string;
-  }[];
+  }>;
 }
 interface MultiSelectionSetting {
   type: "multi_label_selection";
   visible_options: number;
-  options: {
+  options: Array<{
     description?: string;
     text: string;
     value: string;
-  }[];
+  }>;
 }
 interface SingleSelectionSetting {
   type: "label_selection";
-  options: {
+  options: Array<{
     description?: string;
     text: string;
     value: string;
-  }[];
+  }>;
 }
 
 interface SpanSetting {
   type: "span";
-  options: {
+  options: Array<{
     description?: string;
     text: string;
     value: string;
-  }[];
+  }>;
   allow_overlapping: boolean;
   allow_character_annotation: boolean;
   field: string;

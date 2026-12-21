@@ -23,7 +23,7 @@ export const REFERENCE_COLUMN = "reference";
  * every manifest column is present on every row (`null` when the cell is absent) so
  * Perspective infers one stable schema instead of a per-row-varying one.
  */
-export function toPerspectiveData(projection: WorkspaceProjection): Record<string, unknown>[] {
+export function toPerspectiveData(projection: WorkspaceProjection): Array<Record<string, unknown>> {
   return projection.rows.map((row) => {
     const record: Record<string, unknown> = { [REFERENCE_COLUMN]: row.reference };
     for (const column of projection.columns) {
@@ -96,7 +96,7 @@ export function cellAt(
  * previous row (not per row). Perspective has no notion of merged/grouped cells, so this
  * alternating band is the §3.1 reference-grouping affordance rendered as a background tint.
  */
-export function bandParity(projection: WorkspaceProjection): number[] {
+export function bandParity(projection: WorkspaceProjection): Array<number> {
   let parity = 0;
   let previousReference: string | null = null;
   return projection.rows.map((row) => {

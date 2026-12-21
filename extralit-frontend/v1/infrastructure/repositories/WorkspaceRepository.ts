@@ -28,9 +28,9 @@ export class WorkspaceRepositoryError extends Error {
 export class WorkspaceRepository {
   constructor(private readonly axios: AxiosInstance) {}
 
-  async getWorkspaces(): Promise<BackendWorkspace[]> {
+  async getWorkspaces(): Promise<Array<BackendWorkspace>> {
     try {
-      const { data } = await this.axios.get<Response<BackendWorkspace[]>>("/v1/me/workspaces", mediumCache());
+      const { data } = await this.axios.get<Response<Array<BackendWorkspace>>>("/v1/me/workspaces", mediumCache());
 
       return data.items;
     } catch (err: any) {
@@ -39,7 +39,7 @@ export class WorkspaceRepository {
     }
   }
 
-  async getWorkspacesWithRetry(maxRetries = 3, retryDelay = 1000): Promise<BackendWorkspace[]> {
+  async getWorkspacesWithRetry(maxRetries = 3, retryDelay = 1000): Promise<Array<BackendWorkspace>> {
     let lastError: WorkspaceRepositoryError;
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {

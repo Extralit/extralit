@@ -17,7 +17,7 @@ export const useRecentImportsViewModel = (props: {
   const getImportHistoryUseCase = useResolve(GetImportHistoryUseCase);
 
   // Reactive state
-  const recentImports = ref<ImportHistoryListItem[]>([]);
+  const recentImports = ref<Array<ImportHistoryListItem>>([]);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 

@@ -18,7 +18,7 @@ export class GetImportAnalysisUseCase {
   async analyzeImport(
     workspaceId: string,
     dataframeData: TableData,
-    matchedFiles: any[]
+    matchedFiles: Array<any>
   ): Promise<ImportAnalysisResponse> {
     try {
       const request = this.createAnalysisRequest(workspaceId, dataframeData, matchedFiles);
@@ -47,7 +47,7 @@ export class GetImportAnalysisUseCase {
   private createAnalysisRequest(
     workspaceId: string,
     dataframeData: TableData,
-    matchedFiles: any[]
+    matchedFiles: Array<any>
   ): ImportAnalysisRequest {
     const documents: Record<string, DocumentMetadata> = {};
 
@@ -75,7 +75,7 @@ export class GetImportAnalysisUseCase {
 
       // Extract file information for this reference from matched files
       const filePaths = row.filePaths || [];
-      const associatedFiles: FileInfo[] = [];
+      const associatedFiles: Array<FileInfo> = [];
 
       // Find files that match this reference
       Object.entries(fileInfoMap).forEach(([filename, fileInfo]) => {

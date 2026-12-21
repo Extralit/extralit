@@ -26,11 +26,11 @@ export class OAuthRepository implements IOAuthRepository {
     this.axios = axios.makePublic();
   }
 
-  async getProviders(): Promise<OAuthProvider[]> {
+  async getProviders(): Promise<Array<OAuthProvider>> {
     try {
       const url = "v1/oauth2/providers";
 
-      const { data } = await this.axios.get<Response<BackendOAuthProvider[]>>(url, largeCache());
+      const { data } = await this.axios.get<Response<Array<BackendOAuthProvider>>>(url, largeCache());
 
       return data.items.map((i) => new OAuthProvider(i.name));
     } catch {

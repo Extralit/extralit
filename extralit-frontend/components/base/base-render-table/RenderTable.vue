@@ -126,7 +126,7 @@ export default {
       default: false,
     },
     questions: {
-      type: Array as () => Question[],
+      type: Array as () => Array<Question>,
       default: () => [],
     },
   },
@@ -258,7 +258,7 @@ export default {
       return {
         groupBy: this.groupbyColumns,
         groupToggleElement: "arrow",
-        groupHeader: (...args: any[]) =>
+        groupHeader: (...args: Array<any>) =>
           // @ts-ignore tabulator groupHeader is loosely typed; spread precedes positional args (TS2556)
           groupHeader(...args, this.referenceValues, [...this.refColumns, ...this.indexColumns]),
         groupUpdateOnCellEdit: true,
@@ -502,7 +502,7 @@ export default {
       this.showRefColumns = !this.showRefColumns;
       this.tabulator?.setColumns(this.columnsConfig);
     },
-    columnMoved(column: ColumnComponent, columns: ColumnComponent[]) {
+    columnMoved(column: ColumnComponent, columns: Array<ColumnComponent>) {
       this.tableJSON.schema.fields.sort((a, b) => {
         const aIndex = columns.findIndex((col) => col.getField() === a.name);
         const bIndex = columns.findIndex((col) => col.getField() === b.name);
@@ -824,7 +824,7 @@ export default {
           label: "Duplicate row(s)",
           disabled: !this.editable,
           action: (e, row: RowComponent) => {
-            const duplicateRows: RowComponent[] = this.tabulator.getRanges()[0]?.getRows();
+            const duplicateRows: Array<RowComponent> = this.tabulator.getRanges()[0]?.getRows();
             if (duplicateRows?.length > 0) {
               // A range of rows is selected
               var lastRowInSelection = duplicateRows[duplicateRows.length - 1];
@@ -935,7 +935,7 @@ export default {
             maxInitialWidth: 350,
             tooltip: cellTooltip,
             // @ts-ignore
-            headerTooltip: (...args: any[]) => headerTooltip(...args, this.validation, this.columnValidators),
+            headerTooltip: (...args: Array<any>) => headerTooltip(...args, this.validation, this.columnValidators),
             headerWordWrap: true,
             headerContextMenu: this.columnContextMenu,
             editorEmptyValue: "NA",

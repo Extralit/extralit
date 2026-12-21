@@ -54,7 +54,7 @@ const svg = computed(() => {
   // Strip the intrinsic width/height off the root <svg> so ours win (viewBox
   // keeps the aspect ratio), then inject the requested dimensions.
   markup = markup.replace(/(<svg\b[^>]*?)\swidth="[^"]*"/i, "$1").replace(/(<svg\b[^>]*?)\sheight="[^"]*"/i, "$1");
-  const sized: string[] = [];
+  const sized: Array<string> = [];
   if (width) {
     sized.push(`width="${width}"`);
   }

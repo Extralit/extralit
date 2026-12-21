@@ -12,9 +12,9 @@ const enum VECTOR_API_ERRORS {
 export class VectorRepository {
   constructor(private readonly axios: AxiosInstance) {}
 
-  async getVectors(datasetId: string): Promise<BackendVector[]> {
+  async getVectors(datasetId: string): Promise<Array<BackendVector>> {
     try {
-      const { data } = await this.axios.get<Response<BackendVector[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendVector>>>(
         `/v1/datasets/${datasetId}/vectors-settings`,
         mediumCache()
       );

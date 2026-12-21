@@ -4,7 +4,7 @@ import type { IQuestionRepository } from "../services/IQuestionRepository";
 export class GetDatasetQuestionsFilterUseCase {
   constructor(private readonly questionRepository: IQuestionRepository) {}
 
-  async execute(datasetId: string): Promise<Question[]> {
+  async execute(datasetId: string): Promise<Array<Question>> {
     const backendQuestions = await this.questionRepository.getQuestions(datasetId);
 
     const questions = backendQuestions.map((question) => {

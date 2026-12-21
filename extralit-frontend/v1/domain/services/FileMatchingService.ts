@@ -15,9 +15,9 @@ interface PrefixMatchResult {
 }
 
 export class PdfMatchingService implements IFileMatchingService {
-  matchFiles(files: File[], dataframeData: TableData): FileMatchingResult {
+  matchFiles(files: Array<File>, dataframeData: TableData): FileMatchingResult {
     // @ts-expect-error -- TableData.data shape is untyped here
-    const entries: ParsedEntry[] = dataframeData?.data || [];
+    const entries: Array<ParsedEntry> = dataframeData?.data || [];
 
     if (!entries || entries.length === 0 || files.length === 0) {
       return {
@@ -26,8 +26,8 @@ export class PdfMatchingService implements IFileMatchingService {
       };
     }
 
-    const matchedFiles: FileMatchResult[] = [];
-    const unmatchedFiles: File[] = [];
+    const matchedFiles: Array<FileMatchResult> = [];
+    const unmatchedFiles: Array<File> = [];
 
     // Track which references have been matched to support multiple files per reference
     const referenceFileCount = new Map<string, number>();
@@ -94,8 +94,8 @@ export class PdfMatchingService implements IFileMatchingService {
    * Find maximum prefix path matches for entries with file attributes
    */
   private findMaximumPrefixMatches(
-    files: File[],
-    entries: ParsedEntry[],
+    files: Array<File>,
+    entries: Array<ParsedEntry>,
     usedFiles: Set<File> = new Set()
   ): Array<{
     file: File;
@@ -194,7 +194,11 @@ export class PdfMatchingService implements IFileMatchingService {
   /**
    * Find exact matches for remaining files against all entries
    */
-  private findExactMatch(file: File, entries: ParsedEntry[], usedFiles: Set<File> = new Set()): MatchCandidate | null {
+  private findExactMatch(
+    file: File,
+    entries: Array<ParsedEntry>,
+    usedFiles: Set<File> = new Set()
+  ): MatchCandidate | null {
     // Skip if file is already matched
     if (usedFiles.has(file)) {
       return null;

@@ -6,7 +6,7 @@ import type { RecordCriteria } from "./RecordCriteria";
 
 export class Records {
   constructor(
-    public records: Record[] = [],
+    public records: Array<Record> = [],
     public readonly total: number = 0,
     public readonly hasRecordsToAnnotate: boolean = records.length > 0
   ) {
@@ -31,7 +31,7 @@ export class Records {
     return bufferedRecords.length <= criteria.buffer;
   }
 
-  getRecordsOn(criteria: PageCriteria): Record[] {
+  getRecordsOn(criteria: PageCriteria): Array<Record> {
     return this.records.filter((record) => record.page >= criteria.client.page).splice(0, criteria.client.many);
   }
 
@@ -124,7 +124,7 @@ export class Records {
 
 export class RecordsWithReference extends Records {
   constructor(
-    records: Record[],
+    records: Array<Record>,
     total,
     public readonly reference: Record
   ) {
@@ -133,7 +133,7 @@ export class RecordsWithReference extends Records {
 }
 
 export class EmptyQueueRecords extends Records {
-  constructor(criteria: RecordCriteria, questions: Question[] = []) {
+  constructor(criteria: RecordCriteria, questions: Array<Question> = []) {
     const nullRecord = new Record(
       undefined,
       criteria.datasetId,

@@ -26,8 +26,8 @@ import type { ColumnMeta } from "~/v1/domain/entities/schema/ColumnMeta";
 
 export default {
   props: {
-    records: { type: Array as PropType<SchemaRecord[]>, required: true },
-    columns: { type: Array as PropType<ColumnMeta[]>, required: true },
+    records: { type: Array as PropType<Array<SchemaRecord>>, required: true },
+    columns: { type: Array as PropType<Array<ColumnMeta>>, required: true },
   },
   methods: {
     formatCell(value: unknown): string {

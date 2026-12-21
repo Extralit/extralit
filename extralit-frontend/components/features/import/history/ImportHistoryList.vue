@@ -129,11 +129,11 @@ export default {
   },
 
   computed: {
-    tableData(): HistoryTableRow[] {
+    tableData(): Array<HistoryTableRow> {
       return this.transformToTableData(this.historyData.items);
     },
 
-    tableColumns(): TableColumn[] {
+    tableColumns(): Array<TableColumn> {
       return [
         {
           field: "filename",
@@ -252,7 +252,7 @@ export default {
       return Math.min(this.currentPage * this.pageSize, this.historyData.total);
     },
 
-    visiblePages(): number[] {
+    visiblePages(): Array<number> {
       const delta = 2;
       let start = Math.max(1, this.currentPage - delta);
       let end = Math.min(this.historyData.pages, this.currentPage + delta);
@@ -335,7 +335,7 @@ export default {
       });
     },
 
-    transformToTableData(items: ImportHistoryListItem[]): HistoryTableRow[] {
+    transformToTableData(items: Array<ImportHistoryListItem>): Array<HistoryTableRow> {
       return items.map((item: ImportHistoryListItem) => ({
         id: item.id,
         filename: item.filename,

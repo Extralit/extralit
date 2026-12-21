@@ -90,7 +90,7 @@ export class GetDatasetSettingsUseCase {
     return new DatasetSetting(dataset, questions, fields, vectors, metadataProperties);
   }
 
-  private setUpFakeSuggestion(questions: Question[]) {
+  private setUpFakeSuggestion(questions: Array<Question>) {
     for (const question of questions) {
       if (!question.isMultiLabelType) {
         continue;

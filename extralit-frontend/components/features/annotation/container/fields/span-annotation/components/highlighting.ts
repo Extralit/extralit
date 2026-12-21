@@ -13,14 +13,14 @@ export type Position = {
 };
 
 declare class Highlight {
-  constructor(...ranges: Range[]);
+  constructor(...ranges: Array<Range>);
 }
 
 declare namespace CSS {
   const highlights: {
     set(className: string, highlight: Highlight): void;
     delete(className: string): void;
-    entries(): [string, Highlight][];
+    entries(): Array<[string, Highlight]>;
   };
 }
 
@@ -102,7 +102,7 @@ export class Highlighting {
     return node;
   }
 
-  mount(selections: LoadedSpan[] = []) {
+  mount(selections: Array<LoadedSpan> = []) {
     if (!CSS.highlights) {
       throw new Error("The CSS Custom Highlight API is not supported in this browser!");
     }
@@ -150,12 +150,12 @@ export class Highlighting {
     this.applyStyles();
   }
 
-  private loadHighlights(selections: LoadedSpan[]) {
+  private loadHighlights(selections: Array<LoadedSpan>) {
     if (!this.node) {
       throw new Error("Node not attached, use `attachNode` method with HTMLElement that contains the text to select");
     }
 
-    const loaded: Omit<Span, "overlap">[] = selections.map((s) => ({
+    const loaded: Array<Omit<Span, "overlap">> = selections.map((s) => ({
       ...s,
       text: "",
       node: {
@@ -313,7 +313,7 @@ export class Highlighting {
   private applyHighlightStyle(
     getClassName: (span: Span) => string = (span) => `${this.styles.entityCssKey}-${span.entity.id}`
   ) {
-    const highlights: Dictionary<Range[]> = {};
+    const highlights: Dictionary<Array<Range>> = {};
 
     for (const span of this.spans) {
       const className = getClassName(span);

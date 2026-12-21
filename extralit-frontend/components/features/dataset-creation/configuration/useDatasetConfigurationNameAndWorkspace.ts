@@ -5,8 +5,8 @@ import { GetImportCompatibleDatasetsUseCase } from "~/v1/domain/usecases/get-imp
 import type { BackendDataset } from "~/v1/infrastructure/types/dataset";
 
 export const useDatasetConfigurationNameAndWorkspace = () => {
-  const workspaces = ref<any[]>([]);
-  const compatibleDatasets = ref<BackendDataset[]>([]);
+  const workspaces = ref<Array<any>>([]);
+  const compatibleDatasets = ref<Array<BackendDataset>>([]);
   const isLoadingCompatibleDatasets = ref(false);
   const workflowType = ref<"create" | "append">("create");
   const selectedTargetDataset = ref<BackendDataset | null>(null);
@@ -18,7 +18,7 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
     workspaces.value = await getWorkspacesUseCase.execute();
   });
 
-  const loadCompatibleDatasets = async (columnNames: string[], workspaceId?: string) => {
+  const loadCompatibleDatasets = async (columnNames: Array<string>, workspaceId?: string) => {
     if (!columnNames.length) {
       compatibleDatasets.value = [];
       return;
@@ -37,7 +37,7 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
     }
   };
 
-  const onWorkflowTypeChange = async (columnNames: string[], workspaceId?: string) => {
+  const onWorkflowTypeChange = async (columnNames: Array<string>, workspaceId?: string) => {
     if (workflowType.value === "append") {
       await loadCompatibleDatasets(columnNames, workspaceId);
     } else {

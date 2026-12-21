@@ -12,7 +12,7 @@ export class DatasetCreation {
   constructor(
     public readonly repoId: string,
     public name: string,
-    private readonly subset: Subset[]
+    private readonly subset: Array<Subset>
   ) {
     this.selectedSubset = subset[0];
   }
@@ -55,9 +55,9 @@ export class DatasetCreation {
 
   get mappings() {
     const mappings: {
-      fields: { source: string; target: string }[];
-      metadata: { source: string; target: string }[];
-      suggestions: { source: string; target: string }[];
+      fields: Array<{ source: string; target: string }>;
+      metadata: Array<{ source: string; target: string }>;
+      suggestions: Array<{ source: string; target: string }>;
       source_id?: string;
       target_id?: string;
     } = {
@@ -84,7 +84,7 @@ export class DatasetCreation {
     return mappings;
   }
 
-  createFields(firstRawRecord: unknown): Field[] {
+  createFields(firstRawRecord: unknown): Array<Field> {
     return this.mappedFields.map((field) => {
       return new Field(field.name, field.name, field.title, this.name, field.required, field.settings, {
         fields: firstRawRecord,
@@ -96,8 +96,8 @@ export class DatasetCreation {
     return this.validate().question.length === 0;
   }
 
-  validate(): Record<"question", string[]> {
-    const validations: Record<"question", string[]> = {
+  validate(): Record<"question", Array<string>> {
+    const validations: Record<"question", Array<string>> = {
       question: [],
     };
 

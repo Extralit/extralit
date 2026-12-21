@@ -9,8 +9,8 @@ export const useImportAnalysisTableViewModel = (props: {
   workspace: Workspace | null;
   dataframeData: TableData | null;
   pdfData: {
-    matchedFiles: any[];
-    unmatchedFiles?: any[];
+    matchedFiles: Array<any>;
+    unmatchedFiles?: Array<any>;
   } | null;
 }) => {
   const importAnalysisUseCase = useResolve(GetImportAnalysisUseCase);
@@ -43,7 +43,7 @@ export const useImportAnalysisTableViewModel = (props: {
     lastAnalysisKey.value = "";
   };
 
-  const analyzeImport = async (workspace: Workspace, dataframeData: TableData, matchedFiles: any[]) => {
+  const analyzeImport = async (workspace: Workspace, dataframeData: TableData, matchedFiles: Array<any>) => {
     if (!workspace || !dataframeData || dataframeData.data.length === 0) {
       return;
     }

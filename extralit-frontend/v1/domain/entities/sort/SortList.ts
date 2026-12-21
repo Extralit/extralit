@@ -135,11 +135,11 @@ class RecordSort extends Sort {
 }
 
 export class SortList {
-  private categoriesSorts: Sort[] = [];
-  private selectedCategories: Sort[] = [];
-  private latestCommit: SortSearch[] = [];
+  private categoriesSorts: Array<Sort> = [];
+  private selectedCategories: Array<Sort> = [];
+  private latestCommit: Array<SortSearch> = [];
 
-  constructor(metadata: Metadata[], questions: Question[]) {
+  constructor(metadata: Array<Metadata>, questions: Array<Question>) {
     this.categoriesSorts.push(new RecordSort("inserted_at"));
     this.categoriesSorts.push(new RecordSort("updated_at"));
 
@@ -202,17 +202,17 @@ export class SortList {
     return this.hasDifferencesWith(this.createSortCriteria());
   }
 
-  hasDifferencesWith(compare: SortSearch[]) {
+  hasDifferencesWith(compare: Array<SortSearch>) {
     return JSON.stringify(this.latestCommit) !== JSON.stringify(compare);
   }
 
-  commit(): SortSearch[] {
+  commit(): Array<SortSearch> {
     this.latestCommit = this.createSortCriteria();
 
     return this.latestCommit;
   }
 
-  private createSortCriteria(): SortSearch[] {
+  private createSortCriteria(): Array<SortSearch> {
     return this.selectedCategories.map(({ key: entity, property, name, sort: order }) => {
       if (property) {
         return {
@@ -231,7 +231,7 @@ export class SortList {
     });
   }
 
-  complete(sort: SortSearch[]) {
+  complete(sort: Array<SortSearch>) {
     if (!this.hasDifferencesWith(sort)) {
       return;
     }

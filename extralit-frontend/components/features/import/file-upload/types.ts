@@ -26,16 +26,16 @@ export interface BibliographyData {
 
 // PDF specific data
 export interface PdfData {
-  matchedFiles: any[];
-  unmatchedFiles: any[];
+  matchedFiles: Array<any>;
+  unmatchedFiles: Array<any>;
   totalFiles: number;
 }
 
 // CSV specific data
 export interface CsvData {
   rawData: any;
-  columns: string[];
-  previewRows: any[];
+  columns: Array<string>;
+  previewRows: Array<any>;
 }
 
 // File upload payloads for events
@@ -49,8 +49,8 @@ export interface BibliographyPayload {
 
 export interface PdfPayload {
   isValid: boolean;
-  matchedFiles: any[];
-  unmatchedFiles: any[];
+  matchedFiles: Array<any>;
+  unmatchedFiles: Array<any>;
   totalFiles: number;
   type: "pdf";
 }
@@ -60,9 +60,9 @@ export type FileUploadPayload = BibliographyPayload | PdfPayload;
 // Strategy configuration
 export interface FileUploadStrategy {
   maxFileSize?: number;
-  acceptedExtensions: string[];
+  acceptedExtensions: Array<string>;
   validateFile: (file: File) => { valid: boolean; error?: string };
-  processFiles: (files: File[]) => Promise<void>;
+  processFiles: (files: Array<File>) => Promise<void>;
   getDropzoneIcon: () => string;
   getDropzoneText: () => string;
 }

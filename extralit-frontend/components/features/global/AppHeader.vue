@@ -19,7 +19,7 @@ import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 export default {
   props: {
     breadcrumbs: {
-      type: Array as () => BreadcrumbItem[],
+      type: Array as () => Array<BreadcrumbItem>,
     },
   },
   data() {

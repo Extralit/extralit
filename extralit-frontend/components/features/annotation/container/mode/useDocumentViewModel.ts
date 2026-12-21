@@ -64,7 +64,7 @@ export const useDocumentViewModel = (props: { record: any }) => {
     setDocument({ ...document, page_number: pageNumber });
   };
 
-  const fetchDocumentSegments = async (reference: string): Promise<Segment[]> => {
+  const fetchDocumentSegments = async (reference: string): Promise<Array<Segment>> => {
     try {
       await waitForAsyncValue(() => dataset.workspaceName);
       const segments = await getDocument.setSegments(dataset.workspaceName, reference);

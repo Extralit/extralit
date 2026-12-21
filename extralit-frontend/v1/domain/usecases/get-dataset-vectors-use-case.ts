@@ -4,7 +4,7 @@ import type { VectorRepository } from "@/v1/infrastructure/repositories/VectorRe
 export class GetDatasetVectorsUseCase {
   constructor(private readonly vectorRepository: VectorRepository) {}
 
-  execute(datasetId: string): Promise<DatasetVector[]> {
+  execute(datasetId: string): Promise<Array<DatasetVector>> {
     return this.vectorRepository.getVectors(datasetId);
   }
 }

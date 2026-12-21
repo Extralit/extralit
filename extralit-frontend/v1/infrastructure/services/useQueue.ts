@@ -9,7 +9,7 @@ class Routine {
 }
 
 class Queue {
-  private readonly queue: Routine[] = [];
+  private readonly queue: Array<Routine> = [];
 
   async enqueue(element: Executable) {
     const routine = new Routine(element);

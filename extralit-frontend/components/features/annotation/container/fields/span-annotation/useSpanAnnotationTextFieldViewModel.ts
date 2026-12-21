@@ -78,7 +78,7 @@ export const useSpanAnnotationTextFieldViewModel = (props: {
     selectEntity(selected);
   };
 
-  const convertSpansToResponse = (spans: Span[]): SpanAnswer[] => {
+  const convertSpansToResponse = (spans: Array<Span>): Array<SpanAnswer> => {
     return spans
       .map((s) => {
         const option = answer.options.find((e) => e.id === s.entity.id);
@@ -96,7 +96,7 @@ export const useSpanAnnotationTextFieldViewModel = (props: {
       .filter(Boolean);
   };
 
-  const convertResponseToSpans = (response: SpanAnswer[]): LoadedSpan[] => {
+  const convertResponseToSpans = (response: Array<SpanAnswer>): Array<LoadedSpan> => {
     if (!response) {
       return [];
     }

@@ -230,11 +230,11 @@ export default {
         questionIndex
       );
     },
-    updateMetadataSelection(selectedFields: string[]) {
+    updateMetadataSelection(selectedFields: Array<string>) {
       this.selectedMetadataFields = selectedFields;
       this.updateDatasetMetadata(selectedFields);
     },
-    updateDatasetMetadata(selectedFields: string[]) {
+    updateDatasetMetadata(selectedFields: Array<string>) {
       // Clear existing metadata
       this.dataset.selectedSubset.metadata.length = 0;
 

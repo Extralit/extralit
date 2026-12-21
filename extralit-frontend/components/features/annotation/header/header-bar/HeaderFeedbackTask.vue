@@ -35,7 +35,7 @@ export default {
       type: String,
     },
     breadcrumbs: {
-      type: Array as () => BreadcrumbItem[],
+      type: Array as () => Array<BreadcrumbItem>,
       default: () => [],
     },
     showSettingButton: {

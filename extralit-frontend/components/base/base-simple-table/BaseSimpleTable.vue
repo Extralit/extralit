@@ -64,7 +64,7 @@ export default {
       default: false,
     },
     questions: {
-      type: Array as () => Question[],
+      type: Array as () => Array<Question>,
       default: () => [],
     },
   },
@@ -81,7 +81,7 @@ export default {
 
       const schema = new DataFrameSchema(fields, [], null, "simple-table");
 
-      const tableData = new TableData([...this.data] as any[], schema, null);
+      const tableData = new TableData([...this.data] as Array<any>, schema, null);
 
       // FIX 2: Handle both 'validation' and 'validators' props
       // ImportFileUpload passes :validators, so we must prioritize that.
@@ -109,7 +109,7 @@ export default {
       return tabulator ? tabulator.getData() : [];
     },
 
-    setData(data: any[]) {
+    setData(data: Array<any>) {
       const tabulator = this.getInternalTabulator();
       if (tabulator) {
         return tabulator.setData(data);

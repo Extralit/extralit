@@ -8,7 +8,7 @@ import es from "~/translation/es";
 const root = join(__dirname, "..");
 const sourceDirs = ["components", "pages", "layouts", "plugins", "v1"];
 
-const walk = (dir: string): string[] =>
+const walk = (dir: string): Array<string> =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
     if (entry.isDirectory()) {

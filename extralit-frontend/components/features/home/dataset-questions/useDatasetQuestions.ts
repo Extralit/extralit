@@ -6,7 +6,7 @@ import { GetDatasetQuestionsGroupedUseCase } from "~/v1/domain/usecases/get-data
 
 export const useDatasetQuestions = ({ dataset }: { dataset: Dataset }) => {
   const getQuestionsUseCase = useResolve(GetDatasetQuestionsGroupedUseCase);
-  const questions = ref<Question[]>([]);
+  const questions = ref<Array<Question>>([]);
   const isQuestionsLoading = ref(false);
 
   onMounted(async () => {

@@ -97,7 +97,7 @@ export class RecordRepository {
     return this.createRecordResponse(record, "draft", duration);
   }
 
-  async annotateBulkRecords(records: Record[], status: BackendRecordStatus) {
+  async annotateBulkRecords(records: Array<Record>, status: BackendRecordStatus) {
     try {
       const request = this.createRequestForBulk(status, records);
 
@@ -255,7 +255,7 @@ export class RecordRepository {
               entity: "metadata",
               metadata_property: m.name,
             },
-            values: m.value as string[],
+            values: m.value as Array<string>,
           });
         });
       }
@@ -281,7 +281,7 @@ export class RecordRepository {
               entity: "response",
               question: r.name,
             },
-            values: r.value as string[],
+            values: r.value as Array<string>,
           });
         });
 
@@ -346,7 +346,7 @@ export class RecordRepository {
           }
 
           if (suggestion.configuration.name === "agent") {
-            const values = suggestion.configuration.value as string[];
+            const values = suggestion.configuration.value as Array<string>;
 
             body.filters.and.push({
               type: "terms",
@@ -401,7 +401,7 @@ export class RecordRepository {
 
       const params = this.createParams(from, many);
 
-      const { data } = await this.axios.post<ResponseWithTotal<BackendSearchRecords[]>>(url, body, { params });
+      const { data } = await this.axios.post<ResponseWithTotal<Array<BackendSearchRecords>>>(url, body, { params });
 
       const { items, total } = data;
 
@@ -423,7 +423,7 @@ export class RecordRepository {
     }
   }
 
-  private createRequestForBulk(status: BackendRecordStatus, records: Record[]): BackendResponseBulkRequest {
+  private createRequestForBulk(status: BackendRecordStatus, records: Array<Record>): BackendResponseBulkRequest {
     const request: BackendResponseBulkRequest = {
       items: [],
     };
@@ -438,7 +438,11 @@ export class RecordRepository {
     return request;
   }
 
-  private createRequest(status: BackendRecordStatus, questions: Question[], duration?: number): BackendResponseRequest {
+  private createRequest(
+    status: BackendRecordStatus,
+    questions: Array<Question>,
+    duration?: number
+  ): BackendResponseRequest {
     const values = {} as BackendAnswerCombinations;
 
     questions

@@ -19,7 +19,7 @@ interface BackendRecord {
 }
 
 interface BackendRecords {
-  items: BackendRecord[];
+  items: Array<BackendRecord>;
   total: number | null;
 }
 
@@ -29,7 +29,7 @@ interface BackendSearchRecord {
 }
 
 interface BackendSearchRecordsResult {
-  items: BackendSearchRecord[];
+  items: Array<BackendSearchRecord>;
   total: number;
 }
 
@@ -62,7 +62,7 @@ export interface GetRecordsOptions {
   offset?: number;
   limit?: number;
   reference?: string;
-  include?: RecordIncludeKey[];
+  include?: Array<RecordIncludeKey>;
 }
 
 export class SchemaRecordRepository {

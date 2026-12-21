@@ -71,7 +71,7 @@ export default {
     workspaceStore() {
       return useWorkspaces();
     },
-    workspaces(): Workspace[] {
+    workspaces(): Array<Workspace> {
       return this.workspaceStore.get().workspaces;
     },
     selectedWorkspace(): Workspace | null {
@@ -91,7 +91,7 @@ export default {
         this.visibleDropdown = false;
       },
     },
-    workspacesFilteredBySearchText(): Workspace[] {
+    workspacesFilteredBySearchText(): Array<Workspace> {
       return this.workspaces.filter((workspace) =>
         workspace.name.toLowerCase().includes(this.searchText.toLowerCase())
       );

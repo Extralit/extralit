@@ -16,7 +16,7 @@ interface BackendRecordFilterScope {
 interface BackendTermsFilter {
   type: "terms";
   scope: BackendRecordFilterScope;
-  values: string[];
+  values: Array<string>;
 }
 
 interface BackendRangeFilter {
@@ -37,7 +37,7 @@ const toBackendFilter = (filter: RecordFilter): BackendFilter => {
     case "eq":
       return { type: "terms", scope, values: [String(filter.value)] };
     case "in":
-      return { type: "terms", scope, values: (filter.value as unknown[]).map(String) };
+      return { type: "terms", scope, values: (filter.value as Array<unknown>).map(String) };
     case "ge":
       return { type: "range", scope, ge: filter.value as string | number };
     case "le":
@@ -48,7 +48,7 @@ const toBackendFilter = (filter: RecordFilter): BackendFilter => {
 export class SearchCriteria {
   constructor(
     public readonly text: string | null = null,
-    public readonly filters: RecordFilter[] = [],
+    public readonly filters: Array<RecordFilter> = [],
     public readonly offset: number = 0,
     public readonly limit: number = 50
   ) {}

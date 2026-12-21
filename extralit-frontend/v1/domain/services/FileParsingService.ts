@@ -6,14 +6,14 @@ import type { IFileParsingService, ParsedEntry, CSVConfig, CSVPreviewData } from
 import type { FieldType } from "~/v1/domain/entities/import/ImportAnalysis";
 
 export class BibTeXParser {
-  parse(content: string): ParsedEntry[] {
+  parse(content: string): Array<ParsedEntry> {
     const parsed = bibtexParse.toJSON(content);
 
     if (!Array.isArray(parsed) || parsed.length === 0) {
       throw new Error("No valid BibTeX entries found");
     }
 
-    const entries: ParsedEntry[] = [];
+    const entries: Array<ParsedEntry> = [];
 
     parsed.forEach((entry, index) => {
       try {
@@ -115,7 +115,7 @@ export class BibTeXParser {
     return yearMatch ? yearMatch[0] : null;
   }
 
-  private parseFilePaths(fileField: string): string[] {
+  private parseFilePaths(fileField: string): Array<string> {
     if (!fileField) {
       return [];
     }
@@ -125,7 +125,7 @@ export class BibTeXParser {
       return [];
     }
 
-    const filePaths: string[] = [];
+    const filePaths: Array<string> = [];
     const fileEntries = cleaned
       .split(";")
       .map((f) => f.trim())
@@ -146,7 +146,7 @@ export class BibTeXParser {
 }
 
 export class CSVParser {
-  parse(content: string): { data: Record<string, any>[]; columns: string[] } {
+  parse(content: string): { data: Array<Record<string, any>>; columns: Array<string> } {
     const parseResult = Papa.parse(content, {
       header: true,
       skipEmptyLines: true,
@@ -174,7 +174,7 @@ export class CSVParser {
     };
   }
 
-  processWithConfig(rawData: Record<string, any>[], config: CSVConfig): ParsedEntry[] {
+  processWithConfig(rawData: Array<Record<string, any>>, config: CSVConfig): Array<ParsedEntry> {
     if (!config.referenceColumn) {
       throw new Error("Reference column is required");
     }
@@ -187,7 +187,7 @@ export class CSVParser {
       throw new Error(`No data found in the selected reference column "${config.referenceColumn}".`);
     }
 
-    const entries: ParsedEntry[] = [];
+    const entries: Array<ParsedEntry> = [];
 
     referencesWithData.forEach((row, index) => {
       try {
@@ -229,7 +229,7 @@ export class CSVParser {
     return processedEntry;
   }
 
-  private parseFilePaths(fileValue: string): string[] {
+  private parseFilePaths(fileValue: string): Array<string> {
     if (!fileValue) {
       return [];
     }
@@ -260,7 +260,7 @@ export class CSVParser {
 }
 
 export class DataframeBuilder {
-  static build(entries: ParsedEntry[]): TableData {
+  static build(entries: Array<ParsedEntry>): TableData {
     if (entries.length === 0) {
       return new TableData([], new DataFrameSchema([], ["reference"]));
     }
@@ -278,7 +278,7 @@ export class DataframeBuilder {
     return new TableData(entries, new DataFrameSchema(fields, ["reference"]));
   }
 
-  private static inferFieldType(entries: ParsedEntry[], fieldName: string): FieldType {
+  private static inferFieldType(entries: Array<ParsedEntry>, fieldName: string): FieldType {
     const values = entries.map((entry) => entry[fieldName]).filter((value) => value != null && value !== "");
 
     if (values.length === 0) {
@@ -313,7 +313,7 @@ export class FileParsingService implements IFileParsingService {
     };
   }
 
-  async parseCSVWithConfig(rawData: Record<string, any>[], config: CSVConfig): Promise<TableData> {
+  async parseCSVWithConfig(rawData: Array<Record<string, any>>, config: CSVConfig): Promise<TableData> {
     const entries = this.csvParser.processWithConfig(rawData, config);
     const dataframeData = DataframeBuilder.build(entries);
 
@@ -329,7 +329,7 @@ export class FileParsingService implements IFileParsingService {
     });
   }
 
-  isValidFileType(file: File, validExtensions: string[]): boolean {
+  isValidFileType(file: File, validExtensions: Array<string>): boolean {
     const fileName = file.name.toLowerCase();
     return validExtensions.some((ext) => fileName.endsWith(ext));
   }

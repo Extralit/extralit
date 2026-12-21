@@ -53,7 +53,7 @@ export const useDatasetConfiguration = () => {
   const createDatasetFromImportHistory = (importData: ImportHistoryDetails | any): DatasetCreation => {
     // Handle both ImportHistoryDetails instance and raw data
     let rawData;
-    let fieldNames: string[] = [];
+    let fieldNames: Array<string> = [];
 
     if (importData.getRawData && typeof importData.getRawData === "function") {
       // It's an ImportHistoryDetails instance
@@ -104,7 +104,7 @@ export const useDatasetConfiguration = () => {
   ) => {
     // Handle both ImportHistoryDetails instance and raw data
     let rawData;
-    let fieldNames: string[] = [];
+    let fieldNames: Array<string> = [];
 
     if (importData.getRawData && typeof importData.getRawData === "function") {
       // It's an ImportHistoryDetails instance
@@ -147,7 +147,7 @@ export const useDatasetConfiguration = () => {
   const getSuggestedFieldMappings = (importData: ImportHistoryDetails | any) => {
     // Handle both ImportHistoryDetails instance and raw data
     let rawData;
-    let fieldNames: string[] = [];
+    let fieldNames: Array<string> = [];
 
     if (importData.getRawData && typeof importData.getRawData === "function") {
       // It's an ImportHistoryDetails instance

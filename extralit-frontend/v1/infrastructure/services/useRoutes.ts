@@ -75,7 +75,7 @@ export const useRoutes = () => {
     router.push(ROUTES.signIn);
   };
 
-  const setQueryParams = async (...params: QueryParam[]) => {
+  const setQueryParams = async (...params: Array<QueryParam>) => {
     const actualQuery = route.query;
     const funcToUse = Object.keys(actualQuery).length ? "push" : "replace";
     let newQuery = {};
@@ -99,7 +99,7 @@ export const useRoutes = () => {
     });
   };
 
-  const setQueryParamsVirtually = (...params: QueryParam[]) => {
+  const setQueryParamsVirtually = (...params: Array<QueryParam>) => {
     let newQuery = {};
 
     params.forEach(({ key, value }) => {

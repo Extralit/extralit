@@ -87,7 +87,7 @@ export function getColumnValidators(tableJSON: TableData, validation: Validation
     if (!tableColumns.includes(columnName)) {
       continue;
     }
-    const validators: Validator[] = [];
+    const validators: Array<Validator> = [];
 
     if (columnSchema.required) {
       validators.push("required");

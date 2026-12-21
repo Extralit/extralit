@@ -12,7 +12,7 @@ export interface IDatasetRepository {
   importDataset(datasetId: DatasetId, creation: DatasetCreation): Promise<JobId>;
   export(dataset: Dataset, exportSettings: DatasetExportSettings): Promise<JobId>;
   getById(id: string): Promise<Dataset>;
-  getAll(): Promise<Dataset[]>;
+  getAll(): Promise<Array<Dataset>>;
   delete(datasetId: string);
   update(dataset: Partial<Dataset>): Promise<{ when: string }>;
   getProgress(datasetId: string): Promise<Progress>;

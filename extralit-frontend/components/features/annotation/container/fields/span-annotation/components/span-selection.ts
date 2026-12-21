@@ -39,7 +39,7 @@ export type Configuration = {
 };
 
 export class SpanSelection {
-  private selections: OverlappedSpan[] = [];
+  private selections: Array<OverlappedSpan> = [];
 
   protected constructor() {
     /* singleton: use SpanSelection.getInstance() */
@@ -154,7 +154,7 @@ export class SpanSelection {
     this.selections.push(newVariable);
   }
 
-  loadSpans(selections: Span[]) {
+  loadSpans(selections: Array<Span>) {
     selections.forEach((s) => this.select(s));
   }
 

@@ -9,30 +9,33 @@ import type { DocumentMetadata } from "~/v1/domain/entities/import/ImportAnalysi
 export interface BulkDocumentInfo {
   reference: string;
   document_create: any; // DocumentCreate from backend
-  associated_files: string[]; // Multiple PDF filenames for this reference
+  associated_files: Array<string>; // Multiple PDF filenames for this reference
 }
 
 export interface DocumentsBulkCreate {
-  documents: BulkDocumentInfo[];
+  documents: Array<BulkDocumentInfo>;
 }
 
 export interface DocumentsBulkResponse {
   job_ids: Record<string, string>; // Reference to job_id mapping
   total_documents: number;
-  failed_validations: string[];
+  failed_validations: Array<string>;
 }
 
 export class BulkUploadDocumentsUseCase {
   constructor(private readonly axios: AxiosInstance) {}
 
-  async execute(confirmedDocuments: Record<string, DocumentMetadata>, files: File[]): Promise<DocumentsBulkResponse> {
+  async execute(
+    confirmedDocuments: Record<string, DocumentMetadata>,
+    files: Array<File>
+  ): Promise<DocumentsBulkResponse> {
     // Create file mapping for quick lookup
     const fileMapping = new Map<string, File>();
     files.forEach((file) => {
       fileMapping.set(file.name, file);
     });
     // Convert confirmed documents to bulk upload format
-    const bulkDocuments: BulkDocumentInfo[] = [];
+    const bulkDocuments: Array<BulkDocumentInfo> = [];
 
     for (const [reference, docMetadata] of Object.entries(confirmedDocuments)) {
       // Handle both FileInfo objects and string filenames in associated_files
@@ -46,7 +49,7 @@ export class BulkUploadDocumentsUseCase {
             return null;
           }
         })
-        .filter((filename) => filename !== null && !filename.includes("/")) as string[]; // Filter out path prefixes
+        .filter((filename) => filename !== null && !filename.includes("/")) as Array<string>; // Filter out path prefixes
 
       bulkDocuments.push({
         reference,
@@ -76,7 +79,7 @@ export class BulkUploadDocumentsUseCase {
 
     // Add all referenced files (matching Python: files_to_upload.append(("files", (filename, file_obj, "application/pdf"))))
     const addedFiles = new Set<string>();
-    const missingFiles: string[] = [];
+    const missingFiles: Array<string> = [];
 
     for (const doc of bulkDocuments) {
       for (const filename of doc.associated_files) {
@@ -100,7 +103,7 @@ export class BulkUploadDocumentsUseCase {
     }
 
     // Report missing files as validation errors
-    const failed_validations: string[] = [];
+    const failed_validations: Array<string> = [];
     if (missingFiles.length > 0) {
       failed_validations.push(`Missing files: ${missingFiles.join(", ")}`);
     }

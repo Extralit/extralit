@@ -33,8 +33,8 @@ export interface PdfFileInfo {
 
 // PDF upload data
 export interface PdfUploadData {
-  matchedFiles: PdfFileInfo[];
-  unmatchedFiles: PdfFileInfo[];
+  matchedFiles: Array<PdfFileInfo>;
+  unmatchedFiles: Array<PdfFileInfo>;
   totalFiles: number;
 }
 
@@ -82,10 +82,10 @@ export interface AnalysisTableRow {
   authors: string;
   year: string;
   files: string;
-  filePaths: string[]; // Array of file paths for this reference
+  filePaths: Array<string>; // Array of file paths for this reference
   status: ImportStatus;
   originalStatus: ImportStatus;
-  validationErrors: string[];
+  validationErrors: Array<string>;
   canToggle: boolean;
   // Dynamic fields from dataframe
   [key: string]: any;

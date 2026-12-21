@@ -1,7 +1,7 @@
 import cloudflare from "@cloudflare/oxlint-config";
 import { defineConfig } from "oxlint";
 
-const off = (rules: string[]) => Object.fromEntries(rules.map((rule) => [rule, "off" as const]));
+const off = (rules: Array<string>) => Object.fromEntries(rules.map((rule) => [rule, "off" as const]));
 
 // Preset rules the existing code does not pass yet. Remove one, fix its findings, commit.
 const pendingRules = off([
@@ -19,7 +19,6 @@ const pendingRules = off([
   "quality/no-chained-type-assertions",
   "quality/no-unknown-returns",
   "quality/no-unsafe-dictionary-type",
-  "typescript/array-type",
   "typescript/await-thenable",
   "typescript/no-floating-promises",
   "typescript/no-misused-promises",

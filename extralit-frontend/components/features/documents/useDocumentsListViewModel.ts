@@ -10,7 +10,7 @@ import type { Document } from "~/v1/domain/entities/document/Document";
 
 export interface DocumentGroup {
   reference: string | null;
-  documents: Document[];
+  documents: Array<Document>;
   metadata: Record<string, any> | null;
 }
 
@@ -18,7 +18,7 @@ export const useDocumentsListViewModel = (props: { workspaceId: string }) => {
   const getDocumentsByWorkspaceUseCase = useResolve(GetDocumentsByWorkspaceUseCase);
 
   // Reactive state
-  const documents = ref<Document[]>([]);
+  const documents = ref<Array<Document>>([]);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
@@ -68,7 +68,7 @@ export const useDocumentsListViewModel = (props: { workspaceId: string }) => {
   };
 
   // Document grouping logic
-  const groupDocumentsByReference = (docs: Document[]): DocumentGroup[] => {
+  const groupDocumentsByReference = (docs: Array<Document>): Array<DocumentGroup> => {
     const groups = new Map<string, DocumentGroup>();
 
     docs.forEach((document) => {

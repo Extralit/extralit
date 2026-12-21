@@ -6,7 +6,7 @@ import { GetDatasetFieldsGroupedUseCase } from "~/v1/domain/usecases/get-dataset
 
 export const useDatasetFields = ({ dataset }: { dataset: Dataset }) => {
   const getFieldsUseCase = useResolve(GetDatasetFieldsGroupedUseCase);
-  const fields = ref<Field[]>([]);
+  const fields = ref<Array<Field>>([]);
   const isFieldsLoading = ref(false);
 
   onMounted(async () => {

@@ -35,10 +35,10 @@ export class Record {
   constructor(
     public readonly id: string,
     public readonly datasetId: string,
-    public readonly questions: Question[],
-    public readonly fields: Field[],
+    public readonly questions: Array<Question>,
+    public readonly fields: Array<Field>,
     public answer: RecordAnswer,
-    private readonly suggestions: Suggestion[],
+    private readonly suggestions: Array<Suggestion>,
     score: number,
     public readonly page: number,
     public readonly metadata: MetadataRecord,

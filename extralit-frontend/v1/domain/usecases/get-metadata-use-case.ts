@@ -4,7 +4,7 @@ import type { MetadataRepository } from "~/v1/infrastructure/repositories/Metada
 export class GetMetadataUseCase {
   constructor(private readonly metadataRepository: MetadataRepository) {}
 
-  async execute(datasetId: string): Promise<Metadata[]> {
+  async execute(datasetId: string): Promise<Array<Metadata>> {
     const filters = await this.metadataRepository.getMetadataFilters(datasetId);
 
     const datasetsMetadata = filters.map((metadata) => {

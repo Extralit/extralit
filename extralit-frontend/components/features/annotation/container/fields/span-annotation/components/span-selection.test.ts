@@ -275,7 +275,7 @@ describe("Span Selection", () => {
           ],
           [{ from: 21, to: 32, text: "Lorem Ipsum", entity: "TOKEN" }],
         ],
-      ])("%o %o", (actual: TestSelection[], expected: TestSelection[]) => {
+      ])("%o %o", (actual: Array<TestSelection>, expected: Array<TestSelection>) => {
         const spanSelection = new SpanSelection();
         spanSelection.config.allowOverlap = true;
 
@@ -315,7 +315,7 @@ describe("Span Selection", () => {
             { from: 69, to: 70, text: " ", entity: "TOKEN-3", level: 2 },
           ],
         ],
-      ])("%o %o", (actual: TestSelection[], expected: TestSelection[]) => {
+      ])("%o %o", (actual: Array<TestSelection>, expected: Array<TestSelection>) => {
         const spanSelection = new SpanSelection();
         spanSelection.config.allowOverlap = true;
         spanSelection.config.allowCharacter = true;
@@ -354,7 +354,7 @@ describe("Span Selection", () => {
             entity: "TOKEN",
           },
         ],
-      ])("%o %o", (actual: TestSelection[], expected: TestSelection) => {
+      ])("%o %o", (actual: Array<TestSelection>, expected: TestSelection) => {
         const spanSelection = new SpanSelection();
 
         actual.forEach((span) => {

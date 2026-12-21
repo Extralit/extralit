@@ -10,7 +10,7 @@ export class GetSchemasUseCase {
     private readonly schemasStorage: ReturnType<typeof useSchemas>
   ) {}
 
-  async execute(workspaceId: string): Promise<Schema[]> {
+  async execute(workspaceId: string): Promise<Array<Schema>> {
     const schemas = await this.schemaRepository.getSchemas(workspaceId);
     this.schemasStorage.saveSchemas(schemas);
     return schemas;

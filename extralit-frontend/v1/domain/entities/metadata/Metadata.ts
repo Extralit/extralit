@@ -5,7 +5,7 @@ interface OriginalMetadata {
 
 interface MetadataSettings {
   type: string;
-  values?: string[];
+  values?: Array<string>;
   min?: number;
   max?: number;
 }
@@ -50,8 +50,8 @@ export class Metadata {
   }
 
   private MAX_TITLE_LENGTH = 500;
-  public validate(): Record<"title", string[]> {
-    const validations: Record<"title", string[]> = {
+  public validate(): Record<"title", Array<string>> {
+    const validations: Record<"title", Array<string>> = {
       title: [],
     };
 

@@ -116,8 +116,8 @@ export class Question {
 
   private MAX_DESCRIPTION_LENGTH = 500;
   private MAX_TITLE_LENGTH = 200;
-  public validate(): Record<"title" | "description", string[]> {
-    const validations: Record<"title" | "description", string[]> = {
+  public validate(): Record<"title" | "description", Array<string>> {
+    const validations: Record<"title" | "description", Array<string>> = {
       title: [],
       description: [],
     };
@@ -189,7 +189,7 @@ export class Question {
     this.suggestion = suggestion;
   }
 
-  public addDynamicSelectionToLabelQuestion(suggestedOptions: LabelAnswer[]) {
+  public addDynamicSelectionToLabelQuestion(suggestedOptions: Array<LabelAnswer>) {
     if (!Array.isArray(suggestedOptions) || !suggestedOptions?.length) {
       return;
     }

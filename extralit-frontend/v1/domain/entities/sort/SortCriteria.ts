@@ -2,7 +2,7 @@ import { Criteria } from "../common/Criteria";
 import type { SortSearch } from "./SortList";
 
 export class SortCriteria extends Criteria {
-  public value: SortSearch[] = [];
+  public value: Array<SortSearch> = [];
 
   complete(urlParams: string) {
     if (!urlParams) {

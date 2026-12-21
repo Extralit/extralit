@@ -13,7 +13,7 @@ describe("Span answer", () => {
         },
       ]);
 
-      const answer: SpanAnswer[] = [
+      const answer: Array<SpanAnswer> = [
         {
           end: 1,
           start: 0,
@@ -38,7 +38,7 @@ describe("Span answer", () => {
           text: "text",
         },
       ]);
-      const answer: SpanAnswer[] = [
+      const answer: Array<SpanAnswer> = [
         {
           end: 1,
           start: 0,

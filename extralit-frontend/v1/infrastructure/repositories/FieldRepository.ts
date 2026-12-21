@@ -32,9 +32,9 @@ export class FieldRepository {
     }
   }
 
-  async getFields(datasetId: string): Promise<BackendField[]> {
+  async getFields(datasetId: string): Promise<Array<BackendField>> {
     try {
-      const { data } = await this.axios.get<Response<BackendField[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendField>>>(
         `/v1/datasets/${datasetId}/fields`,
         mediumCache()
       );

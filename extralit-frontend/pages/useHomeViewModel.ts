@@ -143,8 +143,8 @@ export const useHomeViewModel = () => {
   );
 
   // Dynamic breadcrumb generation based on workspace state
-  const breadcrumbs = computed((): BreadcrumbItem[] => {
-    const baseBreadcrumbs: BreadcrumbItem[] = [
+  const breadcrumbs = computed((): Array<BreadcrumbItem> => {
+    const baseBreadcrumbs: Array<BreadcrumbItem> = [
       { action: "clearFilters", name: "Home" }, // Will be translated in template
     ];
 

@@ -9,7 +9,7 @@ export const useSchemasViewModel = () => {
   const getSchemasUseCase = useResolve(GetSchemasUseCase);
   const workspacesStore = useWorkspaces();
 
-  const schemas = ref<Schema[]>([]);
+  const schemas = ref<Array<Schema>>([]);
   const isLoading = ref(false);
   const loadFailed = ref(false);
 

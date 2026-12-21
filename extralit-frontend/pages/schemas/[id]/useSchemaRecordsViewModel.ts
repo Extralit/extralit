@@ -18,7 +18,7 @@ export const useSchemaRecordsViewModel = (schemaId: string) => {
   const getSettingsUseCase = useResolve(GetSchemaSettingsUseCase);
 
   const schema = ref<Schema | null>(null);
-  const columns = ref<ColumnMeta[]>([]);
+  const columns = ref<Array<ColumnMeta>>([]);
   const page = ref<RecordsPage>(new RecordsPage([], 0));
   const isLoading = ref(false);
   const searchText = ref("");
@@ -37,7 +37,7 @@ export const useSchemaRecordsViewModel = (schemaId: string) => {
     isLoading.value = true;
     try {
       if (hasQuery.value) {
-        const filters: RecordFilter[] = statusFilter.value
+        const filters: Array<RecordFilter> = statusFilter.value
           ? [{ column: "status", op: "eq", value: statusFilter.value }]
           : [];
         const criteria = new SearchCriteria(searchText.value.trim() || null, filters, currentOffset.value, PAGE_SIZE);

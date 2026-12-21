@@ -21,7 +21,7 @@ export const useDocument = () => {
     state.save(document);
   };
 
-  const setSegments = (segments: Segment[], reference?: string): void => {
+  const setSegments = (segments: Array<Segment>, reference?: string): void => {
     const document = get();
     if (document) {
       document.segments = segments;

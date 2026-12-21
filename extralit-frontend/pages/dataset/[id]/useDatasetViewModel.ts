@@ -31,7 +31,7 @@ export const useDatasetViewModel = () => {
     });
   };
 
-  const createRootBreadCrumbs = (dataset: Dataset): BreadcrumbItem[] => {
+  const createRootBreadCrumbs = (dataset: Dataset): Array<BreadcrumbItem> => {
     return [
       { link: { name: "index" }, name: t("breadcrumbs.home") },
       {

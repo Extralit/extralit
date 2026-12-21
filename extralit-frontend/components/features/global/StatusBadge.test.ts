@@ -38,7 +38,7 @@ describe("StatusBadge colors", () => {
 
 const themesPath = resolve(dirname(fileURLToPath(import.meta.url)), "../../../assets/css/themes.css");
 
-const parseBlocks = (css: string): { selector: string; tokens: Record<string, string> }[] =>
+const parseBlocks = (css: string): Array<{ selector: string; tokens: Record<string, string> }> =>
   [...css.matchAll(/(?:^|\n)\s*([^{}\n][^{}]*?)\s*\{([^{}]*)\}/g)].map(([, selector, body]) => ({
     selector: selector.trim(),
     tokens: Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()])),

@@ -3,16 +3,16 @@ import type { RangeValue, ValuesOption } from "../common/Filter";
 
 export interface ConfigurationSearch {
   name: "score" | "value" | "agent";
-  value: string[] | RangeValue | ValuesOption;
+  value: Array<string> | RangeValue | ValuesOption;
 }
 
 export interface SuggestionSearch {
   name: string;
-  value: ConfigurationSearch[];
+  value: Array<ConfigurationSearch>;
 }
 
 export class SuggestionCriteria extends Criteria {
-  public value: SuggestionSearch[] = [];
+  public value: Array<SuggestionSearch> = [];
 
   complete(urlParams: string) {
     if (!urlParams) {
@@ -23,7 +23,7 @@ export class SuggestionCriteria extends Criteria {
       const [questionName, configurationName, ...rest] = suggestion.split(".") as [
         string,
         ConfigurationSearch["name"],
-        ...string[],
+        ...Array<string>,
       ];
 
       if (configurationName === "score" || configurationName === "value") {
@@ -118,7 +118,7 @@ export class SuggestionCriteria extends Criteria {
             return `${suggestion.name}.${v.name}.values.${valuesOption.values.join(".")}`;
           }
 
-          const values = v.value as string[];
+          const values = v.value as Array<string>;
 
           return `${suggestion.name}.${v.name}.${values.join(".")}`;
         });

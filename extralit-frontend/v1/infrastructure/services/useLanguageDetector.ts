@@ -5,7 +5,7 @@ type Locale = { code: string };
 type Context = {
   app: {
     i18n: {
-      locales: Locale[];
+      locales: Array<Locale>;
       setLocale: (locale: string) => void | Promise<void>;
     };
   };

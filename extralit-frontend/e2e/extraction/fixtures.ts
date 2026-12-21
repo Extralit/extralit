@@ -13,7 +13,7 @@ export interface SeedOutput {
   questions: Record<string, { id: string; name: string }>;
 }
 
-const REQUIRED_SEED_KEYS: readonly (keyof SeedOutput)[] = [
+const REQUIRED_SEED_KEYS: ReadonlyArray<keyof SeedOutput> = [
   "workspaceId",
   "schemaId",
   "schemaName",

@@ -4,7 +4,7 @@ import type { IQuestionRepository } from "../services/IQuestionRepository";
 export class GetDatasetQuestionsGroupedUseCase {
   constructor(private readonly questionRepository: IQuestionRepository) {}
 
-  async execute(datasetId: string): Promise<Question[]> {
+  async execute(datasetId: string): Promise<Array<Question>> {
     const backendQuestions = await this.questionRepository.getQuestions(datasetId);
 
     const questions = backendQuestions.map((question) => {
@@ -22,8 +22,8 @@ export class GetDatasetQuestionsGroupedUseCase {
     return this.groupQuestionsByType(questions);
   }
 
-  private groupQuestionsByType(questions: Question[]): Question[] {
-    const groupedQuestions: Question[] = [];
+  private groupQuestionsByType(questions: Array<Question>): Array<Question> {
+    const groupedQuestions: Array<Question> = [];
     for (const question of questions) {
       if (groupedQuestions.some((q) => q.type.value === question.type.value)) {
         continue;

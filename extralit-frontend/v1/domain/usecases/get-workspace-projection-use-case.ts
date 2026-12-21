@@ -19,9 +19,9 @@ export class GetWorkspaceProjectionUseCase {
   // at a time. Streaming this via Arrow IPC is the recorded §5 follow-up.
   async execute(workspaceId: string): Promise<WorkspaceProjection> {
     let offset = 0;
-    let columns: ProjectionColumn[] = [];
+    let columns: Array<ProjectionColumn> = [];
     let totalReferences = 0;
-    const rows: ProjectionGridRow[] = [];
+    const rows: Array<ProjectionGridRow> = [];
 
     for (;;) {
       const page = await this.projectionRepository.getWorkspaceProjection(workspaceId, offset, PROJECTION_PAGE_SIZE);

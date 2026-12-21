@@ -10,10 +10,10 @@ type RecordDataFrames = Record<string, TableData>;
 export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => {
   const { state: records }: { state: Records } = useRecords();
 
-  const getTableDataFromRecords = (filter_fn: (record: FeedbackRecord) => boolean): RecordDataFrames[] => {
+  const getTableDataFromRecords = (filter_fn: (record: FeedbackRecord) => boolean): Array<RecordDataFrames> => {
     // filter_fn is a function that takes a record and returns true if it should be included in the table
     // returns an array of objects of the form {field: {refValue: {column: value, ...}, ...}, ...}
-    let recordTables: RecordDataFrames[] = records.records
+    let recordTables: Array<RecordDataFrames> = records.records
       ?.filter(filter_fn)
       .map((rec) => {
         let answer_tables = rec?.answer?.value || {};
@@ -60,8 +60,8 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 
   const findMatchingRefValues = (
-    refColumns: string[],
-    records: RecordDataFrames[],
+    refColumns: Array<string>,
+    records: Array<RecordDataFrames>,
     filterByColumnUniqueCounts: boolean = true
   ): Record<string, Record<string, Record<string, any>>> => {
     // refValues is an object of the form {field: refValue}
@@ -149,7 +149,7 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 
   const generateCombinations = (columnValues: ReferenceValues, fixedValues: Record<string, string> = {}): Data => {
-    const possibleKeyValues: Record<string, string[]> = Object.keys(columnValues).reduce((acc, key) => {
+    const possibleKeyValues: Record<string, Array<string>> = Object.keys(columnValues).reduce((acc, key) => {
       if (!fixedValues[key]) {
         acc[key] = Object.keys(columnValues[key]);
       }
@@ -181,6 +181,6 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 };
 
-function cartesianProduct(arr: any[][]): any[][] {
-  return arr.reduce((a, b) => a.flatMap((x: any[]) => b.map((y: any) => [...x, y])), [[]]);
+function cartesianProduct(arr: Array<Array<any>>): Array<Array<any>> {
+  return arr.reduce((a, b) => a.flatMap((x: Array<any>) => b.map((y: any) => [...x, y])), [[]]);
 }

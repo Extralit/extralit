@@ -26,7 +26,7 @@ export class BulkAnnotationUseCase {
     status: AvailableStatus,
     criteria: RecordCriteria,
     recordReference: Record,
-    selectedRecords: Record[],
+    selectedRecords: Array<Record>,
     affectAllRecords = false,
     progress: Progress = () => {
       /* no-op: progress reporting is optional */
@@ -57,12 +57,12 @@ export class BulkAnnotationUseCase {
   private async save(
     status: AvailableStatus,
     recordReference: Record,
-    selectedRecords: Record[],
+    selectedRecords: Array<Record>,
     progress: Progress = () => {
       /* no-op: progress reporting is optional */
     }
   ) {
-    const results: boolean[] = [];
+    const results: Array<boolean> = [];
 
     const chunkOfRecords = this.chunk(selectedRecords, CHUNK_SIZE);
 
@@ -89,8 +89,8 @@ export class BulkAnnotationUseCase {
     return results.every((r) => r);
   }
 
-  private chunk<T>(array: T[], size: number) {
-    const chunks: T[][] = [];
+  private chunk<T>(array: Array<T>, size: number) {
+    const chunks: Array<Array<T>> = [];
 
     for (let i = 0; i < array.length; i += size) {
       const chunk = array.slice(i, i + size);
@@ -101,7 +101,7 @@ export class BulkAnnotationUseCase {
     return chunks;
   }
 
-  private calculateProgress(results: boolean[], records: Record[]): number {
+  private calculateProgress(results: Array<boolean>, records: Array<Record>): number {
     const value = (results.length * CHUNK_SIZE) / records.length;
 
     return Math.trunc(value * 100);

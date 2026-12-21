@@ -21,11 +21,11 @@
 export default {
   props: {
     availableFields: {
-      type: Array as () => string[],
+      type: Array as () => Array<string>,
       required: true,
     },
     selectedFields: {
-      type: Array as () => string[],
+      type: Array as () => Array<string>,
       default: () => [],
     },
     defaultMetadataFields: {

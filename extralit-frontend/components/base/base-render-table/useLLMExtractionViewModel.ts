@@ -11,7 +11,7 @@ export const useLLMExtractionViewModel = (props: {
   tableJSON: TableData;
   editable: boolean;
   hasValidValues: boolean;
-  questions: Question[];
+  questions: Array<Question>;
 }) => {
   const getExtraction = useResolve(GetLLMExtractionUseCase);
   const { state: dataset } = useDataset();
