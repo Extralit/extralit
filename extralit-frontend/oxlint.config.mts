@@ -103,6 +103,8 @@ export default defineConfig({
     "typescript/no-explicit-any": "warn",
     // Without strictNullChecks every `!` looks redundant, and --fix would strip them all.
     "typescript/no-unnecessary-type-assertion": "off",
+    // Its --fix also rewrites NodeLists, which have no .at().
+    "unicorn/prefer-at": "off",
     // Its --fix would otherwise rewrite the <meta charset> in nuxt.config.ts to "utf8".
     "unicorn/text-encoding-identifier-case": ["error", { withDash: true }],
     "vue/no-arrow-functions-in-watch": "error",
