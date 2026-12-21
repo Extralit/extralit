@@ -72,12 +72,12 @@ class RecordModel(ResourceModel):
 
     @field_validator("fields", mode="before")
     @classmethod
-    def validate_fields(cls, fields: dict[str, Union[str, None, list[dict[str, str]]]]) -> dict[str, FieldValue]:
+    def validate_fields(cls, fields: dict[str, Union[str, list[dict[str, str]], None]]) -> dict[str, FieldValue]:
         """Ensure fields are a dictionary of field names and values."""
         return {field_name: cls._validate_field_value(field_value) for field_name, field_value in fields.items()}
 
     @classmethod
-    def _validate_field_value(cls, field_value: Union[str, None, list[dict[str, str]]]) -> FieldValue:
+    def _validate_field_value(cls, field_value: Union[str, list[dict[str, str]], None]) -> FieldValue:
         if isinstance(field_value, list):
             if all(isinstance(message, dict) for message in field_value):
                 return cls._validate_chat_field(field_value)

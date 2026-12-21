@@ -47,9 +47,9 @@ class AsyncSQLAlchemyModelFactory(factory.alchemy.SQLAlchemyModelFactory):
     async def _generate(cls, strategy, params):
         if cls._meta.abstract:
             raise factory.errors.FactoryError(
-                "Cannot generate instances of abstract factory {f}; "
-                "Ensure {f}.Meta.model is set and {f}.Meta.abstract "
-                "is either not set or False.".format(**{"f": cls.__name__})
+                f"Cannot generate instances of abstract factory {cls.__name__}; "
+                f"Ensure {cls.__name__}.Meta.model is set and {cls.__name__}.Meta.abstract "
+                "is either not set or False."
             )
 
         step = AsyncStepBuilder(cls._meta, params, strategy)

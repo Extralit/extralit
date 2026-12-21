@@ -2651,7 +2651,7 @@ class TestSuiteDatasets:
                     "fields": {"input": "Say Hello", "output": "Hello"},
                     "external_id": str(external_id),
                 }
-                for external_id in range(0, RECORDS_CREATE_MIN_ITEMS - 1)
+                for external_id in range(RECORDS_CREATE_MIN_ITEMS - 1)
             ]
         }
 
@@ -2673,7 +2673,7 @@ class TestSuiteDatasets:
                     "fields": {"input": "Say Hello", "output": "Hello"},
                     "external_id": str(external_id),
                 }
-                for external_id in range(0, RECORDS_CREATE_MAX_ITEMS + 1)
+                for external_id in range(RECORDS_CREATE_MAX_ITEMS + 1)
             ]
         }
 
@@ -3267,7 +3267,7 @@ class TestSuiteDatasets:
         dataset = await DatasetFactory.create()
         user = await UserFactory.create(workspaces=[dataset.workspace], role=role)
         records = await RecordFactory.create_batch(10, dataset=dataset)
-        random_uuids = [str(uuid4()) for _ in range(0, 5)]
+        random_uuids = [str(uuid4()) for _ in range(5)]
 
         records_ids = [str(record.id) for record in records]
 

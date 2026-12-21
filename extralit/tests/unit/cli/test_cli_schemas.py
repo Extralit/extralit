@@ -89,7 +89,7 @@ def test_schemas_upload(mock_upload_schemas, runner):
 
         # Verify the upload_schemas function was called with the correct parameters
         mock_upload_schemas.assert_called_once()
-        args, kwargs = mock_upload_schemas.call_args
+        args, _kwargs = mock_upload_schemas.call_args
 
         # Check that the context was passed
         assert args[0] is not None

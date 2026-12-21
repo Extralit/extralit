@@ -164,9 +164,7 @@ exclude_lines = [
 # Match requires-python; ty otherwise infers from the active interpreter.
 python-version = "3.11"
 python = ".venv"
-
-[tool.ty.src]
-root = "./src"
+root = ["./src"]
 
 [tool.ruff]
 exclude = [
@@ -193,6 +191,9 @@ exclude = [
 line-length = 120
 target-version = "py310"
 
+[tool.ruff.format]
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = [
     "F",     # Pyflakes (undefined names, logical issues)
@@ -208,6 +209,45 @@ select = [
     "PLE",   # pylint errors (includes await-outside-async)
     "FAST",  # FastAPI-specific rules (valuable for your backend)
     "RUF",   # ruff-specific rules
+    "DTZ004", # utcfromtimestamp
+    "DTZ007", # strptime without a zone
+    "DTZ011", # date.today
+    "DTZ012", # date.fromtimestamp
+    "DTZ901", # datetime.min / datetime.max
+    "ISC",   # implicit string concatenation (missing commas)
+    "LOG",   # logging misuse
+    "PGH005", # mock assertions that never run
+    "PIE",   # duplicate fields and enum values, redundant syntax
+    "PLR1708", # raise StopIteration in a generator
+    "PLR1722", # exit() / quit()
+    "PLW0127", # self-assignment
+    "PLW0128", # name assigned twice in one target
+    "PLW0129", # assert on a string literal
+    "PLW0133", # exception created but not raised
+    "PLW0177", # comparison with NaN
+    "PLW0406", # module imports itself
+    "PLW0602", # global without assignment
+    "PLW0711", # except A or B
+    "PLW1501", # invalid open() mode
+    "PLW1507", # shallow copy of os.environ
+    "PLW1509", # Popen preexec_fn
+    "PLW2101", # with Lock(): that locks nothing
+    "PT010", # pytest.raises without an exception
+    "PT015", # assert False
+    "S102",  # exec
+    "S112",  # try / except / continue without logging
+    "S113",  # HTTP request without a timeout
+    "S301",  # pickle
+    "S306",  # mktemp
+    "S307",  # eval
+    "S501",  # TLS verification off
+    "S506",  # unsafe yaml.load
+    "S604",  # shell=True
+    "S605",  # os.system
+    "S701",  # jinja2 autoescape off
+    "T10",   # leftover breakpoint()
+    "TID251", # banned-api, see below
+    "TRY401", # exception repeated in logging.exception
 ]
 
 ignore = [
@@ -215,7 +255,6 @@ ignore = [
     "B904",    # exception chaining (will phase in later)
     "UP007",   # | union syntax modernization
     "UP045",   # Optional[...] -> X | None modernization
-    "UP038",
     "B027",    # empty abstract method not marked abstract
     "B024",    # abstract base class without abstract methods
     "B017",    # broad exception asserts in tests
@@ -224,7 +263,12 @@ ignore = [
     "FAST002", # FastAPI Depends suggestion
 ]
 
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"extralit_server.api.handlers".msg = "Handlers are the HTTP layer. Move the shared logic to extralit_server.contexts and call it from both places."
+"extralit_server.api.routes".msg = "Only the app entry points mount routes. Move the shared logic to extralit_server.contexts."
+
 [tool.ruff.lint.per-file-ignores]
+"src/extralit_server/{_app.py,api/**,cli/openapi_dump.py}" = ["TID251"]
 "__init__.py" = [
     "F401",
     "F403",
@@ -233,6 +277,7 @@ ignore = [
 "tests/**/*.py" = [
     "ASYNC",
     "F821",
+    "TID251",
 ] # More lenient async rules in tests (ignore undefined names like forward refs/fixtures)
 "src/extralit_server/cli/**/*.py" = [
     "UP007",
