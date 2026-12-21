@@ -238,7 +238,7 @@ async def test_banking_sentiment_dataset_with_vectors(
                 await VectorFactory.create(
                     vector_settings=settings,
                     record=record,
-                    value=[random.uniform(-10, 10) for _ in range(0, settings.dimensions)],
+                    value=[random.uniform(-10, 10) for _ in range(settings.dimensions)],
                 )
             )
         await record.awaitable_attrs.vectors

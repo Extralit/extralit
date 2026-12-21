@@ -149,14 +149,7 @@ def build_tagged(path: Path) -> None:
         )
     struct_root.K = kids
     struct_root.RoleMap = Dictionary(
-        **{
-            "H1": Name.H1,
-            "H2": Name.H2,
-            "P": Name.P,
-            "Table": Name.Table,
-            "Figure": Name.Figure,
-            "Caption": Name.Caption,
-        }
+        H1=Name.H1, H2=Name.H2, P=Name.P, Table=Name.Table, Figure=Name.Figure, Caption=Name.Caption
     )
     pdf.Root.StructTreeRoot = struct_root
     pdf.Root.MarkInfo = Dictionary(Marked=True)
