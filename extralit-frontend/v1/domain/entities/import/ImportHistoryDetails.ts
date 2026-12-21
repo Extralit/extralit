@@ -147,7 +147,9 @@ export class ImportHistoryDetails {
    */
   isTextAnnotationField(fieldName: string): boolean {
     const field = this.schema.fields.find((f) => f.name === fieldName);
-    if (!field || field.type !== "string") return false;
+    if (!field || field.type !== "string") {
+      return false;
+    }
 
     const stats = this.getFieldStats(fieldName);
     const avgLength =

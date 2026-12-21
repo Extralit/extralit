@@ -11,7 +11,9 @@ const sourceDirs = ["components", "pages", "layouts", "plugins", "v1"];
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walk(path);
+    if (entry.isDirectory()) {
+      return walk(path);
+    }
     return /\.(vue|ts|js)$/.test(entry.name) && !/\.(spec|test)\./.test(entry.name) ? [path] : [];
   });
 

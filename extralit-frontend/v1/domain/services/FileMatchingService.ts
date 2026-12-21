@@ -126,7 +126,9 @@ export class PdfMatchingService implements IFileMatchingService {
 
     for (const file of files) {
       // Skip files that are already matched
-      if (usedFiles.has(file)) continue;
+      if (usedFiles.has(file)) {
+        continue;
+      }
 
       const filePath: string = (file as any).webkitRelativePath || file.name;
       const importFilePath = this.normalizePath(filePath);
@@ -163,7 +165,9 @@ export class PdfMatchingService implements IFileMatchingService {
       const { file, entry, prefixResult } = combination;
 
       // Skip if file is already matched with higher confidence
-      if (localUsedFiles.has(file)) continue;
+      if (localUsedFiles.has(file)) {
+        continue;
+      }
 
       // Allow multiple files per reference, but ensure quality matches
       const currentFileCount = referenceFileCounts.get(entry.reference) || 0;
@@ -232,7 +236,9 @@ export class PdfMatchingService implements IFileMatchingService {
     fileName: string,
     reference?: string
   ): { type: string; confidence: number } | null {
-    if (!reference) return null;
+    if (!reference) {
+      return null;
+    }
 
     const refKey = reference.toLowerCase();
 
@@ -265,7 +271,9 @@ export class PdfMatchingService implements IFileMatchingService {
    * Check if filename contains normalized title words as substrings
    */
   private checkTitleSubstringMatch(fileName: string, title?: string): { type: string; confidence: number } | null {
-    if (!title) return null;
+    if (!title) {
+      return null;
+    }
 
     const cleanTitle = title
       .toLowerCase()
@@ -282,7 +290,9 @@ export class PdfMatchingService implements IFileMatchingService {
     // Split title into words and check if filename contains each word
     const titleWords = cleanTitle.split(" ").filter((word) => word.length > 2);
 
-    if (titleWords.length === 0) return null;
+    if (titleWords.length === 0) {
+      return null;
+    }
 
     let matchedWords = 0;
     for (const titleWord of titleWords) {
@@ -407,7 +417,9 @@ export class PdfMatchingService implements IFileMatchingService {
   }
 
   private normalizePath(path: string): string {
-    if (!path) return "";
+    if (!path) {
+      return "";
+    }
 
     return path.toLowerCase().replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/*/, "").replace(/\/*$/, "").trim();
   }

@@ -76,7 +76,9 @@ export default {
       }
     },
     async onLoadRecords() {
-      if (this.fetching) return Promise.resolve();
+      if (this.fetching) {
+        return Promise.resolve();
+      }
 
       this.fetching = true;
 
@@ -87,7 +89,9 @@ export default {
       this.fetching = false;
     },
     async paginate() {
-      if (this.fetching) return Promise.resolve();
+      if (this.fetching) {
+        return Promise.resolve();
+      }
 
       this.$notification.clear();
 

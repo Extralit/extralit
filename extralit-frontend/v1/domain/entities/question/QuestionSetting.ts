@@ -41,7 +41,9 @@ export class QuestionSetting {
   }
 
   get suggestionFirst() {
-    if (!this.options_order) return undefined;
+    if (!this.options_order) {
+      return undefined;
+    }
 
     return this.options_order === "suggestion";
   }

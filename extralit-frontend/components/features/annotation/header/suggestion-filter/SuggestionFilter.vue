@@ -114,7 +114,9 @@ export default {
       this.filter();
     },
     filter() {
-      if (!this.suggestionFilters.hasChangesSinceLatestCommit) return;
+      if (!this.suggestionFilters.hasChangesSinceLatestCommit) {
+        return;
+      }
 
       const newFilter = this.suggestionFilters.commit();
 
@@ -140,7 +142,9 @@ export default {
       this.applyFilter();
     },
     updateAppliedCategoriesFromMetadataFilter() {
-      if (!this.suggestionFilters) return;
+      if (!this.suggestionFilters) {
+        return;
+      }
 
       this.suggestionFilters.complete(this.modelValue);
 

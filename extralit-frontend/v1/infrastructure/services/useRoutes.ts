@@ -40,7 +40,9 @@ export const useRoutes = () => {
     const previousRoute = getPreviousRoute();
     const currentRoute = route.fullPath;
 
-    if (previousRoute !== currentRoute) return previousRoute.includes(value);
+    if (previousRoute !== currentRoute) {
+      return previousRoute.includes(value);
+    }
 
     return false;
   };
@@ -79,7 +81,9 @@ export const useRoutes = () => {
     let newQuery = {};
 
     params.forEach(({ key, value }) => {
-      if (!value) return;
+      if (!value) {
+        return;
+      }
 
       newQuery = {
         ...newQuery,
@@ -99,7 +103,9 @@ export const useRoutes = () => {
     let newQuery = {};
 
     params.forEach(({ key, value }) => {
-      if (!value) return;
+      if (!value) {
+        return;
+      }
 
       newQuery = {
         ...newQuery,
@@ -115,7 +121,9 @@ export const useRoutes = () => {
 
   const getQueryParams = <T>(key: KindOfParam): T => {
     const value = route.query[key] as string;
-    if (!value) return;
+    if (!value) {
+      return;
+    }
 
     return decodeURIComponent(value) as T;
   };

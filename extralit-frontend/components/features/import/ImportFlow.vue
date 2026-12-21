@@ -314,7 +314,9 @@ export default {
     },
 
     async startImport() {
-      if (Object.keys(this.uploadData.confirmedDocuments).length === 0) return;
+      if (Object.keys(this.uploadData.confirmedDocuments).length === 0) {
+        return;
+      }
 
       this.isUploading = true;
       this.isProcessing = true;

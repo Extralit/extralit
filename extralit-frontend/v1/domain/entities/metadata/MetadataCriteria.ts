@@ -5,7 +5,9 @@ import type { MetadataSearch } from "./MetadataFilter";
 export class MetadataCriteria extends Criteria {
   public value: MetadataSearch[] = [];
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     urlParams.split("~").forEach((metadata) => {
       const [name] = metadata.split(".");
@@ -49,7 +51,9 @@ export class MetadataCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     return this.value
       .map((response) => {

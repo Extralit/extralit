@@ -70,7 +70,9 @@ export class BibTeXParser {
   }
 
   private cleanField(field: string | null): string | null {
-    if (!field) return null;
+    if (!field) {
+      return null;
+    }
 
     const cleaned = field
       .toString()
@@ -82,10 +84,14 @@ export class BibTeXParser {
   }
 
   private extractAuthors(authorField: string): string | null {
-    if (!authorField) return null;
+    if (!authorField) {
+      return null;
+    }
 
     const cleaned = this.cleanField(authorField);
-    if (!cleaned) return null;
+    if (!cleaned) {
+      return null;
+    }
 
     const authors = cleaned
       .split(/\s+and\s+/i)
@@ -96,20 +102,28 @@ export class BibTeXParser {
   }
 
   private extractYear(yearField: string): string | null {
-    if (!yearField) return null;
+    if (!yearField) {
+      return null;
+    }
 
     const cleaned = this.cleanField(yearField);
-    if (!cleaned) return null;
+    if (!cleaned) {
+      return null;
+    }
 
     const yearMatch = cleaned.match(/\b(19|20)\d{2}\b/);
     return yearMatch ? yearMatch[0] : null;
   }
 
   private parseFilePaths(fileField: string): string[] {
-    if (!fileField) return [];
+    if (!fileField) {
+      return [];
+    }
 
     const cleaned = this.cleanField(fileField);
-    if (!cleaned) return [];
+    if (!cleaned) {
+      return [];
+    }
 
     const filePaths: string[] = [];
     const fileEntries = cleaned
@@ -216,7 +230,9 @@ export class CSVParser {
   }
 
   private parseFilePaths(fileValue: string): string[] {
-    if (!fileValue) return [];
+    if (!fileValue) {
+      return [];
+    }
 
     const separators = [";", ",", "|", "\n"];
     let filePaths = [fileValue];
@@ -265,7 +281,9 @@ export class DataframeBuilder {
   private static inferFieldType(entries: ParsedEntry[], fieldName: string): FieldType {
     const values = entries.map((entry) => entry[fieldName]).filter((value) => value != null && value !== "");
 
-    if (values.length === 0) return "string";
+    if (values.length === 0) {
+      return "string";
+    }
 
     if (values.every((value) => !isNaN(value) && !isNaN(parseFloat(value)))) {
       return values.every((value) => Number.isInteger(parseFloat(value))) ? "integer" : "float";

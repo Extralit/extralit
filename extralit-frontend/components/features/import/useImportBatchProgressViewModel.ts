@@ -99,12 +99,16 @@ export const useImportBatchProgressViewModel = (
   });
 
   const overallProgressPercentage = computed(() => {
-    if (totalReferences.value === 0) return 0;
+    if (totalReferences.value === 0) {
+      return 0;
+    }
     return Math.round((completedReferences.value / totalReferences.value) * 100);
   });
 
   const batchProgressPercentage = computed(() => {
-    if (currentBatchSize.value === 0) return 0;
+    if (currentBatchSize.value === 0) {
+      return 0;
+    }
     return Math.round((completedInCurrentBatch.value / currentBatchSize.value) * 100);
   });
 
@@ -511,7 +515,9 @@ export const useImportBatchProgressViewModel = (
   };
 
   const cancelUpload = async () => {
-    if (isCancelling.value) return;
+    if (isCancelling.value) {
+      return;
+    }
 
     isCancelling.value = true;
     stopStatusPolling();

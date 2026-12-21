@@ -40,19 +40,29 @@ export const usePdfUploadLogic = (
 
   // Computed properties
   const progressPercentage = () => {
-    if (totalFiles.value === 0) return 0;
+    if (totalFiles.value === 0) {
+      return 0;
+    }
     return Math.round((processedFiles.value / totalFiles.value) * 100);
   };
 
   const getDropzoneIcon = computed(() => {
-    if (hasError.value) return "danger";
-    if (uploaded.value) return "check";
+    if (hasError.value) {
+      return "danger";
+    }
+    if (uploaded.value) {
+      return "check";
+    }
     return "import";
   });
 
   const getDropzoneText = computed(() => {
-    if (hasError.value) return "Error processing PDF files";
-    if (uploaded.value) return "Drop files here";
+    if (hasError.value) {
+      return "Error processing PDF files";
+    }
+    if (uploaded.value) {
+      return "Drop files here";
+    }
     return "Drop files here";
   });
 

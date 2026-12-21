@@ -297,7 +297,9 @@ describe("useExtractionsViewModel", () => {
     // instead of hanging on an unresolved `await`.
     const unexpectedExtraCall = new WorkspaceProjection([], [], -1);
     executeMock.mockImplementation((id: string) => {
-      if (id !== "w-1") return w2Call.promise;
+      if (id !== "w-1") {
+        return w2Call.promise;
+      }
       const next = w1Calls.shift();
       return next ? next.promise : Promise.resolve(unexpectedExtraCall);
     });

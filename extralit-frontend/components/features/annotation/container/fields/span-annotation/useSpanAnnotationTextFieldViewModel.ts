@@ -83,7 +83,9 @@ export const useSpanAnnotationTextFieldViewModel = (props: {
       .map((s) => {
         const option = answer.options.find((e) => e.id === s.entity.id);
 
-        if (!option) return undefined;
+        if (!option) {
+          return undefined;
+        }
 
         return {
           start: s.from,
@@ -95,12 +97,16 @@ export const useSpanAnnotationTextFieldViewModel = (props: {
   };
 
   const convertResponseToSpans = (response: SpanAnswer[]): LoadedSpan[] => {
-    if (!response) return [];
+    if (!response) {
+      return [];
+    }
     return response
       .map((v) => {
         const option = answer.options.find((e) => e.value === v.label);
 
-        if (!option) return undefined;
+        if (!option) {
+          return undefined;
+        }
 
         return {
           entity: {

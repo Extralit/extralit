@@ -55,7 +55,9 @@ export class LoadRecordsToAnnotateUseCase {
     if (!isFilteringBySimilarity && !isNextRecordExist) {
       const newRecords = await this.getRecords.execute(criteria);
 
-      if (newRecords.hasRecordsToAnnotate) records.append(newRecords);
+      if (newRecords.hasRecordsToAnnotate) {
+        records.append(newRecords);
+      }
 
       isNextRecordExist = records.existsRecordOn(page);
 
@@ -78,7 +80,9 @@ export class LoadRecordsToAnnotateUseCase {
   private loadBuffer(criteria: RecordCriteria) {
     const { page, isFilteringBySimilarity, isPaginatingBackward } = criteria;
 
-    if (isFilteringBySimilarity || isPaginatingBackward) return;
+    if (isFilteringBySimilarity || isPaginatingBackward) {
+      return;
+    }
 
     const records = this.recordsStorage.get();
 
@@ -88,7 +92,9 @@ export class LoadRecordsToAnnotateUseCase {
   }
 
   private async loadBufferedRecords(criteria: RecordCriteria) {
-    if (this.isBuffering) return;
+    if (this.isBuffering) {
+      return;
+    }
 
     const { isPaginatingForward } = criteria;
 
@@ -104,7 +110,9 @@ export class LoadRecordsToAnnotateUseCase {
 
       const newRecords = await this.getRecords.execute(newCriteria);
 
-      if (newRecords.hasRecordsToAnnotate) records.append(newRecords);
+      if (newRecords.hasRecordsToAnnotate) {
+        records.append(newRecords);
+      }
 
       this.recordsStorage.save(records);
     } catch {

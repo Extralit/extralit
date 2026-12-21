@@ -47,7 +47,9 @@ export class OAuthRepository implements IOAuthRepository {
     const params = this.createParams(oauthParams);
     let urlToRedirect = `api/v1/oauth2/providers/${provider}/authentication`;
 
-    if (params.size) urlToRedirect += `?${params.toString()}`;
+    if (params.size) {
+      urlToRedirect += `?${params.toString()}`;
+    }
 
     this.router.go(urlToRedirect, {
       external: true,

@@ -394,9 +394,13 @@ export default {
             const allFiles = new Set<string>(vm.allPdfFileNames);
             const usedFiles = new Set<string>();
             table.getRows().forEach((r: any) => {
-              if (r === row) return;
+              if (r === row) {
+                return;
+              }
               const v = r.getData()[field];
-              if (!v) return;
+              if (!v) {
+                return;
+              }
               (Array.isArray(v) ? v : [v]).forEach((f: string) => usedFiles.add(f));
             });
             const current = cell.getValue() || [];
@@ -511,8 +515,12 @@ export default {
 
     // Helper methods
     formatAuthors(authors: any) {
-      if (!authors || authors.length === 0) return "N/A";
-      if (typeof authors === "string") return authors;
+      if (!authors || authors.length === 0) {
+        return "N/A";
+      }
+      if (typeof authors === "string") {
+        return authors;
+      }
       if (Array.isArray(authors)) {
         return authors.join(", ");
       }
@@ -520,7 +528,9 @@ export default {
     },
 
     formatFiles(files: any) {
-      if (!files || files.length === 0) return "No files";
+      if (!files || files.length === 0) {
+        return "No files";
+      }
       return files.join(", ");
     },
 
@@ -555,7 +565,9 @@ export default {
       const originalStatus = row.originalStatus;
       const reference = row.reference;
 
-      if (!row.canToggle || this.isAnalyzing) return;
+      if (!row.canToggle || this.isAnalyzing) {
+        return;
+      }
 
       const nextStatus = this.getNextStatus(currentStatus, originalStatus);
       if (nextStatus !== currentStatus) {
@@ -587,7 +599,9 @@ export default {
         this.editableTableData.forEach((row: any) => {
           const reference = row.reference?.trim();
           const filesArray = Array.isArray(row.files) ? row.files : row.files ? [row.files] : [];
-          if (!reference || filesArray.length === 0) return;
+          if (!reference || filesArray.length === 0) {
+            return;
+          }
           confirmedDocuments[reference] = {
             document_create: {
               reference,

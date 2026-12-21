@@ -57,7 +57,9 @@ export class FilterWithOption extends Filter {
   complete(value: string[]) {
     value.forEach((label) => {
       const option = this.options.find((option) => option.value === label);
-      if (option) option.selected = true;
+      if (option) {
+        option.selected = true;
+      }
     });
   }
 

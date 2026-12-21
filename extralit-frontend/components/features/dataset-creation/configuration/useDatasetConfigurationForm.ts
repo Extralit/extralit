@@ -33,7 +33,9 @@ export const useDatasetConfigurationForm = () => {
 
       const datasetId = await createDatasetUseCase.execute(dataset);
 
-      if (!datasetId) return;
+      if (!datasetId) {
+        return;
+      }
 
       goToFeedbackTaskAnnotationPage(datasetId);
     } finally {

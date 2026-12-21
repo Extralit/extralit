@@ -92,7 +92,9 @@ export class GetDatasetSettingsUseCase {
 
   private setUpFakeSuggestion(questions: Question[]) {
     for (const question of questions) {
-      if (!question.isMultiLabelType) continue;
+      if (!question.isMultiLabelType) {
+        continue;
+      }
 
       if (question.settings.options.length > 3) {
         const suggestion = new Suggestion(

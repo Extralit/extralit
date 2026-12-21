@@ -47,7 +47,9 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
   };
 
   const convertBackendDatasetToTargetInfo = (backendDataset: BackendDataset | null, selectedWorkspace: any) => {
-    if (!backendDataset || !selectedWorkspace) return null;
+    if (!backendDataset || !selectedWorkspace) {
+      return null;
+    }
 
     return {
       id: backendDataset.id,

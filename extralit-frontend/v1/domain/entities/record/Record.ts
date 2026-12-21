@@ -112,7 +112,9 @@ export class Record {
       .forEach((question) => {
         const questionReference = recordReference.questions.find((q) => q.id === question.id);
 
-        if (!questionReference) return;
+        if (!questionReference) {
+          return;
+        }
 
         question.clone(questionReference);
       });

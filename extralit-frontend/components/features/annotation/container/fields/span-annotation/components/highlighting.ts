@@ -109,7 +109,9 @@ export class Highlighting {
 
     const node = document.getElementById(this.nodeId)!;
 
-    if (!node) throw new Error(`Node with id ${this.nodeId} not found`);
+    if (!node) {
+      throw new Error(`Node with id ${this.nodeId} not found`);
+    }
 
     this.attachNode(node);
 
@@ -205,7 +207,9 @@ export class Highlighting {
   };
 
   private showSelection() {
-    if (!this.entity) return;
+    if (!this.entity) {
+      return;
+    }
 
     const className = `${this.styles.entityCssKey}-${this.entity.id}-selection`;
 
@@ -215,17 +219,23 @@ export class Highlighting {
       return CSS.highlights.delete(className);
     }
 
-    if (selection?.node.id !== this.nodeId) return;
+    if (selection?.node.id !== this.nodeId) {
+      return;
+    }
 
     const range = this.createRange(selection);
 
-    if (!range) return;
+    if (!range) {
+      return;
+    }
 
     CSS.highlights.set(className, new Highlight(range));
   }
 
   private showPreSelection() {
-    if (!this.entity) return;
+    if (!this.entity) {
+      return;
+    }
 
     const tokenizedClassName = `${this.styles.entityCssKey}-${this.entity.id}-pre-selection`;
 
@@ -235,11 +245,15 @@ export class Highlighting {
       return CSS.highlights.delete(tokenizedClassName);
     }
 
-    if (selection.node.id !== this.nodeId) return;
+    if (selection.node.id !== this.nodeId) {
+      return;
+    }
 
     const simulatedSpan = this.spanSelection.crateSpan(selection, this.config);
 
-    if (!simulatedSpan) return;
+    if (!simulatedSpan) {
+      return;
+    }
 
     const firstRange = this.createRange({
       ...simulatedSpan,
@@ -253,7 +267,9 @@ export class Highlighting {
       to: simulatedSpan.to,
     });
 
-    if (!firstRange || !lastRange) return;
+    if (!firstRange || !lastRange) {
+      return;
+    }
 
     CSS.highlights.set(tokenizedClassName, new Highlight(firstRange, lastRange));
   }
@@ -265,7 +281,9 @@ export class Highlighting {
 
     this.scrollingElement = this.getScrollParent(this.entitySpanContainer);
 
-    if (!this.scrollingElement) return;
+    if (!this.scrollingElement) {
+      return;
+    }
 
     this.scrollingElement.removeEventListener("scroll", this.scroll);
 
@@ -284,7 +302,9 @@ export class Highlighting {
   }
 
   private applyStyles() {
-    if (!CSS.highlights) return;
+    if (!CSS.highlights) {
+      return;
+    }
 
     this.applyHighlightStyle();
     this.applyEntityStyle();
@@ -298,7 +318,9 @@ export class Highlighting {
     for (const span of this.spans) {
       const className = getClassName(span);
 
-      if (!highlights[className]) highlights[className] = [];
+      if (!highlights[className]) {
+        highlights[className] = [];
+      }
 
       const range = this.createRange(span);
 
@@ -307,7 +329,9 @@ export class Highlighting {
 
     const entityCssKey = this.styles.entityCssKey;
     for (const [key] of CSS.highlights.entries()) {
-      if (key.startsWith(entityCssKey)) CSS.highlights.delete(key);
+      if (key.startsWith(entityCssKey)) {
+        CSS.highlights.delete(key);
+      }
     }
 
     for (const [entity, selections] of Object.entries(highlights)) {
@@ -350,7 +374,9 @@ export class Highlighting {
   }
 
   addSpanBaseOn(span: Span, newEntity: Entity) {
-    if (span.entity.id === newEntity.id) return;
+    if (span.entity.id === newEntity.id) {
+      return;
+    }
 
     const clonedSpan = {
       ...span,
@@ -426,7 +452,9 @@ export class Highlighting {
 
   private createTextSelection(clear = false): TextSelection | undefined {
     const selection = this.getSelectedText();
-    if (selection?.type !== "Range" || !this.entity) return;
+    if (selection?.type !== "Range" || !this.entity) {
+      return;
+    }
 
     const text = selection.toString();
     const from = selection.anchorOffset;
@@ -444,7 +472,9 @@ export class Highlighting {
       },
     };
 
-    if (clear) selection.empty();
+    if (clear) {
+      selection.empty();
+    }
 
     return textSelection;
   }
@@ -454,7 +484,9 @@ export class Highlighting {
       return null;
     }
 
-    if (node.scrollHeight > node.clientHeight) return node;
+    if (node.scrollHeight > node.clientHeight) {
+      return node;
+    }
 
     return this.getScrollParent(node.parentNode);
   }

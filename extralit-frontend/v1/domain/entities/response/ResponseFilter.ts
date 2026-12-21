@@ -25,11 +25,12 @@ class FilterWithOptionAndOperator {
   }
 
   get value(): string[] | ValuesOption {
-    if (this.question.isMultiLabelType)
+    if (this.question.isMultiLabelType) {
       return {
         operator: this.operator,
         values: this.options.value,
       };
+    }
 
     return this.options.value;
   }
@@ -119,7 +120,9 @@ class ResponseFilter extends Filter {
   }
 
   get isAnswered(): boolean {
-    if (this.isTerms) return this.options.isAnswered;
+    if (this.isTerms) {
+      return this.options.isAnswered;
+    }
 
     return this.rangeValue.isAnswered;
   }
@@ -147,9 +150,13 @@ export class ResponseFilterList {
   }
 
   get hasChangesSinceLatestCommit() {
-    if (this.filteredResponses.length !== this.filtered.length) return true;
+    if (this.filteredResponses.length !== this.filtered.length) {
+      return true;
+    }
 
-    if (this.filtered.some((f) => !this.filteredResponses.includes(f))) return true;
+    if (this.filtered.some((f) => !this.filteredResponses.includes(f))) {
+      return true;
+    }
 
     return this.hasChangesSinceLatestCommitWith(this.createCommit());
   }
@@ -167,18 +174,24 @@ export class ResponseFilterList {
   }
 
   complete(params: ResponseSearch[]) {
-    if (!this.hasChangesSinceLatestCommitWith(params)) return;
+    if (!this.hasChangesSinceLatestCommitWith(params)) {
+      return;
+    }
 
     this.responses.forEach((m) => m.clear());
 
-    if (!params.length) return;
+    if (!params.length) {
+      return;
+    }
 
     params.forEach(({ name, value }) => {
       const response = this.findByCategory(name);
       if (response) {
         response.complete(value);
 
-        if (this.filteredResponses.includes(response)) return;
+        if (this.filteredResponses.includes(response)) {
+          return;
+        }
 
         this.filteredResponses.push(response);
       }

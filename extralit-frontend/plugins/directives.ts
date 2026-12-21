@@ -21,7 +21,9 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
     ) {
       const { showBadge } = binding.value;
-      if (!showBadge) return;
+      if (!showBadge) {
+        return;
+      }
 
       const { verticalPosition, horizontalPosition, backgroundColor, borderColor, size } = binding.value;
 
@@ -129,12 +131,16 @@ export default defineNuxtPlugin((nuxtApp) => {
 
         const holder = document.createElement("div");
         const vnode = h(BaseCode, { code, copyToClipboard: copy });
-        if (appContext) (vnode as { appContext?: unknown }).appContext = appContext;
+        if (appContext) {
+          (vnode as { appContext?: unknown }).appContext = appContext;
+        }
         render(vnode, holder);
 
         pre.parentNode?.replaceChild(container, pre);
         container.appendChild(pre);
-        if (holder.firstElementChild) container.appendChild(holder.firstElementChild);
+        if (holder.firstElementChild) {
+          container.appendChild(holder.firstElementChild);
+        }
       }
     },
   });

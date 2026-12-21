@@ -121,7 +121,9 @@ export default {
       },
     },
     isOutside() {
-      if (!this.enableSpanQuestionShortcutsGlobal) return;
+      if (!this.enableSpanQuestionShortcutsGlobal) {
+        return;
+      }
       if (this.isOutside) {
         document.addEventListener("keydown", this.keyboardHandler);
       } else {
@@ -145,7 +147,9 @@ export default {
       return this.filteredOptions.slice(this.maxVisibleOptions).filter((option) => option.isSelected);
     },
     visibleOptions() {
-      if (this.isExpanded) return this.filteredOptions;
+      if (this.isExpanded) {
+        return this.filteredOptions;
+      }
 
       return this.filteredOptions.slice(0, this.maxVisibleOptions).concat(this.remainingVisibleOptions);
     },
@@ -177,7 +181,9 @@ export default {
       this.isOutside = true;
     },
     keyboardHandler($event) {
-      if (this.timer) clearTimeout(this.timer);
+      if (this.timer) {
+        clearTimeout(this.timer);
+      }
 
       if (
         $event.key === "Tab" ||
@@ -190,12 +196,15 @@ export default {
         $event.shiftKey ||
         $event.ctrlKey ||
         $event.metaKey
-      )
+      ) {
         return;
+      }
 
       const isSearchActive = document.activeElement === this.$refs.searchComponentRef?.searchInputRef;
 
-      if (isSearchActive) return;
+      if (isSearchActive) {
+        return;
+      }
 
       this.keyCode += $event.key;
 
@@ -249,7 +258,9 @@ export default {
       this.$emit("on-focus");
     },
     expandLabelsOnTab(index) {
-      if (!this.showCollapseButton) return;
+      if (!this.showCollapseButton) {
+        return;
+      }
 
       if (index === this.maxVisibleOptions - 1) {
         this.isExpanded = true;

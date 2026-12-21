@@ -65,10 +65,14 @@ export const useExtractionsViewModel = (workspaceIdOverride?: string | null) => 
     const promise = (async () => {
       try {
         const result = await getWorkspaceProjectionUseCase.execute(id);
-        if (token !== requestToken) return; // superseded by a newer load
+        if (token !== requestToken) {
+          return;
+        } // superseded by a newer load
         projection.value = result;
       } catch {
-        if (token !== requestToken) return; // superseded by a newer load
+        if (token !== requestToken) {
+          return;
+        } // superseded by a newer load
         loadFailed.value = true; // AxiosErrorHandler already notified
       } finally {
         if (token === requestToken) {

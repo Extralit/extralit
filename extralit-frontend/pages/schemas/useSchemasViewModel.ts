@@ -16,7 +16,9 @@ export const useSchemasViewModel = () => {
   const selectedWorkspace = computed(() => workspacesStore.get().selectedWorkspace);
 
   const loadSchemas = async () => {
-    if (!selectedWorkspace.value) return;
+    if (!selectedWorkspace.value) {
+      return;
+    }
     isLoading.value = true;
     loadFailed.value = false;
     try {

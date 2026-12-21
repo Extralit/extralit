@@ -215,7 +215,9 @@ export default {
     },
     onTypeIsChanged(questionIndex: number, type: any) {
       const question = this.dataset.selectedSubset.questions[questionIndex];
-      if (!question) return;
+      if (!question) {
+        return;
+      }
 
       const numberInName = question.name.split("_").pop();
       this.dataset.selectedSubset.removeQuestion(question.name);

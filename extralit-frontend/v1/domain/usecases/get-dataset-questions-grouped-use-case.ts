@@ -25,7 +25,9 @@ export class GetDatasetQuestionsGroupedUseCase {
   private groupQuestionsByType(questions: Question[]): Question[] {
     const groupedQuestions: Question[] = [];
     for (const question of questions) {
-      if (groupedQuestions.some((q) => q.type.value === question.type.value)) continue;
+      if (groupedQuestions.some((q) => q.type.value === question.type.value)) {
+        continue;
+      }
 
       groupedQuestions.push(question);
     }

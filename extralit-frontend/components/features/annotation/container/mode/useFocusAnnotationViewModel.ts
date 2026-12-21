@@ -23,7 +23,9 @@ export const useFocusAnnotationViewModel = (props: { datasetId: string; record: 
   watch(
     [() => document.segments, () => props.record],
     () => {
-      if (!document || !props.record) return;
+      if (!document || !props.record) {
+        return;
+      }
       const selections = document?.getSegmentSelections();
 
       props.record?.questions?.forEach((question: Question) => {
@@ -53,7 +55,9 @@ export const useFocusAnnotationViewModel = (props: { datasetId: string; record: 
   };
 
   const incrementDuration = (record: Record, durationWrapper: { value: number }): number => {
-    if (!durationWrapper || !record.hasAnyQuestionAnswered || !record.answer) return null;
+    if (!durationWrapper || !record.hasAnyQuestionAnswered || !record.answer) {
+      return null;
+    }
 
     let duration = record.answer?.duration || 0;
 

@@ -6,7 +6,9 @@ interface OriginalField {
 }
 
 const adaptContentForChatField = (content: any) => {
-  if (Array.isArray(content)) return content;
+  if (Array.isArray(content)) {
+    return content;
+  }
 
   return [
     {
@@ -88,8 +90,9 @@ export class Field {
       title: [],
     };
 
-    if (this.title?.length > this.MAX_TITLE_LENGTH)
+    if (this.title?.length > this.MAX_TITLE_LENGTH) {
       validations.title.push(`This must be less than ${this.MAX_TITLE_LENGTH}.`);
+    }
 
     return validations;
   }

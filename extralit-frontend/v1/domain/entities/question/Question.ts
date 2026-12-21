@@ -122,13 +122,17 @@ export class Question {
       description: [],
     };
 
-    if (!this.title) validations.title.push("This field is required.");
+    if (!this.title) {
+      validations.title.push("This field is required.");
+    }
 
-    if (this.title.length > this.MAX_TITLE_LENGTH)
+    if (this.title.length > this.MAX_TITLE_LENGTH) {
       validations.title.push(`This must be less than ${this.MAX_TITLE_LENGTH}.`);
+    }
 
-    if (this.description.length > this.MAX_DESCRIPTION_LENGTH)
+    if (this.description.length > this.MAX_DESCRIPTION_LENGTH) {
       validations.description.push(`This must be less than ${this.MAX_DESCRIPTION_LENGTH}.`);
+    }
 
     return validations;
   }
@@ -168,7 +172,9 @@ export class Question {
   }
 
   response(answer: Answer) {
-    if (!answer) return;
+    if (!answer) {
+      return;
+    }
 
     this.answer.response(answer);
 
@@ -176,13 +182,17 @@ export class Question {
   }
 
   addSuggestion(suggestion: Suggestion) {
-    if (!suggestion) return;
+    if (!suggestion) {
+      return;
+    }
 
     this.suggestion = suggestion;
   }
 
   public addDynamicSelectionToLabelQuestion(suggestedOptions: LabelAnswer[]) {
-    if (!Array.isArray(suggestedOptions) || !suggestedOptions?.length) return;
+    if (!Array.isArray(suggestedOptions) || !suggestedOptions?.length) {
+      return;
+    }
 
     const existingOptionsValues = new Set(this.settings.options.map((option: LabelAnswer) => option.value));
     const selections = [
@@ -190,8 +200,11 @@ export class Question {
       ...suggestedOptions
         .filter((option: LabelAnswer) => !existingOptionsValues.has(option.value))
         .map((option: LabelAnswer) => {
-          if (typeof option === "string") return { text: option, value: option, description: null };
-          else return option;
+          if (typeof option === "string") {
+            return { text: option, value: option, description: null };
+          } else {
+            return option;
+          }
         }),
     ];
 

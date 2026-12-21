@@ -149,7 +149,9 @@ export default {
       deep: true,
       immediate: false,
       handler(newTableJSON: TableData, oldTableJSON: TableData) {
-        if (!this.editable) return;
+        if (!this.editable) {
+          return;
+        }
         if (newTableJSON?.schema?.schemaName && newTableJSON?.validation?.name) {
           this.$emit("change-text", JSON.stringify({ ...newTableJSON, validation: undefined }));
         } else {
@@ -169,7 +171,9 @@ export default {
     validation: {
       handler(newValidation, oldValidation) {
         if (this.isLoaded) {
-          if (this.editable) console.warn("Changes validation", this.tableJSON.schema.schemaName);
+          if (this.editable) {
+            console.warn("Changes validation", this.tableJSON.schema.schemaName);
+          }
           this.tabulator?.setColumns(this.columnsConfig);
           this.validateTable();
         }
@@ -209,7 +213,9 @@ export default {
       );
     },
     columnsConfig() {
-      if (!this.tableJSON?.schema) return [];
+      if (!this.tableJSON?.schema) {
+        return [];
+      }
 
       var configs = this.tableJSON.schema.fields.map((column: DataFrameField) => {
         const commonConfig = this.generateColumnConfig(column.name);
@@ -314,10 +320,14 @@ export default {
     referenceValues() {
       // First get the metadata.reference from the current table by checking the first row's _ref columns,
       // then use refValues to find the matching tables from other records and get the dict of reference values to rows
-      if (!this.refColumns) return null;
+      if (!this.refColumns) {
+        return null;
+      }
 
       const reference = this.tableJSON?.reference;
-      if (!reference) return null;
+      if (!reference) {
+        return null;
+      }
       let recordTables = this.getTableDataFromRecords((record: any) => record?.metadata?.reference == reference);
       const refToRowDict = this.findMatchingRefValues(this.refColumns, recordTables);
 
@@ -437,7 +447,9 @@ export default {
       return commonConfig;
     },
     generateColumnEditableConfig(field: string) {
-      if (!this.editable) return {};
+      if (!this.editable) {
+        return {};
+      }
 
       // Default editable config for a column
       let config = {
@@ -524,7 +536,9 @@ export default {
       const addedRow: RowComponent = await this.tabulator.addRow(rowData, false, selectedRow);
       this.updateTableJsonData();
       this.validateTable();
-      if (!this.showRefColumns) this.toggleShowRefColumns();
+      if (!this.showRefColumns) {
+        this.toggleShowRefColumns();
+      }
       return addedRow;
       // const rowPos: number | boolean = selectedRow.getPosition()
       // if (typeof rowPos != 'number' || rowPos < 0 || rowPos > this.tableJSON.data.length) return
@@ -584,7 +598,9 @@ export default {
     columnTitleChanged(column: ColumnComponent) {
       const newFieldName = column.getDefinition().title.replace(".", " ");
       const oldFieldName = column.getDefinition().field;
-      if (!newFieldName?.length || newFieldName == oldFieldName) return;
+      if (!newFieldName?.length || newFieldName == oldFieldName) {
+        return;
+      }
       if (this.columns.includes(newFieldName)) {
         setTimeout(() => {
           this.$notification.notify({
@@ -655,7 +671,9 @@ export default {
       const selectedIndices = Object.keys(rangeData);
 
       selectedIndices.forEach((index: string, i: number) => {
-        if (!updateRowsData || !updateRowsData[i]) return;
+        if (!updateRowsData || !updateRowsData[i]) {
+          return;
+        }
         const predictedRow = updateRowsData[i];
 
         const dataUpdate: Record<string, any> = Object.keys(predictedRow)
@@ -724,7 +742,9 @@ export default {
           label: "Rename column",
           disabled: !this.editable,
           action: function (e, column: ColumnComponent) {
-            if (column.getDefinition().frozen) return;
+            if (column.getDefinition().frozen) {
+              return;
+            }
 
             // @ts-ignore
             column.updateDefinition({
@@ -736,7 +756,9 @@ export default {
                       {
                         label: "Accept",
                         action: (e, column: ColumnComponent) => {
-                          if (column.getDefinition().frozen) return;
+                          if (column.getDefinition().frozen) {
+                            return;
+                          }
                           // @ts-ignore
                           column.updateDefinition({
                             editableTitle: !column.getDefinition().editableTitle,
@@ -848,7 +870,9 @@ export default {
   },
 
   mounted() {
-    if (!this.tableJSON?.data?.length || !this.tableJSON?.schema) return;
+    if (!this.tableJSON?.data?.length || !this.tableJSON?.schema) {
+      return;
+    }
 
     try {
       Tabulator.extendModule("keybindings", "bindings", null);

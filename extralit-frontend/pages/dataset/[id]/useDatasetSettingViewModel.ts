@@ -105,11 +105,21 @@ export const useDatasetSettingViewModel = () => {
   };
 
   const goToTabWithModification = () => {
-    if (datasetSetting.isDatasetModified) return goToTab("general");
-    if (datasetSetting.isFieldsModified) return goToTab("fields");
-    if (datasetSetting.isQuestionsModified) return goToTab("questions");
-    if (datasetSetting.isMetadataPropertiesModified) return goToTab("metadata");
-    if (datasetSetting.isVectorsModified) return goToTab("vector");
+    if (datasetSetting.isDatasetModified) {
+      return goToTab("general");
+    }
+    if (datasetSetting.isFieldsModified) {
+      return goToTab("fields");
+    }
+    if (datasetSetting.isQuestionsModified) {
+      return goToTab("questions");
+    }
+    if (datasetSetting.isMetadataPropertiesModified) {
+      return goToTab("metadata");
+    }
+    if (datasetSetting.isVectorsModified) {
+      return goToTab("vector");
+    }
   };
 
   const goToOutside = (next) => {
@@ -142,7 +152,9 @@ export const useDatasetSettingViewModel = () => {
   watch(
     () => datasetSetting.isModified,
     (isModified) => {
-      if (isModified) return beforeUnload.confirm();
+      if (isModified) {
+        return beforeUnload.confirm();
+      }
 
       beforeUnload.destroy();
     }

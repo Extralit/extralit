@@ -71,7 +71,9 @@ export default {
   },
   methods: {
     includePreselectedOption() {
-      if (!this.labelsFilteredBySearchText.length) return;
+      if (!this.labelsFilteredBySearchText.length) {
+        return;
+      }
 
       this.toggleSelectedOption(this.labelsFilteredBySearchText[this.preSelectionIndex]);
 

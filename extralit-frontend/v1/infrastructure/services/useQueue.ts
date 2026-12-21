@@ -19,7 +19,9 @@ class Queue {
   }
 
   private async tryExecution() {
-    if (this.size > 1) return;
+    if (this.size > 1) {
+      return;
+    }
 
     while (!this.isEmpty) {
       const routine = this.peek();

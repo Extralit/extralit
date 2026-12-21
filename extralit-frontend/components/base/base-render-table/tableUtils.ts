@@ -57,8 +57,9 @@ export function groupHeader(
     header = `<small style="color: red;">${index} (key not matched to ${schema_ref.replace(/_ref$/, "")})</small>`;
   }
 
-  if (count > 1)
+  if (count > 1) {
     header = header + `<small style='font-weight:normal; color:black; margin-left:10px;'>(${count})</small>`;
+  }
   return header;
 }
 
@@ -73,7 +74,9 @@ export function headerTooltip(
     const fieldName = column?.getDefinition()?.field;
     const desc = columnSchemaToDesc(fieldName, validation, columnValidators);
 
-    if (!desc) return null;
+    if (!desc) {
+      return null;
+    }
     return desc;
   } catch (error) {
     console.log(error);
@@ -87,7 +90,9 @@ export function columnSchemaToDesc(
   columnValidators: Validators
 ): string | undefined {
   // returns a string describing the column schema and validators
-  if (!validation || !fieldName) return;
+  if (!validation || !fieldName) {
+    return;
+  }
 
   var desc = `<b>${fieldName}</b>: ` || "";
 

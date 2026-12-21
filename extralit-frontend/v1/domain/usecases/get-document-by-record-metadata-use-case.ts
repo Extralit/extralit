@@ -26,8 +26,12 @@ export class GetDocumentByRecordMetadataUseCase {
       reference?: string;
     } = { workspace_id: workspaceId };
 
-    if (metadata?.reference) params.reference = metadata.reference;
-    if (metadata?.doc_id) params.doc_id = metadata.doc_id;
+    if (metadata?.reference) {
+      params.reference = metadata.reference;
+    }
+    if (metadata?.doc_id) {
+      params.doc_id = metadata.doc_id;
+    }
 
     return params;
   }

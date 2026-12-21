@@ -322,7 +322,9 @@ export default {
 
   methods: {
     replaceAll() {
-      if (!this.editor.isActive || !this.searchTerm) return;
+      if (!this.editor.isActive || !this.searchTerm) {
+        return;
+      }
       if (
         this.editor.storage.searchAndReplace.results?.length &&
         this.searchTerm !== this.editor.storage.searchAndReplace.searchTerm

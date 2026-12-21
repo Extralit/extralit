@@ -69,12 +69,16 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
     // returns an object of the form {field: {refValue: {column: value, ...}, ...}, ...}
     const matchingRefValues: Record<string, Record<string, any>> = {};
 
-    if (!records) return matchingRefValues;
+    if (!records) {
+      return matchingRefValues;
+    }
 
     for (const field of refColumns) {
       let refRows: Record<string, any> = {};
       for (const recordTables of records) {
-        if (!recordTables) continue;
+        if (!recordTables) {
+          continue;
+        }
         // Try to match by reference property first, then fallback to schemaName
         const matchingTables = Object.values(recordTables).filter((table: TableData) => {
           // Prefer matching by reference property if available
@@ -128,11 +132,15 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 
   const incrementReferenceStr = (reference: string): string => {
-    if (typeof reference !== "string") return undefined;
+    if (typeof reference !== "string") {
+      return undefined;
+    }
     const prefix = reference.slice(0, 1);
 
     const numericalPart = reference.slice(1);
-    if (!/^\d+$/.test(numericalPart)) return undefined;
+    if (!/^\d+$/.test(numericalPart)) {
+      return undefined;
+    }
 
     const incrementedDigits = String(parseInt(numericalPart) + 1).padStart(numericalPart.length, "0");
     const newReference = `${prefix}${incrementedDigits}`;

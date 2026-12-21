@@ -42,7 +42,9 @@ export default {
   async created() {
     const rawAuthToken = this.$route.query.auth;
 
-    if (!rawAuthToken) return;
+    if (!rawAuthToken) {
+      return;
+    }
 
     try {
       const [username, password] = atob(rawAuthToken).split(":");

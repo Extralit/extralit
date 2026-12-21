@@ -42,14 +42,22 @@ export const useTableUploadLogic = (
 
   // Computed properties
   const getDropzoneIcon = computed(() => {
-    if (hasError.value) return "danger";
-    if (uploaded.value) return "check";
+    if (hasError.value) {
+      return "danger";
+    }
+    if (uploaded.value) {
+      return "check";
+    }
     return "import";
   });
 
   const getDropzoneText = computed(() => {
-    if (hasError.value) return "Error parsing bibliography file";
-    if (uploaded.value) return "Drop file here";
+    if (hasError.value) {
+      return "Error parsing bibliography file";
+    }
+    if (uploaded.value) {
+      return "Drop file here";
+    }
     return "Drop file here";
   });
 

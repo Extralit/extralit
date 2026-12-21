@@ -41,7 +41,9 @@ export default {
       this.datasets.forEach((item) => {
         this.$nextTick(() => {
           const element = document.getElementById(item.id);
-          if (!element) return;
+          if (!element) {
+            return;
+          }
 
           observer.observe(element);
         });

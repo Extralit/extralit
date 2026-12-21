@@ -66,11 +66,17 @@ export class Dataset {
   }
 
   restore(part: "guidelines" | "metadata" | "distribution") {
-    if (part === "guidelines") return this.restoreGuidelines();
+    if (part === "guidelines") {
+      return this.restoreGuidelines();
+    }
 
-    if (part === "metadata") return this.restoreMetadata();
+    if (part === "metadata") {
+      return this.restoreMetadata();
+    }
 
-    if (part === "distribution") return this.restoreDistribution();
+    if (part === "distribution") {
+      return this.restoreDistribution();
+    }
   }
 
   private restoreGuidelines() {
@@ -139,7 +145,9 @@ export class Dataset {
   }
 
   createCodeSnippetFromHub(user: User) {
-    if (!this.createdFromUI) return;
+    if (!this.createdFromUI) {
+      return;
+    }
 
     const mappingArg = {};
 

@@ -63,14 +63,18 @@ class MetadataFilter {
   }
 
   completeMetadata(value: string[] | RangeValue) {
-    if (!value) return;
+    if (!value) {
+      return;
+    }
 
     if (this.isTerms) {
       // TODO: The base method resolve this
       const labels = value as string[];
       labels.forEach((label) => {
         const option = this.options.find((option) => option.value === label);
-        if (option) option.selected = true;
+        if (option) {
+          option.selected = true;
+        }
       });
     } else {
       const { ge, le } = value as RangeValue;
@@ -81,7 +85,9 @@ class MetadataFilter {
   }
 
   clear(): void {
-    if (this.isTerms) return this.options.forEach((o) => (o.selected = false));
+    if (this.isTerms) {
+      return this.options.forEach((o) => (o.selected = false));
+    }
 
     this.rangeValue.ge = this.settings.min;
     this.rangeValue.le = this.settings.max;
@@ -114,9 +120,13 @@ export class MetadataFilterList {
   }
 
   get hasChangesSinceLatestCommit() {
-    if (this.filteredMetadata.length !== this.filtered.length) return true;
+    if (this.filteredMetadata.length !== this.filtered.length) {
+      return true;
+    }
 
-    if (this.filtered.some((f) => !this.filteredMetadata.includes(f))) return true;
+    if (this.filtered.some((f) => !this.filteredMetadata.includes(f))) {
+      return true;
+    }
 
     return this.hasChangesSinceLatestCommitWith(this.createCommit());
   }
@@ -134,11 +144,15 @@ export class MetadataFilterList {
   }
 
   complete(params: MetadataSearch[]) {
-    if (!this.hasChangesSinceLatestCommitWith(params)) return;
+    if (!this.hasChangesSinceLatestCommitWith(params)) {
+      return;
+    }
 
     this.metadata.forEach((m) => m.clear());
 
-    if (!params.length) return;
+    if (!params.length) {
+      return;
+    }
 
     params.forEach(({ name, value }) => {
       const metadata = this.findByCategory(name);
@@ -146,7 +160,9 @@ export class MetadataFilterList {
       if (metadata) {
         metadata.completeMetadata(value);
 
-        if (this.filteredMetadata.includes(metadata)) return;
+        if (this.filteredMetadata.includes(metadata)) {
+          return;
+        }
 
         this.filteredMetadata.push(metadata);
       }

@@ -121,13 +121,17 @@ export default {
       this.$emit("on-submit-responses");
     },
     async onDiscard() {
-      if (this.record.isDiscarded) return;
+      if (this.record.isDiscarded) {
+        return;
+      }
 
       await this.discard(this.record);
       this.$emit("on-discard-responses");
     },
     async onSaveDraft(duration) {
-      if (this.isDraftSaving) return;
+      if (this.isDraftSaving) {
+        return;
+      }
       try {
         await this.saveAsDraft(this.record, duration);
       } catch (error) {

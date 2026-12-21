@@ -82,13 +82,17 @@ export const useExportToHubViewModel = (props: ExportToHubProps) => {
       const datasetExporting = getDatasetExporting();
       const exporting = datasetExporting[dataset.id];
 
-      if (!exporting) return;
+      if (!exporting) {
+        return;
+      }
 
       const { jobId, datasetName } = exporting;
 
       const job = await jobRepository.getJobStatus(jobId);
 
-      if (job.isRunning) return;
+      if (job.isRunning) {
+        return;
+      }
 
       isExporting.value = job.isRunning;
 

@@ -42,7 +42,9 @@ class ConfigurationValues extends Filter {
   }
 
   get isAnswered(): boolean {
-    if (this.isTerms) return this.options.isAnswered;
+    if (this.isTerms) {
+      return this.options.isAnswered;
+    }
 
     return this.rangeValue.isAnswered;
   }
@@ -73,11 +75,12 @@ class ConfigurationValues extends Filter {
 
   get value(): ValuesOption | RangeValue {
     if (this.isTerms) {
-      if (this.hasOperator)
+      if (this.hasOperator) {
         return {
           values: this.options.value,
           operator: this.operator,
         };
+      }
 
       return {
         values: this.options.value,
@@ -88,7 +91,9 @@ class ConfigurationValues extends Filter {
   }
 
   clear(): void {
-    if (this.isTerms) return this.options.clear();
+    if (this.isTerms) {
+      return this.options.clear();
+    }
 
     this.rangeValue.clear();
   }
@@ -192,9 +197,13 @@ export class SuggestionFilterList {
   }
 
   get hasChangesSinceLatestCommit() {
-    if (this.filteredSuggestions.length !== this.filtered.length) return true;
+    if (this.filteredSuggestions.length !== this.filtered.length) {
+      return true;
+    }
 
-    if (this.filtered.some((f) => !this.filteredSuggestions.includes(f))) return true;
+    if (this.filtered.some((f) => !this.filteredSuggestions.includes(f))) {
+      return true;
+    }
 
     return this.hasChangesSinceLatestCommitWith(this.createCommit());
   }
@@ -220,11 +229,15 @@ export class SuggestionFilterList {
   }
 
   complete(params: SuggestionSearch[]) {
-    if (!this.hasChangesSinceLatestCommitWith(params)) return;
+    if (!this.hasChangesSinceLatestCommitWith(params)) {
+      return;
+    }
 
     this.questions.forEach((m) => m.clear());
 
-    if (!params.length) return;
+    if (!params.length) {
+      return;
+    }
 
     this.onComplete(params);
 
@@ -237,7 +250,9 @@ export class SuggestionFilterList {
       if (category) {
         category.complete(value);
 
-        if (this.filteredSuggestions.includes(category)) return;
+        if (this.filteredSuggestions.includes(category)) {
+          return;
+        }
 
         this.filteredSuggestions.push(category);
       }

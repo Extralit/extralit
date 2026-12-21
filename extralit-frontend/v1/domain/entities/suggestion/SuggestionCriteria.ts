@@ -15,7 +15,9 @@ export class SuggestionCriteria extends Criteria {
   public value: SuggestionSearch[] = [];
 
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     urlParams.split("~").forEach((suggestion) => {
       const [questionName, configurationName, ...rest] = suggestion.split(".") as [
@@ -90,7 +92,9 @@ export class SuggestionCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     return this.value
       .flatMap((suggestion) => {
@@ -123,7 +127,9 @@ export class SuggestionCriteria extends Criteria {
   }
 
   get or() {
-    if (!this.isCompleted) return [];
+    if (!this.isCompleted) {
+      return [];
+    }
 
     const orSuggestions = this.value.filter((s) =>
       s.value.some((v) => {
@@ -147,7 +153,9 @@ export class SuggestionCriteria extends Criteria {
   }
 
   get and() {
-    if (!this.isCompleted) return [];
+    if (!this.isCompleted) {
+      return [];
+    }
 
     const andSuggestions = this.value.filter((s) =>
       s.value.some((v) => {

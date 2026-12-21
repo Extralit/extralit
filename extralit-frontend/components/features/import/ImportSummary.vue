@@ -265,7 +265,9 @@ export default {
 
   methods: {
     formatAuthors(authors: string | string[] | undefined): string {
-      if (!authors) return "Unknown Authors";
+      if (!authors) {
+        return "Unknown Authors";
+      }
       if (Array.isArray(authors)) {
         return authors.slice(0, 3).join(", ") + (authors.length > 3 ? " et al." : "");
       }
@@ -293,7 +295,9 @@ export default {
     },
 
     async retryFailedImports() {
-      if (this.isRetrying) return;
+      if (this.isRetrying) {
+        return;
+      }
 
       this.isRetrying = true;
       try {

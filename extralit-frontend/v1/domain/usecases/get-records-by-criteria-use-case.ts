@@ -84,7 +84,9 @@ export class GetRecordsByCriteriaUseCase {
         ? record.suggestions
             .map((suggestion) => {
               const question = questionLookup[suggestion.question_id];
-              if (!question) return null;
+              if (!question) {
+                return null;
+              }
 
               return new Suggestion(
                 suggestion.id,

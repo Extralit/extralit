@@ -193,7 +193,9 @@ export class SortList {
   toggleSort(sort: SortIdentifier) {
     const found = this.findByCategory(sort);
 
-    if (found) found.toggleSort();
+    if (found) {
+      found.toggleSort();
+    }
   }
 
   get hasChanges() {
@@ -212,13 +214,14 @@ export class SortList {
 
   private createSortCriteria(): SortSearch[] {
     return this.selectedCategories.map(({ key: entity, property, name, sort: order }) => {
-      if (property)
+      if (property) {
         return {
           entity,
           name,
           property,
           order,
         };
+      }
 
       return {
         entity,
@@ -229,11 +232,15 @@ export class SortList {
   }
 
   complete(sort: SortSearch[]) {
-    if (!this.hasDifferencesWith(sort)) return;
+    if (!this.hasDifferencesWith(sort)) {
+      return;
+    }
 
     this.clear();
 
-    if (!sort.length) return;
+    if (!sort.length) {
+      return;
+    }
 
     sort.forEach(({ entity, name, order, property }) => {
       const found = this.findByCategory({
@@ -261,7 +268,9 @@ export class SortList {
   }
 
   private toId(sort: SortIdentifier) {
-    if (sort.property) return `${sort.key}.${sort.name}.${sort.property}`;
+    if (sort.property) {
+      return `${sort.key}.${sort.name}.${sort.property}`;
+    }
 
     return `${sort.key}.${sort.name}`;
   }

@@ -287,7 +287,9 @@ export class ImportHistoryDatasetBuilder {
    */
   inferFieldType(fieldName: string): FieldCreationTypes {
     const field = this.importHistoryData.data.schema.fields.find((f) => f.name === fieldName);
-    if (!field) return "no mapping";
+    if (!field) {
+      return "no mapping";
+    }
 
     // Skip fields that should be treated as metadata
     if (METADATA_FIELDS.includes(fieldName as any)) {
@@ -319,7 +321,9 @@ export class ImportHistoryDatasetBuilder {
     }
 
     const field = this.importHistoryData.data.schema.fields.find((f) => f.name === fieldName);
-    if (!field) return null;
+    if (!field) {
+      return null;
+    }
 
     // Map Table Schema data types to metadata types
     switch (field.type.toLowerCase()) {
@@ -358,7 +362,9 @@ export class ImportHistoryDatasetBuilder {
       .map((record) => record[fieldName])
       .filter((value) => value !== null && value !== undefined);
 
-    if (sampleValues.length === 0) return "terms";
+    if (sampleValues.length === 0) {
+      return "terms";
+    }
 
     // Check if all values are numbers
     const allNumbers = sampleValues.every((val) => typeof val === "number" || !isNaN(Number(val)));
@@ -369,7 +375,9 @@ export class ImportHistoryDatasetBuilder {
 
     // Check if all values are booleans
     const allBooleans = sampleValues.every((val) => typeof val === "boolean" || val === "true" || val === "false");
-    if (allBooleans) return "terms";
+    if (allBooleans) {
+      return "terms";
+    }
 
     // Default to terms for mixed or string data
     return "terms";
@@ -381,7 +389,9 @@ export class ImportHistoryDatasetBuilder {
    */
   private isTextAnnotationField(fieldName: string): boolean {
     const field = this.importHistoryData.data.schema.fields.find((f) => f.name === fieldName);
-    if (!field) return false;
+    if (!field) {
+      return false;
+    }
 
     // Only string/text fields can be text annotation fields
     if (!["string", "text"].includes(field.type.toLowerCase())) {
@@ -394,7 +404,9 @@ export class ImportHistoryDatasetBuilder {
       .map((record) => record[fieldName])
       .filter((value) => value && typeof value === "string");
 
-    if (sampleValues.length === 0) return false;
+    if (sampleValues.length === 0) {
+      return false;
+    }
 
     // Consider it a text field if average length is > 50 characters
     // This indicates substantial text content suitable for annotation

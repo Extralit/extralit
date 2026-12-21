@@ -60,7 +60,9 @@ export class RecordRepository {
   }
 
   async deleteRecordResponse(record: Record) {
-    if (!record.answer) return;
+    if (!record.answer) {
+      return;
+    }
 
     try {
       await this.axios.delete(`/v1/responses/${record.answer.id}`);
@@ -72,19 +74,25 @@ export class RecordRepository {
   }
 
   discardRecordResponse(record: Record): Promise<RecordAnswer> {
-    if (record.answer) return this.updateRecordResponse(record, "discarded");
+    if (record.answer) {
+      return this.updateRecordResponse(record, "discarded");
+    }
 
     return this.createRecordResponse(record, "discarded");
   }
 
   submitRecordResponse(record: Record, duration?: number): Promise<RecordAnswer> {
-    if (record.answer) return this.updateRecordResponse(record, "submitted", duration);
+    if (record.answer) {
+      return this.updateRecordResponse(record, "submitted", duration);
+    }
 
     return this.createRecordResponse(record, "submitted", duration);
   }
 
   saveDraft(record: Record, duration?: number): Promise<RecordAnswer> {
-    if (record.answer) return this.updateRecordResponse(record, "draft", duration);
+    if (record.answer) {
+      return this.updateRecordResponse(record, "draft", duration);
+    }
 
     return this.createRecordResponse(record, "draft", duration);
   }

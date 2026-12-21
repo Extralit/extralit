@@ -47,7 +47,9 @@ export class Document {
     const selections = this.segments
       ?.filter((segment) => segment?.header)
       ?.reduce((unique, segment) => {
-        if (!segment?.header || unique.some((item) => item.header === segment.header)) return unique;
+        if (!segment?.header || unique.some((item) => item.header === segment.header)) {
+          return unique;
+        }
         return [...unique, segment];
       }, [])
       .map((segment) => {

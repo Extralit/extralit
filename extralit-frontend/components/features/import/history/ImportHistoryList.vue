@@ -304,7 +304,9 @@ export default {
     },
 
     async goToPage(page: number) {
-      if (page < 1 || page > this.historyData.pages) return;
+      if (page < 1 || page > this.historyData.pages) {
+        return;
+      }
       this.currentPage = page;
       await this.loadHistory();
     },

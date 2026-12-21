@@ -23,7 +23,9 @@ export const useSettingsQuestionsViewModel = () => {
 
   const addOption = (question: Question) => {
     const text = newLabelText.value[question.id]?.trim();
-    if (!text) return;
+    if (!text) {
+      return;
+    }
 
     const existingOption = question.settings.options.find(
       (option) => option.value.toLowerCase() === text.toLowerCase() || option.text.toLowerCase() === text.toLowerCase()

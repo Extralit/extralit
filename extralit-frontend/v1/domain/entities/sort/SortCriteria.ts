@@ -5,7 +5,9 @@ export class SortCriteria extends Criteria {
   public value: SortSearch[] = [];
 
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     urlParams.split("~").forEach((sort) => {
       const value = this.parseUrlParams(sort);
@@ -27,7 +29,9 @@ export class SortCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     return this.value
       .map(({ property, entity, name, order }) => {

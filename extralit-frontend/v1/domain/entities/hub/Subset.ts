@@ -72,11 +72,17 @@ export class Subset {
     }
 
     for (const structure of this.structures) {
-      if (this.tryToCreateFields(structure)) continue;
+      if (this.tryToCreateFields(structure)) {
+        continue;
+      }
 
-      if (this.tryToCreateQuestion(structure)) continue;
+      if (this.tryToCreateQuestion(structure)) {
+        continue;
+      }
 
-      if (this.tryToCreateMetadata(structure)) continue;
+      if (this.tryToCreateMetadata(structure)) {
+        continue;
+      }
 
       this.createNoMappedFields(structure);
     }
@@ -145,11 +151,16 @@ export class Subset {
 
   private tryToCreateFields(structure: Structure) {
     const getFieldType = (structure: Structure) => {
-      if (structure.kindObject === "Value" && structure.type === "string") return "text";
+      if (structure.kindObject === "Value" && structure.type === "string") {
+        return "text";
+      }
 
-      if (structure.kindObject === "Image") return "image";
-      if (structure.structure?.length > 0 && structure.structure[0].content && structure.structure[0].role)
+      if (structure.kindObject === "Image") {
+        return "image";
+      }
+      if (structure.structure?.length > 0 && structure.structure[0].content && structure.structure[0].role) {
         return "chat";
+      }
     };
 
     const field = FieldCreation.from(structure.name, getFieldType(structure), structure.type);

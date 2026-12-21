@@ -27,8 +27,12 @@ var unique = (cell: any, value: string, parameters: any): boolean => {
 var less_than = (cell: any, value: any, parameters: { column: string; or_equal: boolean }): boolean => {
   const rowData = cell.getRow().getData();
   const other = rowData[parameters.column];
-  if (value == null || other == null) return true;
-  if (value == "NA" || other == "NA") return true;
+  if (value == null || other == null) {
+    return true;
+  }
+  if (value == "NA" || other == "NA") {
+    return true;
+  }
 
   return parameters.or_equal ? parseFloat(value) <= parseFloat(other) : parseFloat(value) < parseFloat(other);
 };
@@ -36,16 +40,24 @@ var less_than = (cell: any, value: any, parameters: { column: string; or_equal: 
 var greater_than = (cell: any, value: any, parameters: { column: string; or_equal: boolean }): boolean => {
   const rowData = cell.getRow().getData();
   const other = rowData[parameters.column];
-  if (value == null || other == null) return true;
-  if (value == "NA" || other == "NA") return true;
+  if (value == null || other == null) {
+    return true;
+  }
+  if (value == "NA" || other == "NA") {
+    return true;
+  }
 
   return parameters.or_equal ? parseFloat(value) >= parseFloat(other) : parseFloat(value) > parseFloat(other);
 };
 
 var between = (cell: any, value: any, parameters: { lower: string; upper: string; or_equal: boolean }): boolean => {
   const row = cell.getRow().getData();
-  if (value == null || row[parameters.lower] == null || row[parameters.upper] == null) return true;
-  if (value == "NA" || row[parameters.lower] == "NA" || row[parameters.upper] == "NA") return true;
+  if (value == null || row[parameters.lower] == null || row[parameters.upper] == null) {
+    return true;
+  }
+  if (value == "NA" || row[parameters.lower] == "NA" || row[parameters.upper] == "NA") {
+    return true;
+  }
 
   value = parseFloat(value);
   const value_lower = parseFloat(row[parameters.lower]);
@@ -65,12 +77,16 @@ export function getColumnValidators(tableJSON: TableData, validation: Validation
   const schemaColumns = validation?.columns;
   const indexColumns: SchemaColumns =
     validation?.index?.reduce((acc, curr) => ({ ...acc, [curr.name]: curr }), {}) || {};
-  if (schemaColumns == null) return {};
+  if (schemaColumns == null) {
+    return {};
+  }
   const tableColumns = tableJSON.schema.fields.map((col) => col.name);
 
   const columnValidators: Validators = {};
   for (const [columnName, columnSchema] of Object.entries({ ...schemaColumns, ...indexColumns })) {
-    if (!tableColumns.includes(columnName)) continue;
+    if (!tableColumns.includes(columnName)) {
+      continue;
+    }
     const validators: Validator[] = [];
 
     if (columnSchema.required) {

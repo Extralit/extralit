@@ -26,7 +26,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const destroy = (element: HTMLElement) => {
     const instance = instances.get(element);
-    if (!instance) return;
+    if (!instance) {
+      return;
+    }
     instance.app.unmount();
     instance.mountPoint.remove();
     instances.delete(element);

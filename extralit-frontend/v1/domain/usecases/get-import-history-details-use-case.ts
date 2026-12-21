@@ -114,7 +114,9 @@ export class GetImportHistoryDetailsUseCase {
   }
 
   private formatAuthors(authors: string | string[] | undefined): string {
-    if (!authors) return "Unknown Authors";
+    if (!authors) {
+      return "Unknown Authors";
+    }
     if (Array.isArray(authors)) {
       return authors.slice(0, 3).join(", ") + (authors.length > 3 ? " et al." : "");
     }

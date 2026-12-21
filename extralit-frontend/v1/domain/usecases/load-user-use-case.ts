@@ -8,8 +8,12 @@ export class LoadUserUseCase {
   ) {}
 
   async execute() {
-    if (!this.auth.loggedIn) return;
-    if (this.auth.user?.id) return;
+    if (!this.auth.loggedIn) {
+      return;
+    }
+    if (this.auth.user?.id) {
+      return;
+    }
 
     const user = await this.userRepository.getUser();
 

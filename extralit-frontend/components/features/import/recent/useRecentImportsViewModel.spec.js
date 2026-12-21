@@ -75,9 +75,15 @@ describe("useRecentImportsViewModel", () => {
     mockHasWorkspace = { value: true };
 
     mockRef.mockImplementation((initialValue) => {
-      if (Array.isArray(initialValue)) return mockRecentImports;
-      if (typeof initialValue === "boolean") return mockIsLoading;
-      if (initialValue === null) return mockError;
+      if (Array.isArray(initialValue)) {
+        return mockRecentImports;
+      }
+      if (typeof initialValue === "boolean") {
+        return mockIsLoading;
+      }
+      if (initialValue === null) {
+        return mockError;
+      }
       return { value: initialValue };
     });
 

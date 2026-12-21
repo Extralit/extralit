@@ -65,7 +65,9 @@ export default {
       this.recordCriteria.similaritySearch.reset();
     },
     filterChanged() {
-      if (!this.recordCriteria.hasChanges) return;
+      if (!this.recordCriteria.hasChanges) {
+        return;
+      }
       this.recordCriteria.page.goToFirst();
 
       eventBus.emit("on-change-record-criteria-filter", this.recordCriteria);

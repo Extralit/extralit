@@ -28,7 +28,9 @@ export class CreateDatasetUseCase {
 
     const datasetCreated = await this.datasetRepository.create(dataset);
 
-    if (!datasetCreated) return null;
+    if (!datasetCreated) {
+      return null;
+    }
 
     try {
       for (const field of dataset.mappedFields) {

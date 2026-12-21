@@ -6,7 +6,6 @@ const off = (rules: string[]) => Object.fromEntries(rules.map((rule) => [rule, "
 // Preset rules the existing code does not pass yet. Remove one, fix its findings, commit.
 const pendingRules = off([
   "@nkzw/no-instanceof",
-  "curly",
   "eqeqeq",
   "import/no-namespace",
   "no-console",

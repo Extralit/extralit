@@ -6,7 +6,9 @@ declare global {
 }
 
 const getLocales = (): string[] => {
-  if (typeof navigator === "undefined") return [];
+  if (typeof navigator === "undefined") {
+    return [];
+  }
   return [...(navigator.languages || []), navigator.language, navigator.userLanguage, navigator.systemLanguage].filter(
     Boolean
   ) as string[];

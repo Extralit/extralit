@@ -24,7 +24,9 @@ export class Records {
   shouldBuffering(criteria: PageCriteria) {
     const bufferedRecords = this.records.filter((record) => record.page > criteria.client.page);
 
-    if (this.total === this.lastRecord.page) return false;
+    if (this.total === this.lastRecord.page) {
+      return false;
+    }
 
     return bufferedRecords.length <= criteria.buffer;
   }
@@ -47,8 +49,12 @@ export class Records {
       });
     }
 
-    if (page.isBulkMode && committed.page.isFocusMode) return;
-    if (page.isFocusMode && committed.page.isBulkMode) return;
+    if (page.isBulkMode && committed.page.isFocusMode) {
+      return;
+    }
+    if (page.isFocusMode && committed.page.isBulkMode) {
+      return;
+    }
 
     if (this.hasRecordsToAnnotate) {
       const isMovingForward = page.client.page > this.lastRecord.page;
@@ -65,11 +71,12 @@ export class Records {
       const isMovingBackward = this.firstRecord.page > page.client.page;
 
       if (isMovingBackward) {
-        if (page.isBulkMode)
+        if (page.isBulkMode) {
           return page.synchronizePagination({
             from: this.firstRecord.page - page.client.many,
             many: page.client.many,
           });
+        }
 
         return page.synchronizePagination({
           from: this.firstRecord.page - 1,

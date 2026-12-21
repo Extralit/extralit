@@ -17,7 +17,9 @@ export class GetDatasetFieldsGroupedUseCase {
   private groupFieldsByType(fields: Field[]): Field[] {
     const groupedFields: Field[] = [];
     for (const field of fields) {
-      if (groupedFields.some((f) => f.settings.type === field.settings.type)) continue;
+      if (groupedFields.some((f) => f.settings.type === field.settings.type)) {
+        continue;
+      }
 
       groupedFields.push(field);
     }

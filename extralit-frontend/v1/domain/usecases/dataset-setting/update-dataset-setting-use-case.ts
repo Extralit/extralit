@@ -15,22 +15,25 @@ export class UpdateDatasetSettingUseCase {
   }
 
   private update(dataset: Dataset, part: "guidelines" | "metadata" | "distribution") {
-    if (part === "guidelines")
+    if (part === "guidelines") {
       return this.datasetRepository.update({
         id: dataset.id,
         guidelines: dataset.guidelines,
       });
+    }
 
-    if (part === "metadata")
+    if (part === "metadata") {
       return this.datasetRepository.update({
         id: dataset.id,
         allowExtraMetadata: dataset.allowExtraMetadata,
       });
+    }
 
-    if (part === "distribution")
+    if (part === "distribution") {
       return this.datasetRepository.update({
         id: dataset.id,
         distribution: dataset.distribution,
       });
+    }
   }
 }

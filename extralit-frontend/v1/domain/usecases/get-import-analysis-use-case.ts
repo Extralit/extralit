@@ -69,7 +69,9 @@ export class GetImportAnalysisUseCase {
     // Convert dataframe data to document metadata
     dataframeData.data.forEach((row: Record<string, any>) => {
       const reference = row.reference || row.key;
-      if (!reference) return;
+      if (!reference) {
+        return;
+      }
 
       // Extract file information for this reference from matched files
       const filePaths = row.filePaths || [];

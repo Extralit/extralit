@@ -91,7 +91,9 @@ export class MetadataRepository {
   }
 
   private async completeEmptyMetadataFilters(metadataFilters?: BackendMetadata[]): Promise<BackendMetadata[]> {
-    if (!metadataFilters) return [];
+    if (!metadataFilters) {
+      return [];
+    }
 
     const metadataWithNoValues = metadataFilters.filter((m) => {
       if (m.settings.type === "terms") {
@@ -106,7 +108,9 @@ export class MetadataRepository {
     );
 
     metrics.forEach((response) => {
-      if (response.status === "rejected") return;
+      if (response.status === "rejected") {
+        return;
+      }
       const metric = response.value;
 
       const metadata = metadataFilters.find((m) => m.id === metric.id);

@@ -21,7 +21,9 @@ export const useAxiosExtension = (base: AxiosInstance, t: (key: string) => strin
       headers: { Authorization: undefined },
     });
 
-    if (config.enableErrors) loadErrorHandler(pub, t);
+    if (config.enableErrors) {
+      loadErrorHandler(pub, t);
+    }
 
     loadCache(pub);
 

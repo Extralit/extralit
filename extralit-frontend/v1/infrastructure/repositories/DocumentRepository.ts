@@ -145,8 +145,12 @@ export class DocumentRepository {
   ): Promise<DocumentLayout> {
     try {
       const params: Record<string, unknown> = {};
-      if (filters?.pages?.length) params.pages = filters.pages;
-      if (filters?.labels?.length) params.labels = filters.labels;
+      if (filters?.pages?.length) {
+        params.pages = filters.pages;
+      }
+      if (filters?.labels?.length) {
+        params.labels = filters.labels;
+      }
 
       // FastAPI binds repeated bare keys; axios' default `pages[]=` bracket form is silently dropped.
       const { data } = await this.axios.get<BackendDocumentLayout>(`/v1/documents/${documentId}/layout`, {

@@ -60,13 +60,19 @@ export class SpanSelection {
   }
 
   crateSpan(selection?: TextSelection, config?: Configuration): Span | undefined {
-    if (!selection) return;
-    if (this.isOutOfRange(selection)) return;
+    if (!selection) {
+      return;
+    }
+    if (this.isOutOfRange(selection)) {
+      return;
+    }
 
     const newSelection = { ...selection };
 
     if (!config?.allowCharacter) {
-      if (this.isEmpty(newSelection.text)) return;
+      if (this.isEmpty(newSelection.text)) {
+        return;
+      }
 
       this.completeLeftSide(newSelection);
 
@@ -92,7 +98,9 @@ export class SpanSelection {
   addSpan(selection?: TextSelection, config?: Configuration) {
     const span = this.crateSpan(selection, config);
 
-    if (!span) return;
+    if (!span) {
+      return;
+    }
 
     const filteredSelections = this.selections.filter((s) => s.node.id === span.node.id);
 
@@ -116,7 +124,9 @@ export class SpanSelection {
   }
 
   select(selected: Span) {
-    if (this.exists(selected)) return;
+    if (this.exists(selected)) {
+      return;
+    }
 
     this.completeOutOfBoundaries(selected);
 
@@ -151,7 +161,9 @@ export class SpanSelection {
   replaceEntity(span: Span, entity: Entity) {
     const found = this.selections.find((s) => this.createId(s) === this.createId(span));
 
-    if (!found) return;
+    if (!found) {
+      return;
+    }
 
     found.entity = entity;
   }

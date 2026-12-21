@@ -23,7 +23,9 @@ export const useRunningEnvironment = () => {
   };
 
   const hasPersistentStorageWarning = async () => {
-    if (!isRunningOnHuggingFace()) return false;
+    if (!isRunningOnHuggingFace()) {
+      return false;
+    }
 
     const environment = await getEnvironment();
 
