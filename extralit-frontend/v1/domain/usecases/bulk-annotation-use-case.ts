@@ -1,11 +1,11 @@
-import { IEventDispatcher } from "@codescouts/events";
-import { Record } from "../entities/record/Record";
+import type { IEventDispatcher } from "@codescouts/events";
+import type { Record } from "../entities/record/Record";
 import { RecordResponseUpdatedEvent } from "../events/RecordResponseUpdatedEvent";
-import { RecordCriteria } from "../entities/record/RecordCriteria";
-import { type RecordStatus } from "../entities/record/RecordAnswer";
-import { GetRecordsByCriteriaUseCase } from "./get-records-by-criteria-use-case";
-import { LoadRecordsToAnnotateUseCase } from "./load-records-to-annotate-use-case";
-import { RecordRepository } from "~/v1/infrastructure/repositories";
+import type { RecordCriteria } from "../entities/record/RecordCriteria";
+import type { RecordStatus } from "../entities/record/RecordAnswer";
+import type { GetRecordsByCriteriaUseCase } from "./get-records-by-criteria-use-case";
+import type { LoadRecordsToAnnotateUseCase } from "./load-records-to-annotate-use-case";
+import type { RecordRepository } from "~/v1/infrastructure/repositories";
 
 export type AvailableStatus = Exclude<RecordStatus, "pending" | "valid">;
 

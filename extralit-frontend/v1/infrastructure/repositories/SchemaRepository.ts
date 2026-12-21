@@ -1,8 +1,10 @@
 import type { AxiosInstance } from "axios";
 import { Schema } from "~/v1/domain/entities/schema/Schema";
-import { ColumnMeta, type ReviewOverlay } from "~/v1/domain/entities/schema/ColumnMeta";
+import { ColumnMeta } from "~/v1/domain/entities/schema/ColumnMeta";
+import type { ReviewOverlay } from "~/v1/domain/entities/schema/ColumnMeta";
 import { SchemaVersion } from "~/v1/domain/entities/schema/SchemaVersion";
-import { SchemaQuestion, type SchemaQuestionType } from "~/v1/domain/entities/schema/SchemaQuestion";
+import { SchemaQuestion } from "~/v1/domain/entities/schema/SchemaQuestion";
+import type { SchemaQuestionType } from "~/v1/domain/entities/schema/SchemaQuestion";
 
 // Hand-written response interfaces (no generated v1 client — see the 20 repositories under
 // v1/infrastructure/repositories/ for the same convention).

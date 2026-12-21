@@ -5,9 +5,10 @@
 
 import { DatasetCreation } from "../hub/DatasetCreation";
 import { Subset } from "../hub/Subset";
-import { type FieldCreationTypes } from "../hub/FieldCreation";
-import { type MetadataTypes, MetadataCreation } from "../hub/MetadataCreation";
-import { type ImportHistoryDetailsResponse } from "../../usecases/get-import-history-details-use-case";
+import type { FieldCreationTypes } from "../hub/FieldCreation";
+import { MetadataCreation } from "../hub/MetadataCreation";
+import type { MetadataTypes } from "../hub/MetadataCreation";
+import type { ImportHistoryDetailsResponse } from "../../usecases/get-import-history-details-use-case";
 
 export interface ImportHistoryFeature {
   dtype: "string" | "int32" | "int64" | "float32" | "boolean";

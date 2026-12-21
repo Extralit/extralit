@@ -1,4 +1,4 @@
-import { type ILocalStorageService, type Options } from "~/v1/domain/services/ILocalStorageService";
+import type { ILocalStorageService, Options } from "~/v1/domain/services/ILocalStorageService";
 
 const STORAGE_KEY = "extralit";
 

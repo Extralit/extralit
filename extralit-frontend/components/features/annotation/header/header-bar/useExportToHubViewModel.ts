@@ -1,6 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { onBeforeMount, ref, computed, watch } from "vue";
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
 import { ExportDatasetToHubUseCase } from "~/v1/domain/usecases/export-dataset-to-hub-use-case";
 import { JobRepository } from "~/v1/infrastructure/repositories";
 import { useDebounce, useLocalStorage, useNotifications } from "~/v1/infrastructure/services";

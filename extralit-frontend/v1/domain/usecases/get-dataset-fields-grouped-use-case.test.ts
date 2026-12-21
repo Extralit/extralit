@@ -3,7 +3,7 @@
 (globalThis as any).jest ??= vi;
 
 import { mock } from "@codescouts/test/jest";
-import { IFieldRepository } from "../services/IFieldRepository";
+import type { IFieldRepository } from "../services/IFieldRepository";
 import { GetDatasetFieldsGroupedUseCase } from "./get-dataset-fields-grouped-use-case";
 
 const createBackendField = (type: string) => {

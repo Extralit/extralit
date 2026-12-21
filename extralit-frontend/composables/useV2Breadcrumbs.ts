@@ -1,5 +1,5 @@
 import { useWorkspaces } from "~/v1/infrastructure/storage/WorkspaceStorage";
-import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 
 export const useV2Breadcrumbs = () => {
   const workspacesStore = useWorkspaces();

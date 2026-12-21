@@ -2,7 +2,7 @@
  * Shared types for file upload components
  */
 
-import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { TableData } from "~/v1/domain/entities/table/TableData";
 import type { CSVConfig } from "~/v1/domain/services/IFileParsingService";
 
 // Base file upload state

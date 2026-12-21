@@ -1,7 +1,7 @@
 import { useRecordMessages } from "./useRecordsMessages";
 import { Metrics } from "~/v1/domain/entities/dataset/Metrics";
 import { Progress } from "~/v1/domain/entities/dataset/Progress";
-import { RecordStatus } from "~/v1/domain/entities/record/RecordAnswer";
+import type { RecordStatus } from "~/v1/domain/entities/record/RecordAnswer";
 import { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
 import { Records } from "~/v1/domain/entities/record/Records";
 import { useRole } from "~/v1/infrastructure/services";

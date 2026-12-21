@@ -3,7 +3,7 @@
  */
 
 import type { AxiosInstance } from "axios";
-import { TableData } from "../entities/table/TableData";
+import type { TableData } from "../entities/table/TableData";
 import type {
   ImportHistoryResponse,
   DocumentImportAnalysis,

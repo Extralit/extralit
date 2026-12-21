@@ -1,8 +1,9 @@
-import { Record as FeedbackRecord } from "@/v1/domain/entities/record/Record";
-import { Records } from "@/v1/domain/entities/record/Records";
+import type { Record as FeedbackRecord } from "@/v1/domain/entities/record/Record";
+import type { Records } from "@/v1/domain/entities/record/Records";
 import { useRecords } from "@/v1/infrastructure/storage/RecordsStorage";
 
-import { type Data, type ReferenceValues, TableData } from "~/v1/domain/entities/table/TableData";
+import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { Data, ReferenceValues } from "~/v1/domain/entities/table/TableData";
 
 type RecordDataFrames = Record<string, TableData>;
 

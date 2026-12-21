@@ -4,7 +4,7 @@ import { useDatasetViewModel } from "./useDatasetViewModel";
 import { GetDatasetSettingsUseCase } from "~/v1/domain/usecases/dataset-setting/get-dataset-settings-use-case";
 import { useDatasetSetting } from "~/v1/infrastructure/storage/DatasetSettingStorage";
 import { useBeforeUnload, useRole, useRoutes, useTranslate } from "@/v1/infrastructure/services";
-import { DatasetSetting } from "~/v1/domain/entities/dataset/DatasetSetting";
+import type { DatasetSetting } from "~/v1/domain/entities/dataset/DatasetSetting";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
 
 interface Tab {

@@ -1,12 +1,12 @@
 import type { AxiosInstance } from "axios";
 
-import {
-  type ImportAnalysisRequest,
-  type ImportAnalysisResponse,
-  type DocumentMetadata,
-  type FileInfo,
+import type {
+  ImportAnalysisRequest,
+  ImportAnalysisResponse,
+  DocumentMetadata,
+  FileInfo,
 } from "~/v1/domain/entities/import/ImportAnalysis";
-import { TableData } from "@/v1/domain/entities/table/TableData";
+import type { TableData } from "@/v1/domain/entities/table/TableData";
 
 const IMPORT_ANALYSIS_API_ERRORS = {
   ERROR_FETCHING_IMPORT_ANALYSIS: "ERROR_FETCHING_IMPORT_ANALYSIS",

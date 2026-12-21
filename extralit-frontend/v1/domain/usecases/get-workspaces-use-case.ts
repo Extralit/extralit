@@ -1,6 +1,6 @@
 import { Workspace } from "../entities/workspace/Workspace";
-import { type IWorkspaceStorage } from "../services/IWorkspaceStorage";
-import { WorkspaceRepository } from "~/v1/infrastructure/repositories/WorkspaceRepository";
+import type { IWorkspaceStorage } from "../services/IWorkspaceStorage";
+import type { WorkspaceRepository } from "~/v1/infrastructure/repositories/WorkspaceRepository";
 
 export class GetWorkspacesUseCase {
   constructor(

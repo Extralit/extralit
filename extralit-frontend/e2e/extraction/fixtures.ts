@@ -1,4 +1,5 @@
-import { test as base, chromium, type Browser } from "@playwright/test";
+import { test as base, chromium } from "@playwright/test";
+import type { Browser } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 

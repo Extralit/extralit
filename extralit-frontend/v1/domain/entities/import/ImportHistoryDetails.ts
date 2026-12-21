@@ -3,7 +3,7 @@
  * Provides TypeScript interfaces for ImportHistory data structure
  */
 
-import { TableData } from "../table/TableData";
+import type { TableData } from "../table/TableData";
 import type {
   ImportHistoryResponse,
   ImportStatus,

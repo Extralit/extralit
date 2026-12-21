@@ -1,6 +1,6 @@
 import { Field } from "../field/Field";
-import { Workspace } from "../workspace/Workspace";
-import { Subset } from "./Subset";
+import type { Workspace } from "../workspace/Workspace";
+import type { Subset } from "./Subset";
 
 export class DatasetCreation {
   public selectedSubset: Subset;

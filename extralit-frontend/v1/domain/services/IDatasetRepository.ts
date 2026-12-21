@@ -1,7 +1,7 @@
-import { Dataset } from "../entities/dataset/Dataset";
-import { type DatasetExportSettings } from "../entities/dataset/DatasetExport";
-import { Progress } from "../entities/dataset/Progress";
-import { DatasetCreation } from "../entities/hub/DatasetCreation";
+import type { Dataset } from "../entities/dataset/Dataset";
+import type { DatasetExportSettings } from "../entities/dataset/DatasetExport";
+import type { Progress } from "../entities/dataset/Progress";
+import type { DatasetCreation } from "../entities/hub/DatasetCreation";
 
 export type DatasetId = string;
 export type JobId = string;

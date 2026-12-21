@@ -1,5 +1,5 @@
 import { Field } from "../entities/field/Field";
-import { FieldRepository } from "~/v1/infrastructure/repositories";
+import type { FieldRepository } from "~/v1/infrastructure/repositories";
 
 export class GetFieldsUseCase {
   constructor(private fieldRepository: FieldRepository) {}

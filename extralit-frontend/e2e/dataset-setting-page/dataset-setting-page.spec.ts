@@ -1,12 +1,7 @@
-import { test, expect, Page } from "@playwright/test";
-import {
-  mockAllDatasets,
-  loginUserAndWaitFor,
-  newDatasetsMocked,
-  mockRecord,
-  mockDatasetDeletion,
-  Role,
-} from "../common";
+import type { Page } from "@playwright/test";
+import { test, expect } from "@playwright/test";
+import type { Role } from "../common";
+import { mockAllDatasets, loginUserAndWaitFor, newDatasetsMocked, mockRecord, mockDatasetDeletion } from "../common";
 
 test.use({
   viewport: { width: 1600, height: 1800 },

@@ -1,4 +1,4 @@
-import { SpanAnswer } from "../../IAnswer";
+import type { SpanAnswer } from "../../IAnswer";
 import { SpanQuestionAnswer } from "../QuestionAnswer";
 import { QuestionType } from "../QuestionType";
 

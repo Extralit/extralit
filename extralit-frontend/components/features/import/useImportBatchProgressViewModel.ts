@@ -8,9 +8,10 @@ import { useResolve } from "ts-injecty";
 import type { ImportResultSummary } from "./types";
 import type { DocumentMetadata } from "~/v1/domain/entities/import/ImportAnalysis";
 import { BulkUploadDocumentsUseCase } from "~/v1/domain/usecases/bulk-upload-documents-use-case";
-import { GetJobStatusUseCase, type JobStatus } from "~/v1/domain/usecases/get-job-status-use-case";
+import { GetJobStatusUseCase } from "~/v1/domain/usecases/get-job-status-use-case";
+import type { JobStatus } from "~/v1/domain/usecases/get-job-status-use-case";
 import { CreateImportHistoryUseCase } from "~/v1/domain/usecases/create-import-history-use-case";
-import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { TableData } from "~/v1/domain/entities/table/TableData";
 
 interface BatchInfo {
   batchIndex: number;

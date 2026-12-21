@@ -1,9 +1,9 @@
 import { useResolve } from "ts-injecty";
 import { onBeforeMount, ref } from "vue";
-import { Field } from "~/v1/domain/entities/field/Field";
-import { Metadata } from "~/v1/domain/entities/metadata/Metadata";
-import { Question } from "~/v1/domain/entities/question/Question";
-import { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
+import type { Field } from "~/v1/domain/entities/field/Field";
+import type { Metadata } from "~/v1/domain/entities/metadata/Metadata";
+import type { Question } from "~/v1/domain/entities/question/Question";
+import type { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
 import { GetDatasetQuestionsFilterUseCase } from "~/v1/domain/usecases/get-dataset-questions-filter-use-case";
 import { GetFieldsUseCase } from "~/v1/domain/usecases/get-fields-use-case";
 import { GetMetadataUseCase } from "~/v1/domain/usecases/get-metadata-use-case";

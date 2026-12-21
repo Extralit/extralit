@@ -3,7 +3,7 @@
  * Maps to extralit-server/src/extralit_server/api/schemas/v1/imports.py
  */
 
-import { TableData } from "../table/TableData";
+import type { TableData } from "../table/TableData";
 
 // Basic field types supported in dataframes
 export type FieldType = "string" | "integer" | "float" | "boolean";

@@ -1,8 +1,8 @@
 import type { AxiosInstance } from "axios";
-import { type BackendField, type Response } from "../types/";
+import type { BackendField, Response } from "../types/";
 import { mediumCache, revalidateCache } from "./AxiosCache";
-import { Field } from "~/v1/domain/entities/field/Field";
-import { FieldCreation } from "~/v1/domain/entities/hub/FieldCreation";
+import type { Field } from "~/v1/domain/entities/field/Field";
+import type { FieldCreation } from "~/v1/domain/entities/hub/FieldCreation";
 
 export const enum FIELD_API_ERRORS {
   GET_QUESTIONS = "ERROR_FETCHING_FIELDS",

@@ -4,7 +4,7 @@
  */
 
 import type { ImportStatus, DocumentMetadata } from "~/v1/domain/entities/import/ImportAnalysis";
-import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { TableData } from "~/v1/domain/entities/table/TableData";
 
 // Re-export commonly used backend types for convenience
 export type {

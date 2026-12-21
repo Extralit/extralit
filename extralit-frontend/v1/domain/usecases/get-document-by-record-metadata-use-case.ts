@@ -1,6 +1,6 @@
-import { Segment } from "../entities/document/Document";
-import { type IDocumentStorage } from "../services/IDocumentStorage";
-import { DocumentRepository } from "@/v1/infrastructure/repositories/DocumentRepository";
+import type { Segment } from "../entities/document/Document";
+import type { IDocumentStorage } from "../services/IDocumentStorage";
+import type { DocumentRepository } from "@/v1/infrastructure/repositories/DocumentRepository";
 
 export class GetDocumentByRecordMetadataUseCase {
   constructor(

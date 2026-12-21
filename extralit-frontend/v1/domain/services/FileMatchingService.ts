@@ -1,4 +1,4 @@
-import { TableData } from "../entities/table/TableData";
+import type { TableData } from "../entities/table/TableData";
 import type { IFileMatchingService, FileMatchResult, FileMatchingResult } from "./IFileMatchingService";
 import type { ParsedEntry } from "./IFileParsingService";
 

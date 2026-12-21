@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts">
-import { type PropType } from "vue";
+import type { PropType } from "vue";
 import { Record as AnnotationRecord } from "~/v1/domain/entities/record/Record";
 import { useFocusAnnotationViewModel } from "./useFocusAnnotationViewModel";
 import { useDocumentViewModel } from "./useDocumentViewModel";

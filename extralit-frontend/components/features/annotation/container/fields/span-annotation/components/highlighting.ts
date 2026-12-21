@@ -1,11 +1,5 @@
-import {
-  type Span,
-  type TextSelection,
-  type Entity,
-  SpanSelection,
-  type Configuration,
-  type OverlappedSpan,
-} from "./span-selection";
+import { SpanSelection } from "./span-selection";
+import type { Span, TextSelection, Entity, Configuration, OverlappedSpan } from "./span-selection";
 
 export type LoadedSpan = Omit<Span, "text" | "node">;
 

@@ -1,5 +1,6 @@
-import { Page } from "@playwright/test";
-import { DatasetData, mockFeedbackTaskDataset } from "./dataset-api-mock";
+import type { Page } from "@playwright/test";
+import type { DatasetData } from "./dataset-api-mock";
+import { mockFeedbackTaskDataset } from "./dataset-api-mock";
 import {
   mockQuestion,
   mockQuestionWith12Ranking,

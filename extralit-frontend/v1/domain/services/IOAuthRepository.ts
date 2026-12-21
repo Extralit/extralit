@@ -1,4 +1,5 @@
-import { type OAuthParams, OAuthProvider, type ProviderType } from "../entities/oauth/OAuthProvider";
+import type { OAuthProvider } from "../entities/oauth/OAuthProvider";
+import type { OAuthParams, ProviderType } from "../entities/oauth/OAuthProvider";
 
 export interface IOAuthRepository {
   getProviders(): Promise<OAuthProvider[]>;

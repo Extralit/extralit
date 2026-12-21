@@ -1,7 +1,8 @@
-import { type QuestionPrototype } from "../question/QuestionSetting";
-import { type Feature } from "./DatasetCreationBuilder";
+import type { QuestionPrototype } from "../question/QuestionSetting";
+import type { Feature } from "./DatasetCreationBuilder";
 import { FieldCreation } from "./FieldCreation";
-import { type MetadataTypes, MetadataCreation } from "./MetadataCreation";
+import { MetadataCreation } from "./MetadataCreation";
+import type { MetadataTypes } from "./MetadataCreation";
 import { QuestionCreation } from "./QuestionCreation";
 
 type Structure = {

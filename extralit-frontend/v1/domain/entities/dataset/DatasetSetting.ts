@@ -1,8 +1,8 @@
-import { Field } from "../field/Field";
-import { Metadata } from "../metadata/Metadata";
-import { Question } from "../question/Question";
-import { Vector } from "../vector/Vector";
-import { Dataset } from "./Dataset";
+import type { Field } from "../field/Field";
+import type { Metadata } from "../metadata/Metadata";
+import type { Question } from "../question/Question";
+import type { Vector } from "../vector/Vector";
+import type { Dataset } from "./Dataset";
 
 export class DatasetSetting {
   constructor(

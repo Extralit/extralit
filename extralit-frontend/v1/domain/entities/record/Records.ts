@@ -1,8 +1,8 @@
-import { PageCriteria } from "../page/PageCriteria";
-import { Question } from "../question/Question";
+import type { PageCriteria } from "../page/PageCriteria";
+import type { Question } from "../question/Question";
 import { Record } from "./Record";
-import { type RecordStatus } from "./RecordAnswer";
-import { RecordCriteria } from "./RecordCriteria";
+import type { RecordStatus } from "./RecordAnswer";
+import type { RecordCriteria } from "./RecordCriteria";
 
 export class Records {
   constructor(

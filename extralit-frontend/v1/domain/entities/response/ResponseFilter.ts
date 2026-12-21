@@ -1,12 +1,6 @@
-import {
-  Filter,
-  FilterWithOption,
-  FilterWithScore,
-  type OptionForFilter,
-  type RangeValue,
-  type ValuesOption,
-} from "../common/Filter";
-import { Question } from "../question/Question";
+import { Filter, FilterWithOption, FilterWithScore } from "../common/Filter";
+import type { OptionForFilter, RangeValue, ValuesOption } from "../common/Filter";
+import type { Question } from "../question/Question";
 
 export interface ResponseSearch {
   name: string;

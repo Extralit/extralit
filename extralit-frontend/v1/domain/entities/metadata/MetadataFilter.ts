@@ -1,5 +1,5 @@
-import { type OptionForFilter, type RangeValue } from "../common/Filter";
-import { Metadata } from "./Metadata";
+import type { OptionForFilter, RangeValue } from "../common/Filter";
+import type { Metadata } from "./Metadata";
 
 export interface MetadataSearch {
   name: string;

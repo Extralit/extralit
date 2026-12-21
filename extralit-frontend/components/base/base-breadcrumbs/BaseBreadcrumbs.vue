@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts">
-import { type BreadcrumbItem, type WorkspaceChangeEvent } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem, WorkspaceChangeEvent } from "~/v1/infrastructure/types/breadcrumb";
 import WorkspaceBreadcrumbDropdown from "./WorkspaceBreadcrumbDropdown.vue";
 import DatasetBreadcrumbDropdown from "./DatasetBreadcrumbDropdown.vue";
 

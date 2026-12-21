@@ -2,8 +2,8 @@ import { ref, watch } from "vue";
 import { useResolve } from "ts-injecty";
 import { GetImportAnalysisUseCase } from "~/v1/domain/usecases/get-import-analysis-use-case";
 import type { ImportAnalysisResponse, ImportStatus } from "~/v1/domain/entities/import/ImportAnalysis";
-import { Workspace } from "~/v1/domain/entities/workspace/Workspace";
-import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { Workspace } from "~/v1/domain/entities/workspace/Workspace";
+import type { TableData } from "~/v1/domain/entities/table/TableData";
 
 export const useImportAnalysisTableViewModel = (props: {
   workspace: Workspace | null;

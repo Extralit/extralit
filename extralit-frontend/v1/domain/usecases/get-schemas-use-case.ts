@@ -1,6 +1,6 @@
-import { Schema } from "../entities/schema/Schema";
-import { SchemaRepository } from "~/v1/infrastructure/repositories/SchemaRepository";
-import { type useSchemas } from "~/v1/infrastructure/storage/SchemasStorage";
+import type { Schema } from "../entities/schema/Schema";
+import type { SchemaRepository } from "~/v1/infrastructure/repositories/SchemaRepository";
+import type { useSchemas } from "~/v1/infrastructure/storage/SchemasStorage";
 
 export class GetSchemasUseCase {
   constructor(

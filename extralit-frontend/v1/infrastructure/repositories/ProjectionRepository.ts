@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import { type ProjectionColumn, type ProjectionGridRow } from "../../domain/entities/projection/WorkspaceProjection";
+import type { ProjectionColumn, ProjectionGridRow } from "../../domain/entities/projection/WorkspaceProjection";
 
 // Hand-written response interfaces (no generated v1 client — see the 20 repositories under
 // v1/infrastructure/repositories/ for the same convention).

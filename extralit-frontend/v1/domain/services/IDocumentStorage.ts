@@ -1,4 +1,4 @@
-import { Document, Segment } from "../entities/document/Document";
+import type { Document, Segment } from "../entities/document/Document";
 
 export interface IDocumentStorage {
   set(document: Document): void;

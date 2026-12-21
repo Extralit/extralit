@@ -127,7 +127,7 @@
 </template>
 
 <script lang="ts">
-import { type DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
 import { useDatasetConfigurationForm } from "./useDatasetConfigurationForm";
 import { MetadataCreation } from "~/v1/domain/entities/hub/MetadataCreation";
 

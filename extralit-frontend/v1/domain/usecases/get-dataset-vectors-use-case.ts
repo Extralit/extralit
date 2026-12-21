@@ -1,5 +1,5 @@
-import { type DatasetVector } from "../entities/vector/DatasetVector";
-import { VectorRepository } from "@/v1/infrastructure/repositories/VectorRepository";
+import type { DatasetVector } from "../entities/vector/DatasetVector";
+import type { VectorRepository } from "@/v1/infrastructure/repositories/VectorRepository";
 
 export class GetDatasetVectorsUseCase {
   constructor(private readonly vectorRepository: VectorRepository) {}

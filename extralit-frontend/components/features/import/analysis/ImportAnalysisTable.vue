@@ -82,7 +82,7 @@ import type {
   ImportStatus,
   DocumentImportAnalysis,
 } from "~/v1/domain/entities/import/ImportAnalysis";
-import { type AnalysisTableRow, type TableColumn, type CellComponent } from "../types";
+import type { AnalysisTableRow, TableColumn, CellComponent } from "../types";
 import { useImportAnalysisTableViewModel } from "./useImportAnalysisTableViewModel";
 import { Workspace } from "~/v1/domain/entities/workspace/Workspace";
 import { TableData } from "~/v1/domain/entities/table/TableData";

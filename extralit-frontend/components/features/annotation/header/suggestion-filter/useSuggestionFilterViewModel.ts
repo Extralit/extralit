@@ -1,6 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { onBeforeMount, ref } from "vue";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { SuggestionFilterList } from "~/v1/domain/entities/suggestion/SuggestionFilter";
 import { GetDatasetSuggestionsAgentsUseCase } from "~/v1/domain/usecases/get-dataset-suggestions-agents-use-case";
 import { useDebounce } from "~/v1/infrastructure/services";

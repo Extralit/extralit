@@ -1,4 +1,5 @@
-import axios, { type AxiosInstance } from "axios";
+import axios from "axios";
+import type { AxiosInstance } from "axios";
 import { loadCache } from "../repositories/AxiosCache";
 import { loadErrorHandler } from "../repositories/AxiosErrorHandler";
 

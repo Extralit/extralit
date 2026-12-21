@@ -1,11 +1,11 @@
 import { isEqual, cloneDeep, isObject, transform } from "lodash";
-import { Field } from "../field/Field";
-import { Question } from "../question/Question";
-import { Suggestion } from "../question/Suggestion";
+import type { Field } from "../field/Field";
+import type { Question } from "../question/Question";
+import type { Suggestion } from "../question/Suggestion";
 import { Score } from "../similarity/Score";
-import { type MetadataRecord } from "../metadata/MetadataRecord";
+import type { MetadataRecord } from "../metadata/MetadataRecord";
 import { TaskDistribution } from "../distribution/TaskDistribution";
-import { RecordAnswer } from "./RecordAnswer";
+import type { RecordAnswer } from "./RecordAnswer";
 
 const DEFAULT_STATUS = "pending";
 

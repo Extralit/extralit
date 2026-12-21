@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import { Metadata } from "~/v1/domain/entities/metadata/Metadata";
+import type { Metadata } from "~/v1/domain/entities/metadata/Metadata";
 import { MetadataFilterList } from "~/v1/domain/entities/metadata/MetadataFilter";
 import { useFeatureToggle } from "~/v1/infrastructure/services";
 import { useDebounce } from "~/v1/infrastructure/services/useDebounce";

@@ -1,4 +1,4 @@
-import { TableData } from "../entities/table/TableData";
+import type { TableData } from "../entities/table/TableData";
 
 export interface ParsedEntry {
   reference: string;

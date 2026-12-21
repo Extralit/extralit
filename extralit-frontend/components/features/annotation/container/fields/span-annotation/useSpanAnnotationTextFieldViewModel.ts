@@ -1,11 +1,12 @@
 import { createApp, h, onMounted, onUnmounted, ref, watch } from "vue";
 import { useSearchTextHighlight } from "../useSearchTextHighlight";
-import { Highlighting, type LoadedSpan, type Position } from "./components/highlighting";
+import { Highlighting } from "./components/highlighting";
+import type { LoadedSpan, Position } from "./components/highlighting";
 import EntityComponent from "./components/EntityComponent.vue";
-import { type Entity, type Span } from "./components/span-selection";
-import { Question } from "~/v1/domain/entities/question/Question";
-import { SpanQuestionAnswer } from "~/v1/domain/entities/question/QuestionAnswer";
-import { type SpanAnswer } from "~/v1/domain/entities/IAnswer";
+import type { Entity, Span } from "./components/span-selection";
+import type { Question } from "~/v1/domain/entities/question/Question";
+import type { SpanQuestionAnswer } from "~/v1/domain/entities/question/QuestionAnswer";
+import type { SpanAnswer } from "~/v1/domain/entities/IAnswer";
 
 export const useSpanAnnotationTextFieldViewModel = (props: {
   spanQuestion: Question;

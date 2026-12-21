@@ -90,8 +90,8 @@ import {
   RangeComponent,
   RowComponent,
   TabulatorFull as Tabulator,
-  type Options,
 } from "tabulator-tables";
+import type { Options } from "tabulator-tables";
 import "tabulator-tables/dist/css/tabulator.min.css";
 import {
   cellTooltip,
@@ -105,9 +105,10 @@ import { getColumnValidators } from "./validatorUtils";
 import { useReferenceTablesViewModel } from "./useReferenceTablesViewModel";
 import { useSchemaTableViewModel } from "./useSchemaTableViewModel";
 import { useLLMExtractionViewModel } from "./useLLMExtractionViewModel";
-import { type Data, type ReferenceValues, TableData } from "@/v1/domain/entities/table/TableData";
-import { type DataFrameField } from "@/v1/domain/entities/table/Schema";
-import { type Validators } from "@/v1/domain/entities/table/Validation";
+import { TableData } from "@/v1/domain/entities/table/TableData";
+import type { Data, ReferenceValues } from "@/v1/domain/entities/table/TableData";
+import type { DataFrameField } from "@/v1/domain/entities/table/Schema";
+import type { Validators } from "@/v1/domain/entities/table/Validation";
 import { Question } from "@/v1/domain/entities/question/Question";
 
 export default {

@@ -1,5 +1,5 @@
 import { useResolve } from "ts-injecty";
-import { Field } from "~/v1/domain/entities/field/Field";
+import type { Field } from "~/v1/domain/entities/field/Field";
 import { UpdateFieldSettingUseCase } from "~/v1/domain/usecases/dataset-setting/update-field-setting-use-case";
 
 export const useSettingsFieldsViewModel = () => {

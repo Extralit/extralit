@@ -1,5 +1,5 @@
-import { User } from "../user/User";
-import { Progress } from "./Progress";
+import type { User } from "../user/User";
+import type { Progress } from "./Progress";
 
 interface DatasetDistribution {
   strategy: string;

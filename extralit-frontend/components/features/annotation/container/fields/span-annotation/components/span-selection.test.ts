@@ -1,5 +1,6 @@
 /* eslint-disable quotes */
-import { Configuration, OverlappedSpan, SpanSelection as SpanSelectionBase, TextSelection } from "./span-selection";
+import type { Configuration, OverlappedSpan, TextSelection } from "./span-selection";
+import { SpanSelection as SpanSelectionBase } from "./span-selection";
 
 class SpanSelection extends SpanSelectionBase {
   config: Configuration = {

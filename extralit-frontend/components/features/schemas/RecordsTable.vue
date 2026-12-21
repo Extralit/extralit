@@ -20,9 +20,9 @@
 </template>
 
 <script lang="ts">
-import { type PropType } from "vue";
-import { type SchemaRecord } from "~/v1/domain/entities/schema/SchemaRecord";
-import { type ColumnMeta } from "~/v1/domain/entities/schema/ColumnMeta";
+import type { PropType } from "vue";
+import type { SchemaRecord } from "~/v1/domain/entities/schema/SchemaRecord";
+import type { ColumnMeta } from "~/v1/domain/entities/schema/ColumnMeta";
 
 export default {
   props: {

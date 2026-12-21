@@ -5,8 +5,8 @@ import { availableQuestionTypes } from "~/v1/domain/entities/hub/QuestionCreatio
 import { CreateDatasetUseCase } from "~/v1/domain/usecases/create-dataset-use-case";
 import { UpdateDatasetUseCase } from "~/v1/domain/usecases/update-dataset-use-case";
 import { useRoutes } from "~/v1/infrastructure/services";
-import { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
-import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 
 export const useDatasetConfigurationForm = () => {
   const isLoading = ref(false);

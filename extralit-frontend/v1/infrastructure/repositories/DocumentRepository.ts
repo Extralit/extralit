@@ -1,5 +1,6 @@
 import type { AxiosInstance } from "axios";
-import { Document, Segment, type Segments } from "@/v1/domain/entities/document/Document";
+import type { Document, Segment } from "@/v1/domain/entities/document/Document";
+import type { Segments } from "@/v1/domain/entities/document/Document";
 import {
   BoundingBox,
   DocumentLayout,

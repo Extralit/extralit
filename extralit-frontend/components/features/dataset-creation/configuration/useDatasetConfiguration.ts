@@ -1,9 +1,9 @@
 import { useResolve } from "ts-injecty";
 import { ref } from "vue";
 import { GetFirstRecordFromHub } from "~/v1/domain/usecases/get-first-record-from-hub";
-import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
+import type { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 import { ImportHistoryDatasetBuilder } from "~/v1/domain/entities/import/ImportHistoryDatasetBuilder";
-import { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
 import { MetadataCreation } from "~/v1/domain/entities/hub/MetadataCreation";
 import { FieldType } from "~/v1/domain/entities/field/FieldType";
 

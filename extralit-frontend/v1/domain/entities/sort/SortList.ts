@@ -1,5 +1,5 @@
-import { Metadata } from "../metadata/Metadata";
-import { Question } from "../question/Question";
+import type { Metadata } from "../metadata/Metadata";
+import type { Question } from "../question/Question";
 
 const SORT_ASC = "asc";
 const SORT_DESC = "desc";

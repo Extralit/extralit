@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 import { useRoutes } from "~/v1/infrastructure/services";
 
 export default {

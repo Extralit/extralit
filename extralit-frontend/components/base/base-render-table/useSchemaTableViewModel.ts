@@ -1,11 +1,12 @@
 import { isEqual } from "lodash";
-import { ref, type Ref } from "vue";
+import { ref } from "vue";
+import type { Ref } from "vue";
 import { useResolve } from "ts-injecty";
 
-import { Question } from "@/v1/domain/entities/question/Question";
+import type { Question } from "@/v1/domain/entities/question/Question";
 import { GetExtractionSchemaUseCase } from "@/v1/domain/usecases/get-extraction-schema-use-case";
-import { TableData } from "@/v1/domain/entities/table/TableData";
-import { type ValidationSchema } from "@/v1/domain/entities/table/Validation";
+import type { TableData } from "@/v1/domain/entities/table/TableData";
+import type { ValidationSchema } from "@/v1/domain/entities/table/Validation";
 import { DataFrameSchema } from "@/v1/domain/entities/table/Schema";
 
 import { useDataset } from "@/v1/infrastructure/storage/DatasetStorage";

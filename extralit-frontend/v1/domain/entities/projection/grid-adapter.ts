@@ -1,4 +1,4 @@
-import { type WorkspaceProjection, type ProjectionGridCell } from "./WorkspaceProjection";
+import type { WorkspaceProjection, ProjectionGridCell } from "./WorkspaceProjection";
 
 /**
  * Flat-row column name carrying the reference (DOI/identifier) for each row.

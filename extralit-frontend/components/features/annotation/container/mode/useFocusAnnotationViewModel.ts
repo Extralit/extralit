@@ -1,7 +1,7 @@
 import { useResolve } from "ts-injecty";
 import { ref, watch } from "vue";
-import { Record } from "~/v1/domain/entities/record/Record";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Record } from "~/v1/domain/entities/record/Record";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { DiscardRecordUseCase } from "~/v1/domain/usecases/discard-record-use-case";
 import { SubmitRecordUseCase } from "~/v1/domain/usecases/submit-record-use-case";
 import { SaveDraftUseCase } from "~/v1/domain/usecases/save-draft-use-case";

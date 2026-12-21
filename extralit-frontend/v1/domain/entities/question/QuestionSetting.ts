@@ -1,4 +1,5 @@
-import { QuestionType, type QuestionTypes } from "./QuestionType";
+import { QuestionType } from "./QuestionType";
+import type { QuestionTypes } from "./QuestionType";
 
 export interface QuestionPrototype {
   type: QuestionTypes;

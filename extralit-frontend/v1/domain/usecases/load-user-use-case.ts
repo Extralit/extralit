@@ -1,5 +1,5 @@
-import { type IAuthService } from "../services/IAuthService";
-import { type IUserRepository } from "../services/IUserRepository";
+import type { IAuthService } from "../services/IAuthService";
+import type { IUserRepository } from "../services/IUserRepository";
 
 export class LoadUserUseCase {
   constructor(

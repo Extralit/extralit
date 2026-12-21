@@ -1,4 +1,4 @@
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
 
 type KindOfParam =
   | "status"

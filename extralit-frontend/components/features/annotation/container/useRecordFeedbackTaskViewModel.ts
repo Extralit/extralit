@@ -3,9 +3,9 @@ import { ref, onBeforeMount } from "vue";
 import { useRecordMessages } from "./useRecordsMessages";
 import { LoadRecordsToAnnotateUseCase } from "@/v1/domain/usecases/load-records-to-annotate-use-case";
 import { useRecords } from "@/v1/infrastructure/storage/RecordsStorage";
-import { RecordCriteria } from "@/v1/domain/entities/record/RecordCriteria";
+import type { RecordCriteria } from "@/v1/domain/entities/record/RecordCriteria";
 import { GetDatasetVectorsUseCase } from "@/v1/domain/usecases/get-dataset-vectors-use-case";
-import { type DatasetVector } from "~/v1/domain/entities/vector/DatasetVector";
+import type { DatasetVector } from "~/v1/domain/entities/vector/DatasetVector";
 
 export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCriteria: RecordCriteria }) => {
   const { getMessagesForLoading, getMessageForPagination } = useRecordMessages(recordCriteria);

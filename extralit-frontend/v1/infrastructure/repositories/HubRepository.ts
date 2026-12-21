@@ -1,6 +1,6 @@
 import type { AxiosInstance } from "axios";
-import { type PublicAxiosInstance } from "../services";
-import { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { PublicAxiosInstance } from "../services";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
 
 export const enum HUB_REPOSITORY_ERRORS {
   NOT_EXIST = "ERROR_FETCHING_DATASET",

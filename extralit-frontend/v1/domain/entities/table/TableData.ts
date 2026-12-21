@@ -1,5 +1,6 @@
-import { type DataFrameField, DataFrameSchema } from "./Schema";
-import { type ValidationSchema } from "./Validation";
+import { DataFrameSchema } from "./Schema";
+import type { DataFrameField } from "./Schema";
+import type { ValidationSchema } from "./Validation";
 
 export type Data = Array<{ [field: string]: any }>;
 

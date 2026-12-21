@@ -1,8 +1,8 @@
 import type { AxiosInstance } from "axios";
-import { type BackendVector } from "../types/vector";
-import { type Response } from "../types";
+import type { BackendVector } from "../types/vector";
+import type { Response } from "../types";
 import { mediumCache, revalidateCache } from "./AxiosCache";
-import { Vector } from "~/v1/domain/entities/vector/Vector";
+import type { Vector } from "~/v1/domain/entities/vector/Vector";
 
 const enum VECTOR_API_ERRORS {
   FETCHING = "ERROR_FETCHING_VECTORS",

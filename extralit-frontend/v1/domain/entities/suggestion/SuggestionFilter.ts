@@ -1,14 +1,8 @@
-import {
-  Filter,
-  FilterWithOption,
-  FilterWithScore,
-  type OptionForFilter,
-  type RangeValue,
-  type ValuesOption,
-} from "../common/Filter";
-import { Question } from "../question/Question";
-import { type Agent } from "./Agent";
-import { type ConfigurationSearch, type SuggestionSearch } from "./SuggestionCriteria";
+import { Filter, FilterWithOption, FilterWithScore } from "../common/Filter";
+import type { OptionForFilter, RangeValue, ValuesOption } from "../common/Filter";
+import type { Question } from "../question/Question";
+import type { Agent } from "./Agent";
+import type { ConfigurationSearch, SuggestionSearch } from "./SuggestionCriteria";
 
 class ConfigurationValues extends Filter {
   public readonly rangeValue: FilterWithScore;

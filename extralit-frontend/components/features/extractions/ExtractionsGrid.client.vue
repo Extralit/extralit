@@ -5,9 +5,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Client, Table } from "@perspective-dev/client";
-import { type HTMLPerspectiveViewerElement } from "@perspective-dev/viewer";
+import type { HTMLPerspectiveViewerElement } from "@perspective-dev/viewer";
 import { initPerspectiveClient } from "~/components/features/extractions/perspective-bootstrap";
-import { type WorkspaceProjection, type ProjectionGridCell } from "~/v1/domain/entities/projection/WorkspaceProjection";
+import type { WorkspaceProjection, ProjectionGridCell } from "~/v1/domain/entities/projection/WorkspaceProjection";
 import { toPerspectiveData, cellAt, bandParity } from "~/v1/domain/entities/projection/grid-adapter";
 
 /**

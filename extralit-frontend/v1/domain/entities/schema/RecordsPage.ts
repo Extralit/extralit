@@ -1,4 +1,4 @@
-import { type SchemaRecord } from "./SchemaRecord";
+import type { SchemaRecord } from "./SchemaRecord";
 
 export class RecordsPage {
   constructor(

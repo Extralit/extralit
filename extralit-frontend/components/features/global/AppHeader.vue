@@ -14,7 +14,7 @@
 </template>
 
 <script lang="ts">
-import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 
 export default {
   props: {

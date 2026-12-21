@@ -1,8 +1,8 @@
-import { type Answer, type LabelAnswer } from "../IAnswer";
+import type { Answer, LabelAnswer } from "../IAnswer";
 import { Guard } from "../error";
 import { Color } from "../color/Color";
+import type { QuestionAnswer } from "./QuestionAnswer";
 import {
-  QuestionAnswer,
   TextQuestionAnswer,
   SingleLabelQuestionAnswer,
   RatingLabelQuestionAnswer,
@@ -12,8 +12,8 @@ import {
   TableQuestionAnswer,
 } from "./QuestionAnswer";
 import { QuestionSetting } from "./QuestionSetting";
-import { QuestionType } from "./QuestionType";
-import { Suggestion } from "./Suggestion";
+import type { QuestionType } from "./QuestionType";
+import type { Suggestion } from "./Suggestion";
 
 interface OriginalQuestion {
   title: string;

@@ -1,4 +1,4 @@
-import { DatasetSetting } from "../entities/dataset/DatasetSetting";
+import type { DatasetSetting } from "../entities/dataset/DatasetSetting";
 
 export interface IDatasetSettingStorage {
   save(dataset: DatasetSetting): void;

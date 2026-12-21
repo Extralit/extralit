@@ -1,7 +1,7 @@
 import { ref, onMounted } from "vue";
 import { useResolve } from "ts-injecty";
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { GetDatasetQuestionsGroupedUseCase } from "~/v1/domain/usecases/get-dataset-questions-grouped-use-case";
 
 export const useDatasetQuestions = ({ dataset }: { dataset: Dataset }) => {

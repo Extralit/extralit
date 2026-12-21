@@ -1,6 +1,6 @@
 import { ref } from "vue";
-import { Metadata } from "~/v1/domain/entities/metadata/Metadata";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Metadata } from "~/v1/domain/entities/metadata/Metadata";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { SortList } from "~/v1/domain/entities/sort/SortList";
 import { useFeatureToggle } from "~/v1/infrastructure/services";
 import { useDebounce } from "~/v1/infrastructure/services/useDebounce";

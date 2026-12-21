@@ -1,6 +1,6 @@
-import { type Answer, type RankingAnswer, type SpanAnswer, type TableAnswer } from "../IAnswer";
+import type { Answer, RankingAnswer, SpanAnswer, TableAnswer } from "../IAnswer";
 import { TableData } from "../table/TableData";
-import { QuestionType } from "./QuestionType";
+import type { QuestionType } from "./QuestionType";
 
 export abstract class QuestionAnswer {
   private _answer: Answer;

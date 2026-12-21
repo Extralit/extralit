@@ -1,10 +1,10 @@
-import { TableData } from "@/v1/domain/entities/table/TableData";
-import {
-  type Checks,
-  type SchemaColumns,
-  type ValidationSchema,
-  type Validator,
-  type Validators,
+import type { TableData } from "@/v1/domain/entities/table/TableData";
+import type {
+  Checks,
+  SchemaColumns,
+  ValidationSchema,
+  Validator,
+  Validators,
 } from "@/v1/domain/entities/table/Validation";
 
 var integer = (cell: any, value: string, parameters: { nullable: boolean }): boolean =>
