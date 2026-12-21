@@ -262,7 +262,8 @@ class TestDatasetsAPI:
         with httpx.Client() as client:
             client = ex.Extralit("http://test_url")
             client.api.datasets.delete(mock_dataset_id)
-            pytest.raises(httpx.HTTPError, client.api.datasets.get, mock_dataset_id)
+            with pytest.raises(httpx.HTTPError):
+                client.api.datasets.get(mock_dataset_id)
 
     def test_publish_dataset(self, httpx_mock: HTTPXMock):
         # TODO: Add a test for the publish method in client when dataset is finished
