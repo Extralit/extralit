@@ -164,9 +164,7 @@ exclude_lines = [
 # Match requires-python; ty otherwise infers from the active interpreter.
 python-version = "3.11"
 python = ".venv"
-
-[tool.ty.src]
-root = "./src"
+root = ["./src"]
 
 [tool.ruff]
 exclude = [

@@ -47,9 +47,7 @@ packages = ["src/extralit"]
 # Match requires-python; ty otherwise infers from the active interpreter.
 python-version = "3.10"
 python = ".venv"
-
-[tool.ty.src]
-root = "./src"
+root = ["./src"]
 
 [tool.ruff]
 line-length = 120
