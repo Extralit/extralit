@@ -176,6 +176,11 @@ export default defineConfig({
       rules: { "no-unused-private-class-members": "off" },
     },
     {
+      // Global component names are aliases; the fixer would rename them into duplicates.
+      files: ["plugins/**"],
+      rules: { "vue/component-definition-name-casing": "off" },
+    },
+    {
       // Never linted before the preset was adopted.
       files: [
         "e2e/**",
