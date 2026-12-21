@@ -39,6 +39,14 @@ const pendingRules = off([
   "unicorn/prefer-structured-clone",
 ]);
 
+// Matches a layer directory imported through an alias (~/pages/x) or a relative path (../../pages/x).
+const forbidImports = (names: Array<string>, message: string) => ({
+  "no-restricted-imports": [
+    "error",
+    { patterns: [{ regex: `^(?:[~@]/|(?:\\.\\.?/)+)(?:${names.join("|")})(?:/|$)`, message }] },
+  ] as const,
+});
+
 export default defineConfig({
   extends: [cloudflare],
   plugins: ["vue"],
@@ -144,6 +152,20 @@ export default defineConfig({
     ...pendingRules,
   },
   overrides: [
+    {
+      files: ["components/base/**"],
+      rules: forbidImports(
+        ["components/features", "features", "pages", "layouts"],
+        "Base components are shared building blocks. Take the feature data through props, slots or events."
+      ),
+    },
+    {
+      files: ["v1/domain/**"],
+      rules: forbidImports(
+        ["components", "composables", "layouts", "pages", "plugins"],
+        "The domain layer does not know about the UI. Return data from the use case and let the component handle it."
+      ),
+    },
     {
       files: ["**/*.{ts,tsx,mts,cts}"],
       rules: {
