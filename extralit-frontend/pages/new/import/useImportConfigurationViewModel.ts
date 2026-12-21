@@ -1,9 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { ref } from "vue";
-import {
-  GetImportHistoryDetailsUseCase,
-  type ImportHistoryDetailsResponse,
-} from "~/v1/domain/usecases/get-import-history-details-use-case";
+import { GetImportHistoryDetailsUseCase } from "~/v1/domain/usecases/get-import-history-details-use-case";
 import { ImportHistoryDatasetBuilder } from "~/v1/domain/entities/import/ImportHistoryDatasetBuilder";
 import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 import { useRoutes } from "~/v1/infrastructure/services/useRoutes";

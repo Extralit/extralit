@@ -19,7 +19,7 @@ export class GetImportCompatibleDatasetsUseCase {
 
       return data.items || [];
     } catch (error) {
-      throw new Error("Failed to fetch compatible datasets");
+      throw new Error("Failed to fetch compatible datasets", { cause: error });
     }
   }
 }

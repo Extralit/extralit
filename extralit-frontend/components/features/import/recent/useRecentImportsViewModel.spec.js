@@ -4,7 +4,6 @@
  */
 
 import { useRecentImportsViewModel } from "./useRecentImportsViewModel";
-import { GetImportHistoryUseCase } from "~/v1/domain/usecases/get-import-history-use-case";
 
 // Mock the use case
 const mockGetImportHistoryUseCase = {

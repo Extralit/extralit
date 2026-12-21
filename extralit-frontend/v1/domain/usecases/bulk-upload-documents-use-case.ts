@@ -122,7 +122,8 @@ export class BulkUploadDocumentsUseCase {
       // If we have validation errors and the request fails, include them in the error
       if (failed_validations.length > 0) {
         throw new Error(
-          `Upload failed with validation errors: ${failed_validations.join(", ")}. ${error.message || error}`
+          `Upload failed with validation errors: ${failed_validations.join(", ")}. ${error.message || error}`,
+          { cause: error }
         );
       }
       throw error;

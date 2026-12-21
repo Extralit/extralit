@@ -177,7 +177,7 @@ export const useTableUploadLogic = (
 
       showCsvColumnSelection.value = true;
     } catch (error: any) {
-      throw new Error(`CSV parsing failed: ${error.message}`);
+      throw new Error(`CSV parsing failed: ${error.message}`, { cause: error });
     }
   };
 

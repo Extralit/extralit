@@ -2,7 +2,7 @@
 import { shallowMount, Wrapper } from "@vue/test-utils";
 import RenderTable from "./RenderTable.vue";
 import { TableData } from "~/v1/domain/entities/table/TableData";
-import { TabulatorFull as Tabulator, ColumnComponent } from "tabulator-tables";
+import { TabulatorFull as Tabulator } from "tabulator-tables";
 
 // Mock Tabulator functionality
 vi.mock("tabulator-tables");

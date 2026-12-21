@@ -37,7 +37,7 @@ export class GetWorkspacesUseCase {
       }
 
       // Re-throw error if no cached data is available
-      throw new Error("Failed to fetch workspaces and no cached data available");
+      throw new Error("Failed to fetch workspaces and no cached data available", { cause: error });
     }
   }
 
@@ -70,7 +70,7 @@ export class GetWorkspacesUseCase {
       }
 
       // Re-throw error if no cached data is available
-      throw new Error("Failed to fetch workspaces with retry and no cached data available");
+      throw new Error("Failed to fetch workspaces with retry and no cached data available", { cause: error });
     }
   }
 }
