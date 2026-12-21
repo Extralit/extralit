@@ -191,6 +191,9 @@ exclude = [
 line-length = 120
 target-version = "py310"
 
+[tool.ruff.format]
+exclude = ["*.md"]
+
 [tool.ruff.lint]
 select = [
     "F",     # Pyflakes (undefined names, logical issues)
