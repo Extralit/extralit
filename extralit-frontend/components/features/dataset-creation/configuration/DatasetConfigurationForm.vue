@@ -249,9 +249,9 @@ export default {
   },
   mounted() {
     if (this.dataset.importHistoryId) {
-      const defaultMetadataFields = ["reference", "doi", "pmid"];
+      const defaultMetadataFields = new Set(["reference", "doi", "pmid"]);
       const availableDefaults = this.availableMetadataFields.filter((field: string) =>
-        defaultMetadataFields.includes(field)
+        defaultMetadataFields.has(field)
       );
       this.updateMetadataSelection(availableDefaults);
     }

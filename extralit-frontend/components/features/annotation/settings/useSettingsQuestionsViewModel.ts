@@ -40,7 +40,7 @@ export const useSettingsQuestionsViewModel = () => {
     }
 
     question.settings.options.push({
-      value: text.toLowerCase().replace(/\s+/g, "_"),
+      value: text.toLowerCase().replaceAll(/\s+/g, "_"),
       text,
     });
 

@@ -28,21 +28,23 @@ export const useDatasetSettingViewModel = () => {
   const tabs = ref<Array<Tab>>([]);
 
   const configureTabs = (datasetSettings: DatasetSetting) => {
-    tabs.value.push({
-      id: "general",
-      name: t("general"),
-      component: "SettingsInfo",
-    });
-    tabs.value.push({
-      id: "fields",
-      name: t("fields"),
-      component: "SettingsFields",
-    });
-    tabs.value.push({
-      id: "questions",
-      name: t("questions"),
-      component: "SettingsQuestions",
-    });
+    tabs.value.push(
+      {
+        id: "general",
+        name: t("general"),
+        component: "SettingsInfo",
+      },
+      {
+        id: "fields",
+        name: t("fields"),
+        component: "SettingsFields",
+      },
+      {
+        id: "questions",
+        name: t("questions"),
+        component: "SettingsQuestions",
+      }
+    );
 
     if (datasetSettings.hasMetadataProperties) {
       tabs.value.push({

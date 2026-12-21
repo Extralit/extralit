@@ -437,9 +437,11 @@ export const useImportBatchProgressViewModel = (
     }
 
     try {
-      const addReferences = Object.entries(props.uploadData.documentActions)
-        .filter(([_, action]) => action === "add")
-        .map(([reference]) => reference);
+      const addReferences = new Set(
+        Object.entries(props.uploadData.documentActions)
+          .filter(([_, action]) => action === "add")
+          .map(([reference]) => reference)
+      );
 
       // Create filtered dataframe data with only "add" references
       const filteredDataframeData = {
@@ -451,7 +453,7 @@ export const useImportBatchProgressViewModel = (
           if (!referenceField) {
             return false;
           }
-          return addReferences.includes(row[referenceField]);
+          return addReferences.has(row[referenceField]);
         }),
       };
 

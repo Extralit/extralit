@@ -242,10 +242,10 @@ export default {
 
       // Add dynamic columns from dataframe schema
       if (this.dataframeData?.schema?.fields) {
-        const excludedFields = ["reference", "title", "authors", "author", "year", "filePaths", "type"];
+        const excludedFields = new Set(["reference", "title", "authors", "author", "year", "filePaths", "type"]);
 
         this.dataframeData.schema.fields.forEach((field) => {
-          if (!excludedFields.includes(field.name)) {
+          if (!excludedFields.has(field.name)) {
             columns.push({
               field: field.name,
               title: this.formatColumnTitle(field.name),
@@ -585,7 +585,7 @@ export default {
     formatColumnTitle(fieldName: string) {
       // Convert field names to readable titles
       return fieldName
-        .replace(/([A-Z])/g, " $1")
+        .replaceAll(/([A-Z])/g, " $1")
         .replace(/^./, (str) => str.toUpperCase())
         .trim();
     },

@@ -110,7 +110,7 @@ export class Records {
   }
 
   get lastRecord() {
-    return this.records[this.records.length - 1];
+    return this.records.at(-1);
   }
 
   get firstRecord() {

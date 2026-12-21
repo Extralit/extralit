@@ -92,7 +92,7 @@ export class ImportHistoryDatasetBuilder {
     // Generate dataset name from filename, removing extension and making it dataset-friendly
     const baseName = this.importHistoryData.filename
       .replace(/\.[^/.]+$/, "") // Remove file extension
-      .replace(/[^a-zA-Z0-9_-]/g, "_") // Replace special chars with underscore
+      .replaceAll(/[^a-zA-Z0-9_-]/g, "_") // Replace special chars with underscore
       .toLowerCase();
 
     return `${baseName}`;
@@ -465,8 +465,8 @@ export class ImportHistoryDatasetBuilder {
           // Low cardinality string fields are good for label selection
           const options = uniqueValues.map((value) => ({
             text: String(value),
-            value: String(value).toLowerCase().replace(/\s+/g, "_"),
-            id: String(value).toLowerCase().replace(/\s+/g, "_"),
+            value: String(value).toLowerCase().replaceAll(/\s+/g, "_"),
+            id: String(value).toLowerCase().replaceAll(/\s+/g, "_"),
           }));
 
           suggestions.push({

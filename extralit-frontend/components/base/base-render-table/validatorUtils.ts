@@ -80,11 +80,11 @@ export function getColumnValidators(tableJSON: TableData, validation: Validation
   if (schemaColumns == null) {
     return {};
   }
-  const tableColumns = tableJSON.schema.fields.map((col) => col.name);
+  const tableColumns = new Set(tableJSON.schema.fields.map((col) => col.name));
 
   const columnValidators: Validators = {};
   for (const [columnName, columnSchema] of Object.entries({ ...schemaColumns, ...indexColumns })) {
-    if (!tableColumns.includes(columnName)) {
+    if (!tableColumns.has(columnName)) {
       continue;
     }
     const validators: Array<Validator> = [];

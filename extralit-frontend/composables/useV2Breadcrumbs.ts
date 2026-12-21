@@ -10,8 +10,7 @@ export const useV2Breadcrumbs = () => {
     if (selected) {
       crumbs.push({ name: selected.name, isWorkspace: true, workspaceId: selected.id });
     }
-    crumbs.push({ name: "Schemas", link: "/schemas" });
-    crumbs.push(...leaf);
+    crumbs.push({ name: "Schemas", link: "/schemas" }, ...leaf);
     return crumbs;
   };
 
@@ -21,8 +20,7 @@ export const useV2Breadcrumbs = () => {
     if (selected) {
       crumbs.push({ name: selected.name, isWorkspace: true, workspaceId: selected.id });
     }
-    crumbs.push({ name: "Extractions", link: "/extractions" });
-    crumbs.push(...leaf);
+    crumbs.push({ name: "Extractions", link: "/extractions" }, ...leaf);
     return crumbs;
   };
 

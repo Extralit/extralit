@@ -140,8 +140,7 @@ export class SortList {
   private latestCommit: Array<SortSearch> = [];
 
   constructor(metadata: Array<Metadata>, questions: Array<Question>) {
-    this.categoriesSorts.push(new RecordSort("inserted_at"));
-    this.categoriesSorts.push(new RecordSort("updated_at"));
+    this.categoriesSorts.push(new RecordSort("inserted_at"), new RecordSort("updated_at"));
 
     questions?.forEach((q) => this.categoriesSorts.push(new SuggestionScoreSort(q)));
 

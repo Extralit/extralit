@@ -106,7 +106,7 @@ export function columnSchemaToDesc(
 
   if (columnValidators.hasOwnProperty(fieldName)) {
     const criteriaSpecs = columnValidators[fieldName].map(stringifyValidator).filter((value) => value != null);
-    desc += `<br/><br/>Checks: ${criteriaSpecs.join(", ")}`.replace(/,/g, ", ").replace(/:/g, ": ");
+    desc += `<br/><br/>Checks: ${criteriaSpecs.join(", ")}`.replaceAll(",", ", ").replaceAll(":", ": ");
   }
 
   if (validation.columns[fieldName]?.checks?.multiselect?.delimiter) {
@@ -136,9 +136,9 @@ function stringifyValidator(validator: Validator): string | null {
       typeof validator.parameters === "object"
     ) {
       const parameters = JSON.stringify(validator.parameters)
-        .replace(/[{""}]/g, "")
-        .replace(/:/g, "=")
-        .replace(/,/g, ", ")
+        .replaceAll(/[{""}]/g, "")
+        .replaceAll(":", "=")
+        .replaceAll(",", ", ")
         .replace("=true", "")
         .replace("column=", "");
       s += `(${parameters})`;
@@ -146,9 +146,9 @@ function stringifyValidator(validator: Validator): string | null {
   } else if (typeof validator === "object" && typeof validator?.type === "string") {
     if (validator.type === "function") {
       s = JSON.stringify(validator.parameters)
-        .replace(/[{""}]/g, "")
-        .replace(/:/g, "=")
-        .replace(/,/g, ", ")
+        .replaceAll(/[{""}]/g, "")
+        .replaceAll(":", "=")
+        .replaceAll(",", ", ")
         .replace("=true", "")
         .replace("column=", "");
     } else {
@@ -179,11 +179,11 @@ function regexToHumanReadable(regex: string): string {
   // Replace regex patterns with example strings
   let example = regex;
 
-  example = example.replace(/\\d/g, "1");
-  example = example.replace(/\\w/g, "a");
-  example = example.replace(/\\s/g, " ");
+  example = example.replaceAll(String.raw`\d`, "1");
+  example = example.replaceAll(String.raw`\w`, "a");
+  example = example.replaceAll(String.raw`\s`, " ");
 
-  example = example.replace(/[\^\$\.\*\+\?\{\}\[\]\\\(\)]/g, "");
+  example = example.replaceAll(/[\^\$\.\*\+\?\{\}\[\]\\\(\)]/g, "");
 
   return example;
 }

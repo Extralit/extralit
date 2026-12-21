@@ -827,7 +827,7 @@ export default {
             const duplicateRows: Array<RowComponent> = this.tabulator.getRanges()[0]?.getRows();
             if (duplicateRows?.length > 0) {
               // A range of rows is selected
-              var lastRowInSelection = duplicateRows[duplicateRows.length - 1];
+              var lastRowInSelection = duplicateRows.at(-1);
 
               duplicateRows.reverse().forEach((row: RowComponent) => {
                 const newRowData = { ...row.getData() };
@@ -893,14 +893,14 @@ export default {
 
             const p = document.createElement("p");
             p.textContent = "No data available";
-            div.appendChild(p);
+            div.append(p);
 
             if (this.referenceValues) {
               const button = document.createElement("button");
               button.textContent = "Generate empty rows for every reference";
               // button.style.display = 'inline';
               button.addEventListener("click", this.addEmptyReferenceRows);
-              div.appendChild(button);
+              div.append(button);
             }
 
             return div;

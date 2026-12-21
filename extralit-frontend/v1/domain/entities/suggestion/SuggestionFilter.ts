@@ -27,7 +27,7 @@ class ConfigurationValues extends Filter {
       this.rangeValue = new FilterWithScore(
         this.name,
         this.question.settings.options[0].value,
-        this.question.settings.options[this.question.settings.options.length - 1].value,
+        this.question.settings.options.at(-1).value,
         true
       );
     }
@@ -129,8 +129,7 @@ class SuggestionFilter extends Filter {
   constructor(private readonly question: Question) {
     super();
 
-    this.configurations.push(new ConfigurationValues(question));
-    this.configurations.push(new ConfigurationScore(0, 1));
+    this.configurations.push(new ConfigurationValues(question), new ConfigurationScore(0, 1));
   }
 
   get tooltip(): string {

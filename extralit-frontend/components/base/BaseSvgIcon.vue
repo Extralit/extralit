@@ -68,7 +68,7 @@ const svg = computed(() => {
   // vue-svgicon's `color` prop recolored the icon; mirror that for the common
   // monochrome icons (black fills) when a color is supplied.
   if (props.color) {
-    markup = markup.replace(/fill="(?:black|#000|#000000)"/gi, `fill="${props.color}"`);
+    markup = markup.replaceAll(/fill="(?:black|#000|#000000)"/gi, `fill="${props.color}"`);
   }
 
   return markup;

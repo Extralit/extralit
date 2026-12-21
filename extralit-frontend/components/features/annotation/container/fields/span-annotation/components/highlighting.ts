@@ -183,7 +183,7 @@ export class Highlighting {
   private attachNode(node: HTMLElement) {
     this.node = node;
     const nodeParent = node.parentNode;
-    nodeParent.appendChild(this.entitySpanContainer.cloneNode(true));
+    nodeParent.append(this.entitySpanContainer.cloneNode(true));
 
     this.node.addEventListener("click", () => {
       this.highlightUserSelection();
@@ -369,7 +369,7 @@ export class Highlighting {
       );
 
       this.entityAppDisposers.push(unmount);
-      this.entitySpanContainer.appendChild(element);
+      this.entitySpanContainer.append(element);
     }
   }
 

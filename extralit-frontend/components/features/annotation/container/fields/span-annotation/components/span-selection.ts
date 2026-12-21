@@ -104,19 +104,21 @@ export class SpanSelection {
 
     const filteredSelections = this.selections.filter((s) => s.node.id === span.node.id);
 
-    const overlaps = this.selections.filter((s) => {
-      return (
-        (span.from <= s.from && span.to >= s.to) ||
-        (span.from >= s.from && span.to <= s.to) ||
-        (span.from < s.from && span.to > s.from) ||
-        (span.from < s.to && span.to > s.to)
-      );
-    });
+    const overlaps = new Set(
+      this.selections.filter((s) => {
+        return (
+          (span.from <= s.from && span.to >= s.to) ||
+          (span.from >= s.from && span.to <= s.to) ||
+          (span.from < s.from && span.to > s.from) ||
+          (span.from < s.to && span.to > s.to)
+        );
+      })
+    );
 
     if (!config?.allowOverlap) {
       this.selections = [
         ...this.selections.filter((s) => s.node.id !== span.node.id),
-        ...filteredSelections.filter((s) => !overlaps.includes(s)),
+        ...filteredSelections.filter((s) => !overlaps.has(s)),
       ];
     }
 
@@ -230,7 +232,7 @@ export class SpanSelection {
         break;
       }
 
-      const lastCharacter = selection.text.charAt(selection.text.length - 1);
+      const lastCharacter = selection.text.at(-1);
 
       if (this.isEmpty(lastCharacter)) {
         selection.to--;

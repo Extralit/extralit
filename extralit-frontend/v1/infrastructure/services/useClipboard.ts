@@ -2,7 +2,7 @@ export const useClipboard = () => {
   const unsecuredCopy = (text) => {
     const textArea = document.createElement("textarea");
     textArea.value = text;
-    document.body.appendChild(textArea);
+    document.body.append(textArea);
     textArea.focus();
     textArea.select();
     try {

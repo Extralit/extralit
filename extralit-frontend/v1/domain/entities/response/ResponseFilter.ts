@@ -77,7 +77,7 @@ class ResponseFilter extends Filter {
       this.rangeValue = new FilterWithScore(
         question.name,
         question.settings.options[0].value,
-        question.settings.options[question.settings.options.length - 1].value,
+        question.settings.options.at(-1).value,
         true
       );
     }

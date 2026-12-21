@@ -260,7 +260,7 @@ export default {
     },
 
     formatColumnTitle(fieldName: string): string {
-      return fieldName.replace(/([A-Z])/g, " $1").trim();
+      return fieldName.replaceAll(/([A-Z])/g, " $1").trim();
     },
 
     getColumnWidth(fieldName: string, fieldType: string): number {

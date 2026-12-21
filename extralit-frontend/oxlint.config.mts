@@ -36,13 +36,8 @@ const pendingRules = off([
   "unicorn/no-abusive-eslint-disable",
   "unicorn/prefer-array-index-of",
   "unicorn/prefer-array-some",
-  "unicorn/prefer-at",
-  "unicorn/prefer-dom-node-append",
   "unicorn/prefer-native-coercion-functions",
   "unicorn/prefer-number-properties",
-  "unicorn/prefer-set-has",
-  "unicorn/prefer-single-call",
-  "unicorn/prefer-string-replace-all",
   "unicorn/prefer-structured-clone",
 ]);
 

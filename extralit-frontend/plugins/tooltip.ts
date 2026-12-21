@@ -18,7 +18,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     });
 
     const mountPoint = document.createElement("div");
-    document.body.appendChild(mountPoint);
+    document.body.append(mountPoint);
     app.mount(mountPoint);
 
     instances.set(element, { app, mountPoint });

@@ -175,8 +175,8 @@ export default {
         this.parentBottom.className = "notices is-bottom";
       }
       const container = document.body;
-      container.appendChild(this.parentTop);
-      container.appendChild(this.parentBottom);
+      container.append(this.parentTop);
+      container.append(this.parentBottom);
     },
     shouldQueue() {
       if (!this.queue) {

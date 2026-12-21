@@ -118,7 +118,7 @@ function cellMetaAt(rt: RegularTableLike, td: HTMLElement): { rowIndex: number; 
   }
   const rowIndex = meta.y;
   const header = meta.column_header;
-  const columnName = header && header.length > 0 ? header[header.length - 1] : undefined;
+  const columnName = header && header.length > 0 ? header.at(-1) : undefined;
   if (rowIndex === undefined || typeof columnName !== "string") {
     return null;
   }
@@ -159,7 +159,7 @@ function ensureShadowStyles(rt: RegularTableLike): void {
   const style = document.createElement("style");
   style.id = SHADOW_STYLE_ELEMENT_ID;
   style.textContent = CELL_STYLE_RULES;
-  root.appendChild(style);
+  root.append(style);
 }
 
 function applyCellStyles(rt: RegularTableLike): void {

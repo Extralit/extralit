@@ -131,7 +131,7 @@ export default {
 
         const focusable = parent.querySelectorAll('input[type="checkbox"], [tabindex="0"]');
         const firstElement = focusable[0];
-        const lastElement = focusable[focusable.length - 1];
+        const lastElement = focusable.at(-1);
 
         const isLastElementActive = document.activeElement === lastElement;
         const isFirstElementActive = document.activeElement === firstElement;

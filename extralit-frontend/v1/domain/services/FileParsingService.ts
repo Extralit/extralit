@@ -76,8 +76,8 @@ export class BibTeXParser {
 
     const cleaned = field
       .toString()
-      .replace(/[{}]/g, "")
-      .replace(/^"+|"+$/g, "")
+      .replaceAll(/[{}]/g, "")
+      .replaceAll(/^"+|"+$/g, "")
       .trim();
 
     return cleaned || null;
@@ -253,9 +253,9 @@ export class CSVParser {
   private cleanColumnName(columnName: string): string {
     return columnName
       .toLowerCase()
-      .replace(/[^a-z0-9_]/g, "_")
-      .replace(/_+/g, "_")
-      .replace(/^_|_$/g, "");
+      .replaceAll(/[^a-z0-9_]/g, "_")
+      .replaceAll(/_+/g, "_")
+      .replaceAll(/^_|_$/g, "");
   }
 }
 

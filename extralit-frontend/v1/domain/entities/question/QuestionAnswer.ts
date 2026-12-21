@@ -80,7 +80,7 @@ export class SpanQuestionAnswer extends QuestionAnswer {
     super(type);
 
     const makeSafeForCSS = (str: string) => {
-      return str.replace(/[^a-z0-9]/g, (s) => {
+      return str.replaceAll(/[^a-z0-9]/g, (s) => {
         const c = s.charCodeAt(0);
         if (c === 32) {
           return "-";

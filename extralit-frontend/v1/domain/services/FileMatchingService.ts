@@ -281,10 +281,10 @@ export class PdfMatchingService implements IFileMatchingService {
 
     const cleanTitle = title
       .toLowerCase()
-      .replace(/[_\-\s]+/g, " ")
+      .replaceAll(/[_\-\s]+/g, " ")
       .trim();
 
-    const cleanFileName = fileName.replace(/[_\-\s]+/g, " ").trim();
+    const cleanFileName = fileName.replaceAll(/[_\-\s]+/g, " ").trim();
 
     // Check for exact match first
     if (cleanFileName === cleanTitle) {
@@ -365,8 +365,8 @@ export class PdfMatchingService implements IFileMatchingService {
 
     // If no exact suffix match, try exact filename match
     if (maxPrefixLength === 0) {
-      const fileName = filePathParts[filePathParts.length - 1];
-      const bibFileName = bibPathParts[bibPathParts.length - 1];
+      const fileName = filePathParts.at(-1);
+      const bibFileName = bibPathParts.at(-1);
 
       if (fileName && bibFileName) {
         // Remove .pdf extension for comparison
@@ -425,6 +425,12 @@ export class PdfMatchingService implements IFileMatchingService {
       return "";
     }
 
-    return path.toLowerCase().replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/*/, "").replace(/\/*$/, "").trim();
+    return path
+      .toLowerCase()
+      .replaceAll("\\", "/")
+      .replaceAll(/\/+/g, "/")
+      .replace(/^\/*/, "")
+      .replace(/\/*$/, "")
+      .trim();
   }
 }

@@ -55,7 +55,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           break;
       }
 
-      element.appendChild(badge);
+      element.append(badge);
     },
   });
 
@@ -105,7 +105,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       span.style.color = binding.value.color;
       span.setAttribute("title", "Required response");
       span.setAttribute("role", "mark");
-      element.appendChild(span);
+      element.append(span);
       span.style.display = binding.value.show ? "inline" : "none";
     },
     updated(element: HTMLElement, binding) {
@@ -137,9 +137,9 @@ export default defineNuxtPlugin((nuxtApp) => {
         render(vnode, holder);
 
         pre.parentNode?.replaceChild(container, pre);
-        container.appendChild(pre);
+        container.append(pre);
         if (holder.firstElementChild) {
-          container.appendChild(holder.firstElementChild);
+          container.append(holder.firstElementChild);
         }
       }
     },

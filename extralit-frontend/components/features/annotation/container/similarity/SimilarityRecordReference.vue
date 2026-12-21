@@ -46,8 +46,8 @@ export default {
     fieldsPreview() {
       const firstFieldText = (index) => {
         let content = this.fields[index].content;
-        content = content.replace(/<[^>]*>?/gm, "");
-        content = content.replace(/\s+/g, " ");
+        content = content.replaceAll(/<[^>]*>?/gm, "");
+        content = content.replaceAll(/\s+/g, " ");
         return `${this.fields[index].title}: ${content}`;
       };
       return this.fields.length > 1 ? [firstFieldText(0), firstFieldText(1)] : [firstFieldText(0)];
