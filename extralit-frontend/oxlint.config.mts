@@ -44,7 +44,7 @@ const pendingRules = off([
 const forbidImports = (names: Array<string>, message: string): DummyRuleMap => ({
   "no-restricted-imports": [
     "error",
-    { patterns: [{ regex: `^(?:[~@]/|(?:\\.\\.?/)+)(?:${names.join("|")})(?:/|$)`, message }] },
+    { patterns: [{ regex: `^(?:(?:~~?|@@?)/|(?:\\.\\.?/)+)(?:${names.join("|")})(?:/|$)`, message }] },
   ],
 });
 
