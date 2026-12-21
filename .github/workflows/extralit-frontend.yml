@@ -59,10 +59,9 @@ jobs:
         run: |
           npm run lint:oxc
 
-      # ESLint keeps the Vue template + i18n rules oxlint cannot run yet, and carries
-      # ~1300 pre-existing advisory warnings, so it stays non-gating.
+      # ESLint keeps the Vue template + i18n rules oxlint cannot run yet. Only its errors
+      # gate; the pre-existing warnings are hidden by --quiet.
       - name: Run eslint 🧹
-        continue-on-error: true
         run: |
           npm run lint:eslint
 
