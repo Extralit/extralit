@@ -667,7 +667,7 @@ dev = [
     { name = "pytest-mock", specifier = ">=3.12.0" },
     { name = "pytest-retry", specifier = ">=1.5" },
     { name = "ruff", specifier = ">=0.17.6" },
-    { name = "ty", specifier = ">=0.0.113" },
+    { name = "ty", specifier = ">=1.2.0" },
 ]
 
 [[package]]
