@@ -102,7 +102,7 @@
     "vue-tsc": "^3.4.0"
   },
   "engines": {
-    "node": ">=20.0.0"
+    "node": "^22.18.0 || >=24.0.0"
   },
   "overrides": {
     "@intlify/shared": "11.4.23",

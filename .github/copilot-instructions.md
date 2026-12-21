@@ -56,7 +56,7 @@ uv run ruff check        # Run ruff linting
 - Backend: pytest with async support, factory-boy for fixtures
 - Frontend: Jest for unit tests, Playwright for e2e
 - Python packages require Python 3.10+ (extralit and extralit-server)
-- Node.js 18+ required for frontend
+- Node.js 22.18+ on 22.x, or 24+ required for frontend
 
 ### Container Environment
 - Docker Compose setup available for full stack development
