@@ -42,7 +42,7 @@ describe("BaseTabs", () => {
   });
 });
 
-const checkButtonActiveClass = async (tabPosition, value) => {
+const checkButtonActiveClass = (tabPosition, value) => {
   const button = wrapper.findAll(".tab__button")[tabPosition];
   expect(button.classes()).toContain("tab__button");
   expect(button.classes().includes("--active")).toBe(value);

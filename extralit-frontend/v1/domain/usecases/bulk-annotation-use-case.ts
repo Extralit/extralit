@@ -1,11 +1,11 @@
-import { IEventDispatcher } from "@codescouts/events";
-import { Record } from "../entities/record/Record";
+import type { IEventDispatcher } from "@codescouts/events";
+import type { Record } from "../entities/record/Record";
 import { RecordResponseUpdatedEvent } from "../events/RecordResponseUpdatedEvent";
-import { RecordCriteria } from "../entities/record/RecordCriteria";
-import { type RecordStatus } from "../entities/record/RecordAnswer";
-import { GetRecordsByCriteriaUseCase } from "./get-records-by-criteria-use-case";
-import { LoadRecordsToAnnotateUseCase } from "./load-records-to-annotate-use-case";
-import { RecordRepository } from "~/v1/infrastructure/repositories";
+import type { RecordCriteria } from "../entities/record/RecordCriteria";
+import type { RecordStatus } from "../entities/record/RecordAnswer";
+import type { GetRecordsByCriteriaUseCase } from "./get-records-by-criteria-use-case";
+import type { LoadRecordsToAnnotateUseCase } from "./load-records-to-annotate-use-case";
+import type { RecordRepository } from "~/v1/infrastructure/repositories";
 
 export type AvailableStatus = Exclude<RecordStatus, "pending" | "valid">;
 
@@ -26,7 +26,7 @@ export class BulkAnnotationUseCase {
     status: AvailableStatus,
     criteria: RecordCriteria,
     recordReference: Record,
-    selectedRecords: Record[],
+    selectedRecords: Array<Record>,
     affectAllRecords = false,
     progress: Progress = () => {
       /* no-op: progress reporting is optional */
@@ -57,12 +57,12 @@ export class BulkAnnotationUseCase {
   private async save(
     status: AvailableStatus,
     recordReference: Record,
-    selectedRecords: Record[],
+    selectedRecords: Array<Record>,
     progress: Progress = () => {
       /* no-op: progress reporting is optional */
     }
   ) {
-    const results: boolean[] = [];
+    const results: Array<boolean> = [];
 
     const chunkOfRecords = this.chunk(selectedRecords, CHUNK_SIZE);
 
@@ -89,8 +89,8 @@ export class BulkAnnotationUseCase {
     return results.every((r) => r);
   }
 
-  private chunk<T>(array: T[], size: number) {
-    const chunks: T[][] = [];
+  private chunk<T>(array: Array<T>, size: number) {
+    const chunks: Array<Array<T>> = [];
 
     for (let i = 0; i < array.length; i += size) {
       const chunk = array.slice(i, i + size);
@@ -101,7 +101,7 @@ export class BulkAnnotationUseCase {
     return chunks;
   }
 
-  private calculateProgress(results: boolean[], records: Record[]): number {
+  private calculateProgress(results: Array<boolean>, records: Array<Record>): number {
     const value = (results.length * CHUNK_SIZE) / records.length;
 
     return Math.trunc(value * 100);

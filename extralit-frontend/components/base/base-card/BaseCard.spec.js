@@ -45,6 +45,6 @@ describe("BaseCardComponent", () => {
   });
 });
 
-const isClassExist = async (className) => {
+const isClassExist = (className) => {
   expect(wrapper.find(className).exists()).toBe(true);
 };

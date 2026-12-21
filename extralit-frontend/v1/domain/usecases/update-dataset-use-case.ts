@@ -1,5 +1,5 @@
-import { type IDatasetRepository, type JobId } from "../services/IDatasetRepository";
-import { DatasetCreation } from "../entities/hub/DatasetCreation";
+import type { IDatasetRepository, JobId } from "../services/IDatasetRepository";
+import type { DatasetCreation } from "../entities/hub/DatasetCreation";
 
 export class UpdateDatasetUseCase {
   constructor(private readonly datasetRepository: IDatasetRepository) {}

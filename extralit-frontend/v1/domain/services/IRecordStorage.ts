@@ -1,4 +1,4 @@
-import { Records } from "../entities/record/Records";
+import type { Records } from "../entities/record/Records";
 
 export interface IRecordStorage {
   save(records: Records);

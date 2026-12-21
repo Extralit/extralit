@@ -60,7 +60,7 @@ export default {
       const trimmedOptionsArray = optionsArray.map((text) => ({
         value: text.trim(),
         id: text.trim(),
-        text: text,
+        text,
       }));
 
       this.question.settings.options = trimmedOptionsArray;

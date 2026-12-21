@@ -1680,7 +1680,7 @@ class TestSuiteRecords:
         user = await UserFactory.create(workspaces=[dataset.workspace], role=role)
         record = await RecordFactory.create(dataset=dataset)
         suggestions = await SuggestionFactory.create_batch(10, record=record)
-        random_uuids = [str(uuid4()) for _ in range(0, 5)]
+        random_uuids = [str(uuid4()) for _ in range(5)]
 
         suggestions_ids = [str(suggestion.id) for suggestion in suggestions]
 

@@ -50,7 +50,7 @@ export default {
       this.preSelectionIndex = 0;
     },
     filterOptions: {
-      handler: function () {
+      handler() {
         if (this.searchText.length) {
           this.searchText = "";
         }
@@ -71,7 +71,9 @@ export default {
   },
   methods: {
     includePreselectedOption() {
-      if (!this.labelsFilteredBySearchText.length) return;
+      if (!this.labelsFilteredBySearchText.length) {
+        return;
+      }
 
       this.toggleSelectedOption(this.labelsFilteredBySearchText[this.preSelectionIndex]);
 

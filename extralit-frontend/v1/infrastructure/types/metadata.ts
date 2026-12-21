@@ -1,6 +1,6 @@
 interface MetadataTermsSettings {
   type: "terms";
-  values?: string[];
+  values?: Array<string>;
 }
 interface MetadataIntegerSettings {
   type: "integer";
@@ -27,7 +27,7 @@ export interface BackendMetadataMetric {
   id: string;
   type: "terms" | "integer" | "float";
   total: number;
-  values: { term: string; count: number }[];
+  values: Array<{ term: string; count: number }>;
   min?: number;
   max?: number;
 }

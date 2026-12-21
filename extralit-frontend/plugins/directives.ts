@@ -21,7 +21,9 @@ export default defineNuxtPlugin((nuxtApp) => {
       }
     ) {
       const { showBadge } = binding.value;
-      if (!showBadge) return;
+      if (!showBadge) {
+        return;
+      }
 
       const { verticalPosition, horizontalPosition, backgroundColor, borderColor, size } = binding.value;
 
@@ -53,7 +55,7 @@ export default defineNuxtPlugin((nuxtApp) => {
           break;
       }
 
-      element.appendChild(badge);
+      element.append(badge);
     },
   });
 
@@ -103,7 +105,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       span.style.color = binding.value.color;
       span.setAttribute("title", "Required response");
       span.setAttribute("role", "mark");
-      element.appendChild(span);
+      element.append(span);
       span.style.display = binding.value.show ? "inline" : "none";
     },
     updated(element: HTMLElement, binding) {
@@ -121,7 +123,7 @@ export default defineNuxtPlugin((nuxtApp) => {
       const { copy } = useClipboard();
       const appContext = (binding as { instance?: { $?: { appContext?: unknown } } }).instance?.$?.appContext;
 
-      for (const pre of Array.from(el.getElementsByTagName("PRE")) as HTMLElement[]) {
+      for (const pre of Array.from(el.getElementsByTagName("PRE")) as Array<HTMLElement>) {
         const code = (pre.children[0] as HTMLElement)?.innerText ?? pre.innerText;
 
         const container = document.createElement("div");
@@ -129,12 +131,16 @@ export default defineNuxtPlugin((nuxtApp) => {
 
         const holder = document.createElement("div");
         const vnode = h(BaseCode, { code, copyToClipboard: copy });
-        if (appContext) (vnode as { appContext?: unknown }).appContext = appContext;
+        if (appContext) {
+          (vnode as { appContext?: unknown }).appContext = appContext;
+        }
         render(vnode, holder);
 
         pre.parentNode?.replaceChild(container, pre);
-        container.appendChild(pre);
-        if (holder.firstElementChild) container.appendChild(holder.firstElementChild);
+        container.append(pre);
+        if (holder.firstElementChild) {
+          container.append(holder.firstElementChild);
+        }
       }
     },
   });

@@ -15,7 +15,9 @@ export class SearchTextCriteria extends Criteria {
   }
 
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     const splitted = urlParams.split("~");
 
@@ -49,7 +51,9 @@ export class SearchTextCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     if (!this.value.field?.length) {
       this.value.field = "all";

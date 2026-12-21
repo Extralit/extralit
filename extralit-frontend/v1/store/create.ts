@@ -2,7 +2,7 @@ import { defineStore } from "pinia";
 import { create } from "./non-reactive";
 
 interface Class<T> {
-  new (...args: any[]): T;
+  new (...args: Array<any>): T;
   name: string;
 }
 

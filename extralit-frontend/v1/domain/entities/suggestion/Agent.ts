@@ -4,5 +4,5 @@ export interface Agent {
     name: string;
   };
 
-  agents: string[];
+  agents: Array<string>;
 }

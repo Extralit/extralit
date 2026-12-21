@@ -1,4 +1,4 @@
-import { type ILocalStorageService, type Options } from "~/v1/domain/services/ILocalStorageService";
+import type { ILocalStorageService, Options } from "~/v1/domain/services/ILocalStorageService";
 
 const STORAGE_KEY = "extralit";
 
@@ -8,13 +8,15 @@ export const useLocalStorage = (): ILocalStorageService => {
   const get = <T>(key: Options): T => {
     const storage = localStorage.getItem(STORAGE_KEY);
 
-    if (!storage) return null;
+    if (!storage) {
+      return null;
+    }
 
     try {
       const parsed = JSON.parse(storage);
 
       return parsed[key] as T;
-    } catch (error) {
+    } catch {
       return undefined;
     }
   };

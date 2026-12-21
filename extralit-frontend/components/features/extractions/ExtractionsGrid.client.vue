@@ -5,9 +5,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, watch } from "vue";
 import type { Client, Table } from "@perspective-dev/client";
-import { type HTMLPerspectiveViewerElement } from "@perspective-dev/viewer";
+import type { HTMLPerspectiveViewerElement } from "@perspective-dev/viewer";
 import { initPerspectiveClient } from "~/components/features/extractions/perspective-bootstrap";
-import { type WorkspaceProjection, type ProjectionGridCell } from "~/v1/domain/entities/projection/WorkspaceProjection";
+import type { WorkspaceProjection, ProjectionGridCell } from "~/v1/domain/entities/projection/WorkspaceProjection";
 import { toPerspectiveData, cellAt, bandParity } from "~/v1/domain/entities/projection/grid-adapter";
 
 /**
@@ -52,7 +52,7 @@ const viewerEl = ref<HTMLPerspectiveViewerElement | null>(null);
 
 // Reference-group row banding is a pure function of the projection: recomputed whenever
 // `props.projection` changes so it never lags behind the rows currently on screen.
-let bandByRow: number[] = bandParity(props.projection);
+let bandByRow: Array<number> = bandParity(props.projection);
 
 let client: Client | null = null;
 let table: Table | null = null;
@@ -118,7 +118,7 @@ function cellMetaAt(rt: RegularTableLike, td: HTMLElement): { rowIndex: number; 
   }
   const rowIndex = meta.y;
   const header = meta.column_header;
-  const columnName = header && header.length > 0 ? header[header.length - 1] : undefined;
+  const columnName = header && header.length > 0 ? header.at(-1) : undefined;
   if (rowIndex === undefined || typeof columnName !== "string") {
     return null;
   }
@@ -159,7 +159,7 @@ function ensureShadowStyles(rt: RegularTableLike): void {
   const style = document.createElement("style");
   style.id = SHADOW_STYLE_ELEMENT_ID;
   style.textContent = CELL_STYLE_RULES;
-  root.appendChild(style);
+  root.append(style);
 }
 
 function applyCellStyles(rt: RegularTableLike): void {

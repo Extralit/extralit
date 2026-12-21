@@ -1,8 +1,9 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { type BackendField, type Response } from "../types/";
+import type { BackendField, Response } from "../types/";
 import { mediumCache, revalidateCache } from "./AxiosCache";
-import { Field } from "~/v1/domain/entities/field/Field";
-import { FieldCreation } from "~/v1/domain/entities/hub/FieldCreation";
+import type { Field } from "~/v1/domain/entities/field/Field";
+import type { FieldCreation } from "~/v1/domain/entities/hub/FieldCreation";
 
 export const enum FIELD_API_ERRORS {
   GET_QUESTIONS = "ERROR_FETCHING_FIELDS",
@@ -25,25 +26,21 @@ export class FieldRepository {
       });
 
       return data;
-    } catch (err) {
-      throw {
-        response: FIELD_API_ERRORS.UPDATE,
-      };
+    } catch (error) {
+      throw new ApiError(FIELD_API_ERRORS.UPDATE, { cause: error });
     }
   }
 
-  async getFields(datasetId: string): Promise<BackendField[]> {
+  async getFields(datasetId: string): Promise<Array<BackendField>> {
     try {
-      const { data } = await this.axios.get<Response<BackendField[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendField>>>(
         `/v1/datasets/${datasetId}/fields`,
         mediumCache()
       );
 
       return data.items;
-    } catch (err) {
-      throw {
-        response: FIELD_API_ERRORS.GET_QUESTIONS,
-      };
+    } catch (error) {
+      throw new ApiError(FIELD_API_ERRORS.GET_QUESTIONS, { cause: error });
     }
   }
 
@@ -54,10 +51,8 @@ export class FieldRepository {
       revalidateCache(`/v1/datasets/${field.datasetId}/fields`);
 
       return data;
-    } catch (err) {
-      throw {
-        response: FIELD_API_ERRORS.UPDATE,
-      };
+    } catch (error) {
+      throw new ApiError(FIELD_API_ERRORS.UPDATE, { cause: error });
     }
   }
 

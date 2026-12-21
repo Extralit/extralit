@@ -1,5 +1,5 @@
 import { DatasetCreationBuilder } from "../entities/hub/DatasetCreationBuilder";
-import { HubRepository } from "~/v1/infrastructure/repositories/HubRepository";
+import type { HubRepository } from "~/v1/infrastructure/repositories/HubRepository";
 
 export class GetHfDatasetCreationUseCase {
   constructor(private readonly hubRepository: HubRepository) {}

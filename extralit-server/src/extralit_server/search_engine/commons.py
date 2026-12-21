@@ -644,7 +644,7 @@ class BaseElasticAndOpenSearchEngine(SearchEngine):
 
     @staticmethod
     def _inverse_vector(vector_value: list[float]) -> list[float]:
-        return [vector_value[i] * -1 for i in range(0, len(vector_value))]
+        return [vector_value[i] * -1 for i in range(len(vector_value))]
 
     def _map_record_to_es_document(self, record: Record) -> dict[str, Any]:
         dataset = record.dataset

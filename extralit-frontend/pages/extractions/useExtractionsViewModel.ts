@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef, watch } from "vue";
 import { useResolve } from "ts-injecty";
 import { GetWorkspaceProjectionUseCase } from "~/v1/domain/usecases/get-workspace-projection-use-case";
-import { type WorkspaceProjection } from "~/v1/domain/entities/projection/WorkspaceProjection";
+import type { WorkspaceProjection } from "~/v1/domain/entities/projection/WorkspaceProjection";
 import { buildAnnotationUrl, ANNOTATION_CELL_LINKS_ENABLED } from "~/v1/domain/entities/projection/grid-adapter";
 // Documented v1 exception: workspace selection survives Phase 6 (see plan Global Constraints).
 import { useWorkspaces } from "~/v1/infrastructure/storage/WorkspaceStorage";
@@ -65,10 +65,14 @@ export const useExtractionsViewModel = (workspaceIdOverride?: string | null) => 
     const promise = (async () => {
       try {
         const result = await getWorkspaceProjectionUseCase.execute(id);
-        if (token !== requestToken) return; // superseded by a newer load
+        if (token !== requestToken) {
+          return;
+        } // superseded by a newer load
         projection.value = result;
       } catch {
-        if (token !== requestToken) return; // superseded by a newer load
+        if (token !== requestToken) {
+          return;
+        } // superseded by a newer load
         loadFailed.value = true; // AxiosErrorHandler already notified
       } finally {
         if (token === requestToken) {

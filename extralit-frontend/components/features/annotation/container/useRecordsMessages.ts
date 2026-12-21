@@ -1,5 +1,5 @@
-import { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
-import { Records } from "~/v1/domain/entities/record/Records";
+import type { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
+import type { Records } from "~/v1/domain/entities/record/Records";
 import { useRole, useTranslate } from "~/v1/infrastructure/services";
 import { useMetrics } from "~/v1/infrastructure/storage/MetricsStorage";
 import { useTeamProgress } from "~/v1/infrastructure/storage/TeamProgressStorage";

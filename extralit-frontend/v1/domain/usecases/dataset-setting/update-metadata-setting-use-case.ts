@@ -1,5 +1,5 @@
-import { Metadata } from "../../entities/metadata/Metadata";
-import { MetadataRepository } from "~/v1/infrastructure/repositories";
+import type { Metadata } from "../../entities/metadata/Metadata";
+import type { MetadataRepository } from "~/v1/infrastructure/repositories";
 
 export class UpdateMetadataSettingUseCase {
   constructor(private readonly metadataRepository: MetadataRepository) {}

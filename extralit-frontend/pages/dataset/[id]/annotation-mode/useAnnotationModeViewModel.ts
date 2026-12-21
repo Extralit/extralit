@@ -1,4 +1,4 @@
-import { computed, onBeforeMount, ref, watch } from "vue";
+import { computed, onBeforeMount, ref } from "vue";
 import { useResolve } from "ts-injecty";
 import { useDatasetViewModel } from "../useDatasetViewModel";
 import { GetDatasetByIdUseCase } from "@/v1/domain/usecases/get-dataset-by-id-use-case";
@@ -8,7 +8,7 @@ import { useDataset } from "@/v1/infrastructure/storage/DatasetStorage";
 import { useWorkspaces } from "@/v1/infrastructure/storage/WorkspaceStorage";
 import { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
 import { useRoutes, useUser, useRole } from "~/v1/infrastructure/services";
-import { type RecordStatus } from "~/v1/domain/entities/record/RecordAnswer";
+import type { RecordStatus } from "~/v1/domain/entities/record/RecordAnswer";
 
 export const useAnnotationModeViewModel = () => {
   const { isAdminOrOwner } = useRole();
@@ -96,7 +96,7 @@ export const useAnnotationModeViewModel = () => {
     } catch (error) {
       handleError(error.response);
 
-      router.push("/");
+      void router.push("/");
     } finally {
       isLoadingDataset.value = false;
     }

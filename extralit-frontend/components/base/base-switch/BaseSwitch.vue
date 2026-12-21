@@ -69,7 +69,7 @@ export default {
       this.leftPos = this.checked ? `${checkedPosition}%` : initialPosition;
     },
     changeState(checked, $event) {
-      if (typeof $event !== "undefined") {
+      if ($event !== undefined) {
         this.$emit("change", checked, $event);
 
         if (!$event.defaultPrevented) {

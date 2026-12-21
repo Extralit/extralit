@@ -1,8 +1,9 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { type BackendVector } from "../types/vector";
-import { type Response } from "../types";
+import type { BackendVector } from "../types/vector";
+import type { Response } from "../types";
 import { mediumCache, revalidateCache } from "./AxiosCache";
-import { Vector } from "~/v1/domain/entities/vector/Vector";
+import type { Vector } from "~/v1/domain/entities/vector/Vector";
 
 const enum VECTOR_API_ERRORS {
   FETCHING = "ERROR_FETCHING_VECTORS",
@@ -12,18 +13,16 @@ const enum VECTOR_API_ERRORS {
 export class VectorRepository {
   constructor(private readonly axios: AxiosInstance) {}
 
-  async getVectors(datasetId: string): Promise<BackendVector[]> {
+  async getVectors(datasetId: string): Promise<Array<BackendVector>> {
     try {
-      const { data } = await this.axios.get<Response<BackendVector[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendVector>>>(
         `/v1/datasets/${datasetId}/vectors-settings`,
         mediumCache()
       );
 
       return data.items;
-    } catch (err) {
-      throw {
-        response: VECTOR_API_ERRORS.FETCHING,
-      };
+    } catch (error) {
+      throw new ApiError(VECTOR_API_ERRORS.FETCHING, { cause: error });
     }
   }
 
@@ -37,10 +36,8 @@ export class VectorRepository {
       revalidateCache(`/v1/datasets/${vector.datasetId}/vectors-settings`);
 
       return data;
-    } catch (err) {
-      throw {
-        response: VECTOR_API_ERRORS.UPDATE,
-      };
+    } catch (error) {
+      throw new ApiError(VECTOR_API_ERRORS.UPDATE, { cause: error });
     }
   }
 

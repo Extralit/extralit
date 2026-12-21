@@ -15,7 +15,7 @@ const options = {
 
 // Vue 3 SFC <style scoped> injects a non-deterministic data-v-* attribute into
 // rendered HTML. Strip it so exact-HTML assertions remain stable.
-const stripScoped = (html) => html.replace(/ data-v-[0-9a-f]+=""/g, "");
+const stripScoped = (html) => html.replaceAll(/ data-v-[0-9a-f]+=""/g, "");
 
 describe("MarkdownRenderer", () => {
   it("prevent render not allowed tags", async () => {

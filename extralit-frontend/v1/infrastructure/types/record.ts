@@ -1,6 +1,6 @@
 export type BackendRankingAnswer = { value: string; rank: number };
 
-export type BackendAnswerCombinations = string | string[] | number | BackendRankingAnswer[];
+export type BackendAnswerCombinations = string | Array<string> | number | Array<BackendRankingAnswer>;
 
 interface BackendSuggestion {
   id: string;
@@ -28,8 +28,8 @@ export interface BackendResponseResponse {
 
 export interface BackendRecord {
   id: string;
-  suggestions: BackendSuggestion[];
-  responses: BackendResponseResponse[];
+  suggestions: Array<BackendSuggestion>;
+  responses: Array<BackendResponseResponse>;
   fields: { [key: string]: string | any };
   updated_at: Date;
   inserted_at: Date;
@@ -39,7 +39,7 @@ export interface BackendRecord {
 }
 
 export interface BackendRecords {
-  records: BackendRecord[];
+  records: Array<BackendRecord>;
   total: number;
 }
 
@@ -58,7 +58,7 @@ type BackendFilterAndSortScope = {
 interface AndFilterBackendSearchQuery {
   type: "terms" | "range";
   scope: BackendFilterAndSortScope;
-  values?: string[];
+  values?: Array<string>;
   ge?: number;
   le?: number;
 }
@@ -84,24 +84,24 @@ export interface BackendAdvanceSearchQuery {
     };
   };
   filters: {
-    and: AndFilterBackendSearchQuery[];
+    and: Array<AndFilterBackendSearchQuery>;
   };
-  sort?: BackendSort[];
+  sort?: Array<BackendSort>;
 }
 
 export interface BackendResponseBulkRequest {
-  items: {
+  items: Array<{
     status: BackendRecordStatus;
     values: BackendAnswerCombinations;
     record_id: string;
-  }[];
+  }>;
 }
 
 export interface BackendResponseBulkResponse {
-  items: {
+  items: Array<{
     item: BackendResponseResponse & { record_id: string };
     error: {
       detail?: string;
     };
-  }[];
+  }>;
 }

@@ -34,7 +34,7 @@ export default {
   methods: {
     showNotification(message) {
       this.$notification.notify({
-        message: message,
+        message,
         type: "danger",
       });
     },

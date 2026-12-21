@@ -1,11 +1,12 @@
 import { createApp, h, onMounted, onUnmounted, ref, watch } from "vue";
 import { useSearchTextHighlight } from "../useSearchTextHighlight";
-import { Highlighting, type LoadedSpan, type Position } from "./components/highlighting";
+import { Highlighting } from "./components/highlighting";
+import type { LoadedSpan, Position } from "./components/highlighting";
 import EntityComponent from "./components/EntityComponent.vue";
-import { type Entity, type Span } from "./components/span-selection";
-import { Question } from "~/v1/domain/entities/question/Question";
-import { SpanQuestionAnswer } from "~/v1/domain/entities/question/QuestionAnswer";
-import { type SpanAnswer } from "~/v1/domain/entities/IAnswer";
+import type { Entity, Span } from "./components/span-selection";
+import type { Question } from "~/v1/domain/entities/question/Question";
+import type { SpanQuestionAnswer } from "~/v1/domain/entities/question/QuestionAnswer";
+import type { SpanAnswer } from "~/v1/domain/entities/IAnswer";
 
 export const useSpanAnnotationTextFieldViewModel = (props: {
   spanQuestion: Question;
@@ -77,12 +78,14 @@ export const useSpanAnnotationTextFieldViewModel = (props: {
     selectEntity(selected);
   };
 
-  const convertSpansToResponse = (spans: Span[]): SpanAnswer[] => {
+  const convertSpansToResponse = (spans: Array<Span>): Array<SpanAnswer> => {
     return spans
       .map((s) => {
         const option = answer.options.find((e) => e.id === s.entity.id);
 
-        if (!option) return undefined;
+        if (!option) {
+          return undefined;
+        }
 
         return {
           start: s.from,
@@ -93,13 +96,17 @@ export const useSpanAnnotationTextFieldViewModel = (props: {
       .filter(Boolean);
   };
 
-  const convertResponseToSpans = (response: SpanAnswer[]): LoadedSpan[] => {
-    if (!response) return [];
+  const convertResponseToSpans = (response: Array<SpanAnswer>): Array<LoadedSpan> => {
+    if (!response) {
+      return [];
+    }
     return response
       .map((v) => {
         const option = answer.options.find((e) => e.value === v.label);
 
-        if (!option) return undefined;
+        if (!option) {
+          return undefined;
+        }
 
         return {
           entity: {

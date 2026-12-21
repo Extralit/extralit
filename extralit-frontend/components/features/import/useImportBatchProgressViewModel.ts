@@ -3,18 +3,19 @@
  * Handles sequential batch upload logic with job status polling
  */
 
-import { ref, computed, watch, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useResolve } from "ts-injecty";
 import type { ImportResultSummary } from "./types";
 import type { DocumentMetadata } from "~/v1/domain/entities/import/ImportAnalysis";
 import { BulkUploadDocumentsUseCase } from "~/v1/domain/usecases/bulk-upload-documents-use-case";
-import { GetJobStatusUseCase, type JobStatus } from "~/v1/domain/usecases/get-job-status-use-case";
+import { GetJobStatusUseCase } from "~/v1/domain/usecases/get-job-status-use-case";
+import type { JobStatus } from "~/v1/domain/usecases/get-job-status-use-case";
 import { CreateImportHistoryUseCase } from "~/v1/domain/usecases/create-import-history-use-case";
-import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { TableData } from "~/v1/domain/entities/table/TableData";
 
 interface BatchInfo {
   batchIndex: number;
-  references: string[];
+  references: Array<string>;
   jobIds: Record<string, string>;
   completed: boolean;
   failed: boolean;
@@ -39,7 +40,7 @@ export const useImportBatchProgressViewModel = (
     workspace?: any;
     dataframeData?: TableData;
     bibFileName?: string;
-    pdfFiles?: File[];
+    pdfFiles?: Array<File>;
   },
   emit?: (event: string, data?: any) => void
 ) => {
@@ -59,7 +60,7 @@ export const useImportBatchProgressViewModel = (
   const importHistoryId = ref<string | null>(null);
 
   // Batch processing
-  const batches = ref<BatchInfo[]>([]);
+  const batches = ref<Array<BatchInfo>>([]);
   const currentBatchIndex = ref(0);
   const batchSize = ref(15); // 10-20 references per batch as per requirements
 
@@ -70,7 +71,7 @@ export const useImportBatchProgressViewModel = (
   // Progress tracking
   const completedReferences = ref(0);
   const totalReferences = ref(0);
-  const errors = ref<UploadError[]>([]);
+  const errors = ref<Array<UploadError>>([]);
 
   // Polling
   const statusPollingInterval = ref<NodeJS.Timeout | null>(null);
@@ -98,12 +99,16 @@ export const useImportBatchProgressViewModel = (
   });
 
   const overallProgressPercentage = computed(() => {
-    if (totalReferences.value === 0) return 0;
+    if (totalReferences.value === 0) {
+      return 0;
+    }
     return Math.round((completedReferences.value / totalReferences.value) * 100);
   });
 
   const batchProgressPercentage = computed(() => {
-    if (currentBatchSize.value === 0) return 0;
+    if (currentBatchSize.value === 0) {
+      return 0;
+    }
     return Math.round((completedInCurrentBatch.value / currentBatchSize.value) * 100);
   });
 
@@ -153,9 +158,9 @@ export const useImportBatchProgressViewModel = (
     return statusCounts;
   };
 
-  const createBatches = (confirmedDocuments: Record<string, DocumentMetadata>, batchSize = 15): BatchInfo[] => {
+  const createBatches = (confirmedDocuments: Record<string, DocumentMetadata>, batchSize = 15): Array<BatchInfo> => {
     const references = Object.keys(confirmedDocuments);
-    const batchArray: BatchInfo[] = [];
+    const batchArray: Array<BatchInfo> = [];
 
     for (let i = 0; i < references.length; i += batchSize) {
       const batchReferences = references.slice(i, i + batchSize);
@@ -171,14 +176,14 @@ export const useImportBatchProgressViewModel = (
     return batchArray;
   };
 
-  const handleBatchError = (batch: BatchInfo, error: any): UploadError[] => {
+  const handleBatchError = (batch: BatchInfo, error: any): Array<UploadError> => {
     return batch.references.map((reference) => ({
       reference,
       message: error.message || "Batch upload failed",
     }));
   };
 
-  const handleValidationErrors = (validationErrors: string[]): UploadError[] => {
+  const handleValidationErrors = (validationErrors: Array<string>): Array<UploadError> => {
     return validationErrors.map((error) => ({
       reference: "validation",
       message: error,
@@ -218,11 +223,11 @@ export const useImportBatchProgressViewModel = (
   const uploadBatch = async (
     batch: BatchInfo,
     confirmedDocuments: Record<string, DocumentMetadata>,
-    pdfFiles: File[]
+    pdfFiles: Array<File>
   ) => {
     // Prepare documents for this batch
     const batchDocuments: Record<string, DocumentMetadata> = {};
-    const batchFiles: File[] = [];
+    const batchFiles: Array<File> = [];
     const addedFiles = new Set<string>(); // Track files to avoid duplicates
 
     for (const reference of batch.references) {
@@ -268,7 +273,7 @@ export const useImportBatchProgressViewModel = (
     return response;
   };
 
-  const pollJobStatuses = async (jobIds: string[]): Promise<Record<string, JobStatus>> => {
+  const pollJobStatuses = async (jobIds: Array<string>): Promise<Record<string, JobStatus>> => {
     if (jobIds.length === 0) {
       return {};
     }
@@ -432,9 +437,11 @@ export const useImportBatchProgressViewModel = (
     }
 
     try {
-      const addReferences = Object.entries(props.uploadData.documentActions)
-        .filter(([_, action]) => action === "add")
-        .map(([reference]) => reference);
+      const addReferences = new Set(
+        Object.entries(props.uploadData.documentActions)
+          .filter(([_, action]) => action === "add")
+          .map(([reference]) => reference)
+      );
 
       // Create filtered dataframe data with only "add" references
       const filteredDataframeData = {
@@ -446,7 +453,7 @@ export const useImportBatchProgressViewModel = (
           if (!referenceField) {
             return false;
           }
-          return addReferences.includes(row[referenceField]);
+          return addReferences.has(row[referenceField]);
         }),
       };
 
@@ -510,7 +517,9 @@ export const useImportBatchProgressViewModel = (
   };
 
   const cancelUpload = async () => {
-    if (isCancelling.value) return;
+    if (isCancelling.value) {
+      return;
+    }
 
     isCancelling.value = true;
     stopStatusPolling();
@@ -582,7 +591,7 @@ export const useImportBatchProgressViewModel = (
   };
 
   const getFailedDocuments = () => {
-    const failedDocs: any[] = [];
+    const failedDocs: Array<any> = [];
 
     Object.entries(props.uploadData.confirmedDocuments).forEach(([reference, docMetadata]) => {
       const jobId = allJobIds.value[reference];
@@ -608,7 +617,7 @@ export const useImportBatchProgressViewModel = (
     () => props.uploadData,
     (newData) => {
       if (newData && Object.keys(newData.confirmedDocuments).length > 0 && !isUploading.value) {
-        initializeUpload();
+        void initializeUpload();
       }
     },
     { deep: true, immediate: true }

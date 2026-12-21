@@ -71,7 +71,7 @@ export default {
       return this.badges.slice(0, this.maxVisibleBadges);
     },
     collapsedBadges() {
-      return this.badges.slice(this.maxVisibleBadges, this.badges.length);
+      return this.badges.slice(this.maxVisibleBadges);
     },
     isButtonActive() {
       return this.isActive || !!this.badges.length;

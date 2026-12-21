@@ -1,6 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { onBeforeMount, ref, computed, watch } from "vue";
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
 import { ExportDatasetToHubUseCase } from "~/v1/domain/usecases/export-dataset-to-hub-use-case";
 import { JobRepository } from "~/v1/infrastructure/repositories";
 import { useDebounce, useLocalStorage, useNotifications } from "~/v1/infrastructure/services";
@@ -82,13 +82,17 @@ export const useExportToHubViewModel = (props: ExportToHubProps) => {
       const datasetExporting = getDatasetExporting();
       const exporting = datasetExporting[dataset.id];
 
-      if (!exporting) return;
+      if (!exporting) {
+        return;
+      }
 
       const { jobId, datasetName } = exporting;
 
       const job = await jobRepository.getJobStatus(jobId);
 
-      if (job.isRunning) return;
+      if (job.isRunning) {
+        return;
+      }
 
       isExporting.value = job.isRunning;
 
@@ -132,7 +136,7 @@ export const useExportToHubViewModel = (props: ExportToHubProps) => {
         hfToken: exportToHubForm.value.hfToken,
       });
 
-      watchExportStatus();
+      void watchExportStatus();
     } catch {
       closeDialog();
       isExporting.value = false;
@@ -176,7 +180,7 @@ export const useExportToHubViewModel = (props: ExportToHubProps) => {
   });
 
   onBeforeMount(() => {
-    watchExportStatus();
+    void watchExportStatus();
   });
 
   return {

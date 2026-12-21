@@ -27,10 +27,14 @@ export const useNotifications = () => {
         numberOfChars: message.length,
         buttonText,
         onClick() {
-          if (onClick) onClick();
+          if (onClick) {
+            onClick();
+          }
         },
         onClose() {
-          if (onClose) onClose();
+          if (onClose) {
+            onClose();
+          }
         },
         type: type || "default",
       });

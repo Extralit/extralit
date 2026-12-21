@@ -1,8 +1,9 @@
 // @ts-nocheck
-import { shallowMount, Wrapper } from "@vue/test-utils";
+import type { Wrapper } from "@vue/test-utils";
+import { shallowMount } from "@vue/test-utils";
 import RenderTable from "./RenderTable.vue";
 import { TableData } from "~/v1/domain/entities/table/TableData";
-import { TabulatorFull as Tabulator, ColumnComponent } from "tabulator-tables";
+import type { TabulatorFull as Tabulator } from "tabulator-tables";
 
 // Mock Tabulator functionality
 vi.mock("tabulator-tables");
@@ -10,12 +11,12 @@ vi.mock("tabulator-tables");
 interface RenderTableInstance extends Vue {
   tabulator: Tabulator;
   tableJSON: TableData;
-  columns: string[];
+  columns: Array<string>;
   validateTable: (data: any) => boolean;
   clearTable: () => void;
   columnTitleChanged: (column: any) => Promise<void>;
-  columnContextMenu: () => any[];
-  rowContextMenu: () => any[];
+  columnContextMenu: () => Array<any>;
+  rowContextMenu: () => Array<any>;
   addRow: (position: any, data: any) => Promise<any>;
 }
 

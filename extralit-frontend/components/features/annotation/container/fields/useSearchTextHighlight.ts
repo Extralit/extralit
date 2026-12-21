@@ -1,5 +1,5 @@
 declare class Highlight {
-  constructor(...ranges: Range[]);
+  constructor(...ranges: Array<Range>);
 }
 
 declare namespace CSS {

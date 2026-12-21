@@ -7,5 +7,5 @@ interface Field {
 }
 
 export interface IFieldRepository {
-  getFields(datasetId: string): Promise<Field[]>;
+  getFields(datasetId: string): Promise<Array<Field>>;
 }

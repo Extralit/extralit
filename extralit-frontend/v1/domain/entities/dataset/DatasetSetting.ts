@@ -1,16 +1,16 @@
-import { Field } from "../field/Field";
-import { Metadata } from "../metadata/Metadata";
-import { Question } from "../question/Question";
-import { Vector } from "../vector/Vector";
-import { Dataset } from "./Dataset";
+import type { Field } from "../field/Field";
+import type { Metadata } from "../metadata/Metadata";
+import type { Question } from "../question/Question";
+import type { Vector } from "../vector/Vector";
+import type { Dataset } from "./Dataset";
 
 export class DatasetSetting {
   constructor(
     public readonly dataset: Dataset,
-    public readonly questions: Question[] = [],
-    public readonly fields: Field[] = [],
-    public readonly vectors: Vector[] = [],
-    public readonly metadataProperties: Metadata[] = []
+    public readonly questions: Array<Question> = [],
+    public readonly fields: Array<Field> = [],
+    public readonly vectors: Array<Vector> = [],
+    public readonly metadataProperties: Array<Metadata> = []
   ) {}
 
   get hasVectors() {

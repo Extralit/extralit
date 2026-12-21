@@ -42,6 +42,8 @@ export default [
 
   // Shared language options, globals, settings and base rules for every file.
   {
+    // Otherwise --fix deletes disable comments for rules that only oxlint runs.
+    linterOptions: { reportUnusedDisableDirectives: "off" },
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",
@@ -123,9 +125,9 @@ export default [
   },
 
   // TypeScript files: @typescript-eslint recommended (scoped to *.ts, as before).
-  ...tsPlugin.configs["flat/recommended"].map((c) => ({ ...c, files: ["**/*.ts"] })),
+  ...tsPlugin.configs["flat/recommended"].map((c) => ({ ...c, files: ["**/*.{ts,mts}"] })),
   {
-    files: ["**/*.ts"],
+    files: ["**/*.{ts,mts}"],
     languageOptions: {
       parser: tsParser,
       parserOptions: {
@@ -192,9 +194,9 @@ export default [
     },
   },
 
-  // oxlint owns every rule it implements (see .oxlintrc.json); turn those off here so the
+  // oxlint owns every rule it implements (see oxlint.config.mts); turn those off here so the
   // same finding is not reported twice by two linters.
-  ...oxlintPlugin.buildFromOxlintConfigFile(".oxlintrc.json"),
+  ...(await oxlintPlugin.buildFromConfigFile("oxlint.config.mts")),
 
   // Formatting-conflicting rules off — oxfmt is the source of truth.
   eslintConfigPrettier,

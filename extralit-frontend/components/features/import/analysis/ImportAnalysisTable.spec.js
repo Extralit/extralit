@@ -134,7 +134,7 @@ describe("ImportAnalysisTable", () => {
 
       const updateEvents = wrapper.emitted("update");
       expect(updateEvents).toBeTruthy();
-      expect(updateEvents[updateEvents.length - 1][0]).toEqual(
+      expect(updateEvents.at(-1)[0]).toEqual(
         expect.objectContaining({
           confirmedDocuments: expect.any(Object),
           totalConfirmed: expect.any(Number),
@@ -148,7 +148,7 @@ describe("ImportAnalysisTable", () => {
       wrapper.vm.emitUpdate();
 
       const updateEvents = wrapper.emitted("update");
-      const emittedData = updateEvents[updateEvents.length - 1][0];
+      const emittedData = updateEvents.at(-1)[0];
       expect(Object.keys(emittedData.confirmedDocuments)).toEqual(["test1"]);
       expect(emittedData.totalConfirmed).toBe(1);
       expect(emittedData.filteredDataframeData.data.length).toBe(1);
