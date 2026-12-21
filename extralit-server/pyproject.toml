@@ -17,7 +17,7 @@ authors = [{ name = "Extralit Labs", email = "extralit.contact@gmail.com" }]
 maintainers = [{ name = "Extralit Labs", email = "extralit.contact@gmail.com" }]
 dependencies = [
     # Basic dependencies
-    "fastapi>=0.165.1",
+    "fastapi>=0.168.3",
     "pydantic >= 2.14.3",
     "pydantic-settings>=2.16.4",
     "uvicorn[standard] >= 0.32.0",
@@ -32,21 +32,21 @@ dependencies = [
     # Async SQLite
     "aiosqlite==0.22.1",
     # Statics server
-    "PyYAML >= 6.0.4,< 6.1.0",
+    "pyyaml>=6.0.5,<6.1.0",
     # security dependencies
     "PyJWT >= 2.10.0",
     "bcrypt>=5.1.0",
     # required by fastapi
-    "python-multipart >= 0.0.34",
+    "python-multipart>=0.0.37",
     # OAuth2 integration
     "httpx>=0.29.0",
     "oauthlib >= 4.0.1",
-    "social-auth-core>=7.2.0",
+    "social-auth-core>=7.4.0",
     # GitHub Copilot OAuth device flow + token file locking
-    "authlib>=1.9.11",
-    "filelock>=4.3.3",
+    "authlib>=1.9.12",
+    "filelock>=4.6.2",
     # Background processing
-    "rq>=3.0.1",
+    "rq>=3.1.0",
     "lazy-loader>=0.4",
     # Info status
     "psutil>=5.8,<7.3",
@@ -64,9 +64,9 @@ dependencies = [
     # NumPy 2.x compatibility
     "numpy>=2.0.0,<3.0.0",
     # For Telemetry
-    "huggingface-hub>=2.6.0",
+    "huggingface-hub>=2.8.0",
     "Jinja2>=3.1.4", # Used by huggingface-hub to render dataset card templates
-    "opentelemetry-api>=1.46.1",
+    "opentelemetry-api>=1.46.2",
     # For file storage
     # For document processing
     "ocrmypdf>=17.15.0",
@@ -78,11 +78,11 @@ dependencies = [
     "duckdb>=2.0.0",
     # ships lance.duckdb_extension in the wheel and pins duckdb to the release it was built for
     "duckdb-extension-lance>=2.0.0",
-    "docling-core>=2.109.0,<3.0.0",
+    "docling-core>=2.110.0,<3.0.0",
     "pyarrow>=26.0.1",
     "pdf-inspector>=1.27.2",
     # abi3 wheels from 2.14, so the block extractor is not tied to one CPython
-    "liteparse>=2.22.0",
+    "liteparse>=2.26.0",
     "pydantic-ai-slim[openai]>=1.39",
     "xxhash>=4.1.0",
     "obstore>=0.12.1",
@@ -96,7 +96,9 @@ postgresql = [
 ]
 # AGPL — must stay optional so the Apache-2.0 distribution never requires it
 # >=1.28.2: earlier releases pin a PolyForm-Noncommercial pymupdf-layout; 2.x is an empty package
-pymupdf = ["pymupdf4llm>=1.28.2,<3"]
+pymupdf = [
+    "pymupdf4llm>=2.3,<3",
+]
 
 [project.urls]
 homepage = "https://extralit.ai"
@@ -119,12 +121,12 @@ exclude = [".env.dev", ".env.test"]
 
 [dependency-groups]
 dev = [
-    "ty>=0.0.99",
+    "ty>=1.5.0",
     "pytest>=9.2.0",
     "pytest-cov>=4.1.0",
     "pytest-mock>=3.12.0",
     "pytest-asyncio>=1.5.0",
-    "pytest-env>=1.9.0",
+    "pytest-env>=1.11.2",
     "factory-boy>=3.2.1",
     "httpx>=0.29.0",
     "pytest-randomly>=5.1.0",
