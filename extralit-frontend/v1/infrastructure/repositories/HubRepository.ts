@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { PublicAxiosInstance } from "../services";
 import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
@@ -21,10 +22,8 @@ export class HubRepository {
       );
 
       return data.dataset_info;
-    } catch {
-      throw {
-        response: HUB_REPOSITORY_ERRORS.NOT_EXIST,
-      };
+    } catch (error) {
+      throw new ApiError(HUB_REPOSITORY_ERRORS.NOT_EXIST, { cause: error });
     }
   }
 

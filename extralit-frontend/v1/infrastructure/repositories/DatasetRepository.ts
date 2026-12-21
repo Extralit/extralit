@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type {
   BackendDataset,
@@ -48,10 +49,8 @@ export class DatasetRepository implements IDatasetRepository {
       });
 
       return data.id;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_CREATING_DATASET,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_CREATING_DATASET, { cause: error });
     }
   }
 
@@ -62,10 +61,8 @@ export class DatasetRepository implements IDatasetRepository {
       revalidateCache(`/v1/datasets/${datasetId}`);
 
       return data.id === datasetId;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_PUBLISHING_DATASET,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_PUBLISHING_DATASET, { cause: error });
     }
   }
 
@@ -90,10 +87,8 @@ export class DatasetRepository implements IDatasetRepository {
 
         return data.id;
       }
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_IMPORTING_DATASET,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_IMPORTING_DATASET, { cause: error });
     }
   }
 
@@ -111,10 +106,8 @@ export class DatasetRepository implements IDatasetRepository {
       });
 
       return data.id;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_EXPORTING_DATASET,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_EXPORTING_DATASET, { cause: error });
     }
   }
 
@@ -194,10 +187,8 @@ export class DatasetRepository implements IDatasetRepository {
       return {
         when: data.updated_at,
       };
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_PATCHING_DATASET_GUIDELINES,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_PATCHING_DATASET_GUIDELINES, { cause: error });
     }
   }
 
@@ -206,10 +197,8 @@ export class DatasetRepository implements IDatasetRepository {
       await this.axios.delete(`/v1/datasets/${datasetId}`, {
         validateStatus: (status) => status === 200,
       });
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_DELETING_DATASET,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_DELETING_DATASET, { cause: error });
     }
   }
 
@@ -218,10 +207,8 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get<BackendProgress>(`/v1/datasets/${datasetId}/progress`, largeCache());
 
       return new Progress(data.total, data.completed, data.pending, data.users);
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_DELETING_DATASET,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_DELETING_DATASET, { cause: error });
     }
   }
 
@@ -230,10 +217,8 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get<BackendDataset>(`/v1/datasets/${datasetId}`, largeCache());
 
       return data;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_FETCHING_DATASET_INFO,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_FETCHING_DATASET_INFO, { cause: error });
     }
   }
 
@@ -244,10 +229,8 @@ export class DatasetRepository implements IDatasetRepository {
       const { name } = responseWorkspace || { name: null };
 
       return name;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_FETCHING_WORKSPACE_INFO,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_FETCHING_WORKSPACE_INFO, { cause: error });
     }
   }
 
@@ -256,10 +239,8 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get<Response<Array<BackendDataset>>>("/v1/me/datasets");
 
       return data;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_FETCHING_FEEDBACK_DATASETS,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_FETCHING_FEEDBACK_DATASETS, { cause: error });
     }
   };
 
@@ -268,10 +249,8 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get("v1/me/workspaces");
 
       return data.items;
-    } catch {
-      throw {
-        response: DATASET_API_ERRORS.ERROR_FETCHING_WORKSPACES,
-      };
+    } catch (error) {
+      throw new ApiError(DATASET_API_ERRORS.ERROR_FETCHING_WORKSPACES, { cause: error });
     }
   };
 

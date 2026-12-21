@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { Response } from "../types";
 import { mediumCache } from "./AxiosCache";
@@ -25,10 +26,8 @@ export class AgentRepository {
       );
 
       return data.items;
-    } catch {
-      throw {
-        response: AGENTS_API_ERRORS.GET_AGENTS,
-      };
+    } catch (error) {
+      throw new ApiError(AGENTS_API_ERRORS.GET_AGENTS, { cause: error });
     }
   }
 }

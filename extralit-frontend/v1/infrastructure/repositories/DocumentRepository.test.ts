@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import { describe, expect, it, vi } from "vitest";
 import type { AxiosInstance } from "axios";
 import { DocumentRepository } from "./DocumentRepository";
@@ -135,12 +136,13 @@ describe("DocumentRepository", () => {
       });
     });
 
-    it("throws a typed error when the request fails", async () => {
+    it("throws an ApiError that keeps the original error when the request fails", async () => {
       const repository = new DocumentRepository(rejectingAxiosMock());
 
-      await expect(repository.getDocumentLayout("d-1")).rejects.toEqual({
-        response: "ERROR_FETCHING_LAYOUT",
-      });
+      const error = await repository.getDocumentLayout("d-1").catch((error: unknown) => error);
+
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ response: "ERROR_FETCHING_LAYOUT", cause: new Error("boom") });
     });
   });
 

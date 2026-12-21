@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 
 import type { BackendExtractionRequest, BackendExtractionResponse } from "~/v1/domain/entities/table/Extraction";
@@ -51,10 +52,10 @@ export class GetLLMExtractionUseCase {
         errorMessage = error.response;
       }
 
-      throw {
-        response: LLM_EXTRACTION_API_ERRORS.ERROR_FETCHING_LLM_EXTRACTION,
+      throw new ApiError(LLM_EXTRACTION_API_ERRORS.ERROR_FETCHING_LLM_EXTRACTION, {
         message: errorMessage,
-      };
+        cause: error,
+      });
     }
   }
 

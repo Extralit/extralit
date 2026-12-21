@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { Document, Segment } from "@/v1/domain/entities/document/Document";
 import type { Segments } from "@/v1/domain/entities/document/Document";
@@ -107,10 +108,8 @@ export class DocumentRepository {
         params: queryParams,
       });
       return data;
-    } catch {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_FETCHING_DOCUMENT,
-      };
+    } catch (error) {
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_FETCHING_DOCUMENT, { cause: error });
     }
   }
 
@@ -121,10 +120,8 @@ export class DocumentRepository {
       });
 
       return data.items;
-    } catch {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_FETCHING_SEGMENTS,
-      };
+    } catch (error) {
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_FETCHING_SEGMENTS, { cause: error });
     }
   }
 
@@ -132,10 +129,8 @@ export class DocumentRepository {
     try {
       const { data } = await this.axios.get<Array<Document>>(`/v1/documents/workspace/${workspaceId}`);
       return data;
-    } catch {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_LISTING_DOCUMENTS,
-      };
+    } catch (error) {
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_LISTING_DOCUMENTS, { cause: error });
     }
   }
 
@@ -159,10 +154,8 @@ export class DocumentRepository {
       });
 
       return toDocumentLayout(data);
-    } catch {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_FETCHING_LAYOUT,
-      };
+    } catch (error) {
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_FETCHING_LAYOUT, { cause: error });
     }
   }
 }

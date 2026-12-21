@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { Response, BackendQuestion } from "../types";
 import { mediumCache, revalidateCache } from "./AxiosCache";
@@ -24,10 +25,8 @@ export class QuestionRepository implements IQuestionRepository {
       });
 
       return data;
-    } catch {
-      throw {
-        response: QUESTION_API_ERRORS.UPDATE,
-      };
+    } catch (error) {
+      throw new ApiError(QUESTION_API_ERRORS.UPDATE, { cause: error });
     }
   }
 
@@ -39,10 +38,8 @@ export class QuestionRepository implements IQuestionRepository {
       );
 
       return data.items;
-    } catch {
-      throw {
-        response: QUESTION_API_ERRORS.GET_QUESTIONS,
-      };
+    } catch (error) {
+      throw new ApiError(QUESTION_API_ERRORS.GET_QUESTIONS, { cause: error });
     }
   }
 
@@ -56,10 +53,8 @@ export class QuestionRepository implements IQuestionRepository {
       revalidateCache(`/v1/datasets/${question.datasetId}/questions`);
 
       return data;
-    } catch {
-      throw {
-        response: QUESTION_API_ERRORS.UPDATE,
-      };
+    } catch (error) {
+      throw new ApiError(QUESTION_API_ERRORS.UPDATE, { cause: error });
     }
   }
 

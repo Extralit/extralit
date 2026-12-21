@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 
 import type {
@@ -37,10 +38,10 @@ export class GetImportAnalysisUseCase {
         errorMessage = `HTTP ${error.response.status}: ${error.response.statusText || "Request failed"}`;
       }
 
-      throw {
-        response: IMPORT_ANALYSIS_API_ERRORS.ERROR_FETCHING_IMPORT_ANALYSIS,
+      throw new ApiError(IMPORT_ANALYSIS_API_ERRORS.ERROR_FETCHING_IMPORT_ANALYSIS, {
         message: errorMessage,
-      };
+        cause: error,
+      });
     }
   }
 

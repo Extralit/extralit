@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { BackendMetadata, Response } from "../types";
 import { MetadataMetricsRepository } from "./MetadataMetricsRepository";
@@ -23,10 +24,8 @@ export class MetadataRepository {
       const items = await this.getMetadataProperties(datasetId);
 
       return this.completeEmptyMetadataFilters(items);
-    } catch {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_FETCHING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_FETCHING_METADATA, { cause: error });
     }
   }
 
@@ -39,10 +38,8 @@ export class MetadataRepository {
       );
 
       return data.items;
-    } catch {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_FETCHING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_FETCHING_METADATA, { cause: error });
     }
   }
 
@@ -56,10 +53,8 @@ export class MetadataRepository {
       revalidateCache(`/v1/datasets/${metadata.datasetId}/metadata-properties`);
 
       return data;
-    } catch {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_UPDATING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_UPDATING_METADATA, { cause: error });
     }
   }
 
@@ -76,10 +71,8 @@ export class MetadataRepository {
       revalidateCache(`/v1/datasets/${datasetId}/metadata-properties`);
 
       return data;
-    } catch {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_CREATING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_CREATING_METADATA, { cause: error });
     }
   }
 

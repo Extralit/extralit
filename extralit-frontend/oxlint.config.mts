@@ -28,7 +28,6 @@ const pendingRules = off([
   "typescript/no-unsafe-member-access",
   "typescript/no-unsafe-return",
   "typescript/no-unsafe-type-assertion",
-  "typescript/only-throw-error",
   "typescript/return-await",
   "typescript/switch-exhaustiveness-check",
   "typescript/unbound-method",
@@ -152,8 +151,8 @@ export default defineConfig({
         "no-unused-expressions": "error",
         "typescript/no-namespace": ["error", { allowDeclarations: true }],
         "typescript/no-this-alias": "error",
-        // The preset enables these in its own TypeScript override, which outranks the root rules.
-        ...off(["typescript/no-floating-promises", "typescript/only-throw-error"]),
+        // The preset enables this in its own TypeScript override, which outranks the root rules.
+        ...off(["typescript/no-floating-promises"]),
       },
     },
     {

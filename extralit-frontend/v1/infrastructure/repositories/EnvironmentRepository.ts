@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { BackendEnvironment } from "../types/environment";
 import type { PublicAxiosInstance } from "../services/useAxiosExtension";
@@ -50,10 +51,8 @@ export class EnvironmentRepository implements IEnvironmentRepository {
           spacePersistentStorageEnabled: huggingface.space_persistent_storage_enabled,
         }
       );
-    } catch {
-      throw {
-        response: ENVIRONMENT_API_ERRORS.FETCHING,
-      };
+    } catch (error) {
+      throw new ApiError(ENVIRONMENT_API_ERRORS.FETCHING, { cause: error });
     }
   }
 }

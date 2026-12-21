@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { BackendVector } from "../types/vector";
 import type { Response } from "../types";
@@ -20,10 +21,8 @@ export class VectorRepository {
       );
 
       return data.items;
-    } catch {
-      throw {
-        response: VECTOR_API_ERRORS.FETCHING,
-      };
+    } catch (error) {
+      throw new ApiError(VECTOR_API_ERRORS.FETCHING, { cause: error });
     }
   }
 
@@ -37,10 +36,8 @@ export class VectorRepository {
       revalidateCache(`/v1/datasets/${vector.datasetId}/vectors-settings`);
 
       return data;
-    } catch {
-      throw {
-        response: VECTOR_API_ERRORS.UPDATE,
-      };
+    } catch (error) {
+      throw new ApiError(VECTOR_API_ERRORS.UPDATE, { cause: error });
     }
   }
 

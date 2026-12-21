@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { BackendMetadataMetric } from "../types";
 import { mediumCache } from "./AxiosCache";
@@ -20,10 +21,8 @@ export class MetadataMetricsRepository {
         id: metadataId,
         ...data,
       };
-    } catch {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_FETCHING_METADATA_METRIC,
-      };
+    } catch (error) {
+      throw new ApiError(RECORD_API_ERRORS.ERROR_FETCHING_METADATA_METRIC, { cause: error });
     }
   }
 }

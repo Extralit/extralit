@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance, AxiosHeaders } from "axios";
 import type { FileMetadata } from "../entities/table/Schema";
 import type { ValidationSchema } from "../entities/table/Validation";
@@ -35,10 +36,7 @@ export class GetExtractionSchemaUseCase {
         errorMessage = error.response;
       }
 
-      throw {
-        response: FILES_API_ERRORS.ERROR_FETCHING_SCHEMA_FILE,
-        message: errorMessage,
-      };
+      throw new ApiError(FILES_API_ERRORS.ERROR_FETCHING_SCHEMA_FILE, { message: errorMessage, cause: error });
     }
   }
 }

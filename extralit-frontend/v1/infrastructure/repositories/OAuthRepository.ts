@@ -1,3 +1,4 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 import type { Response } from "../types";
 import { useRunningEnvironment } from "../services/useRunningEnvironment";
@@ -33,10 +34,8 @@ export class OAuthRepository implements IOAuthRepository {
       const { data } = await this.axios.get<Response<Array<BackendOAuthProvider>>>(url, largeCache());
 
       return data.items.map((i) => new OAuthProvider(i.name));
-    } catch {
-      throw {
-        response: OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_PROVIDERS,
-      };
+    } catch (error) {
+      throw new ApiError(OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_PROVIDERS, { cause: error });
     }
   }
 
@@ -68,10 +67,8 @@ export class OAuthRepository implements IOAuthRepository {
       });
 
       return data.access_token;
-    } catch {
-      throw {
-        response: OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_ACCESS_TOKEN,
-      };
+    } catch (error) {
+      throw new ApiError(OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_ACCESS_TOKEN, { cause: error });
     }
   }
 
