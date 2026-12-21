@@ -459,8 +459,8 @@ class TestDatasetQuestions:
                     {"value": "D wrong value"},
                 ],
             },
-            {"type": "rating", "options": [{"value": value} for value in range(0, RATING_OPTIONS_MIN_ITEMS - 1)]},
-            {"type": "rating", "options": [{"value": value} for value in range(0, RATING_OPTIONS_MAX_ITEMS + 1)]},
+            {"type": "rating", "options": [{"value": value} for value in range(RATING_OPTIONS_MIN_ITEMS - 1)]},
+            {"type": "rating", "options": [{"value": value} for value in range(RATING_OPTIONS_MAX_ITEMS + 1)]},
             {"type": "rating", "options": "invalid"},
             {"type": "rating", "options": [{"value": 1}, {"value": 1}]},
             {"type": "rating", "options": [{"value": 1}, {"value": 2}, {"value": 13}]},
@@ -562,7 +562,7 @@ class TestDatasetQuestions:
                         "text": value,
                         "description": value,
                     }
-                    for value in range(0, RANKING_OPTIONS_MAX_ITEMS + 1)
+                    for value in range(RANKING_OPTIONS_MAX_ITEMS + 1)
                 ],
             },
             {
@@ -579,7 +579,7 @@ class TestDatasetQuestions:
             {"type": "span", "options": []},
             {
                 "type": "span",
-                "options": [{"value": value, "text": value} for value in range(0, settings.span_options_max_items + 1)],
+                "options": [{"value": value, "text": value} for value in range(settings.span_options_max_items + 1)],
             },
         ],
     )

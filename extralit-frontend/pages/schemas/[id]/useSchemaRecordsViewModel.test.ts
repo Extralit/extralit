@@ -10,7 +10,7 @@ import { SchemaRecord } from "~/v1/domain/entities/schema/SchemaRecord";
 import { Schema } from "~/v1/domain/entities/schema/Schema";
 import { SchemaVersion } from "~/v1/domain/entities/schema/SchemaVersion";
 import { ColumnMeta } from "~/v1/domain/entities/schema/ColumnMeta";
-import { SearchCriteria } from "~/v1/domain/entities/search/SearchCriteria";
+import type { SearchCriteria } from "~/v1/domain/entities/search/SearchCriteria";
 import { useSchemaRecordsViewModel } from "./useSchemaRecordsViewModel";
 
 const RECORD = new SchemaRecord("r-1", "s-1", "10.1000/j.x", null, { title: "A study" }, null, "pending", "", "");

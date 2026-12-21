@@ -18,7 +18,7 @@ const BACKEND_RECORD = {
 describe("SchemaRecordRepository", () => {
   it("lists records with paging/reference params and maps the page", async () => {
     const axios = {
-      get: vi.fn(async () => ({ data: { items: [BACKEND_RECORD], total: 12000 } })),
+      get: vi.fn(async () => ({ data: { items: [BACKEND_RECORD], total: 12_000 } })),
     } as unknown as AxiosInstance;
     const repository = new SchemaRecordRepository(axios);
 
@@ -29,7 +29,7 @@ describe("SchemaRecordRepository", () => {
       { params: { offset: 0, limit: 25, reference: "10.1000/j.x", include: undefined } },
     ]);
     expect(page.items[0].reference).toBe("10.1000/j.x");
-    expect(page.total).toBe(12000);
+    expect(page.total).toBe(12_000);
   });
 
   it("joins the include keys into a comma-separated query param", async () => {

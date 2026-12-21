@@ -12,6 +12,7 @@ from extralit_server.contexts.workflows import (
     get_failed_jobs_in_group,
     get_workflow_status_from_group,
     is_workflow_resumable,
+    list_workflows,
     restart_failed_jobs_in_workflow,
     restart_failed_workflow,
 )
@@ -517,3 +518,12 @@ class TestRQGroupsFailureScenarios:
             table_job.requeue.assert_called_once()
 
             mock_update.assert_called_once_with(db_mock, mock_document_workflow, "running")
+
+    @pytest.mark.asyncio
+    async def test_list_workflows_query_error_propagates(self):
+        """A failed workflow query raises instead of reading as an empty listing."""
+        db_mock = AsyncMock()
+        db_mock.execute.side_effect = RuntimeError("database unavailable")
+
+        with pytest.raises(RuntimeError, match="database unavailable"):
+            await list_workflows(db_mock)

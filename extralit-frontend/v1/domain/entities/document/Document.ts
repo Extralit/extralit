@@ -1,4 +1,4 @@
-import { type LabelAnswer } from "../IAnswer";
+import type { LabelAnswer } from "../IAnswer";
 
 export class Segment {
   constructor(
@@ -18,7 +18,7 @@ export class Segment {
 }
 
 export interface Segments {
-  items: Segment[];
+  items: Array<Segment>;
 }
 
 export class Document {
@@ -30,7 +30,7 @@ export class Document {
     public readonly doi?: string,
     public readonly page_number?: number | string,
     public reference?: string,
-    public segments?: Segment[],
+    public segments?: Array<Segment>,
     public readonly metadata?: Record<string, any>,
     public readonly thumbnail_url?: string,
     public readonly inserted_at?: string,
@@ -39,7 +39,7 @@ export class Document {
     this.segments = segments || [];
   }
 
-  getSegmentSelections(): LabelAnswer[] {
+  getSegmentSelections(): Array<LabelAnswer> {
     if (!this.segments) {
       return null;
     }
@@ -47,7 +47,9 @@ export class Document {
     const selections = this.segments
       ?.filter((segment) => segment?.header)
       ?.reduce((unique, segment) => {
-        if (!segment?.header || unique.some((item) => item.header === segment.header)) return unique;
+        if (!segment?.header || unique.some((item) => item.header === segment.header)) {
+          return unique;
+        }
         return [...unique, segment];
       }, [])
       .map((segment) => {

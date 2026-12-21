@@ -5,7 +5,7 @@ import { useUser } from "~/v1/infrastructure/services/useUser";
 
 export const useUserInfoViewModel = () => {
   const isLoadingWorkspaces = ref(false);
-  const workspaces = ref<any[]>([]);
+  const workspaces = ref<Array<any>>([]);
   const { user } = useUser();
   const getWorkspacesUseCase = useResolve(GetWorkspacesUseCase);
 

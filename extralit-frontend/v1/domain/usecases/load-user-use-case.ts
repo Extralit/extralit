@@ -1,5 +1,5 @@
-import { type IAuthService } from "../services/IAuthService";
-import { type IUserRepository } from "../services/IUserRepository";
+import type { IAuthService } from "../services/IAuthService";
+import type { IUserRepository } from "../services/IUserRepository";
 
 export class LoadUserUseCase {
   constructor(
@@ -8,8 +8,12 @@ export class LoadUserUseCase {
   ) {}
 
   async execute() {
-    if (!this.auth.loggedIn) return;
-    if (this.auth.user?.id) return;
+    if (!this.auth.loggedIn) {
+      return;
+    }
+    if (this.auth.user?.id) {
+      return;
+    }
 
     const user = await this.userRepository.getUser();
 

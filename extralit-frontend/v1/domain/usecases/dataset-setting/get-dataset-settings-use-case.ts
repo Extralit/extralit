@@ -4,11 +4,11 @@ import { Metadata } from "../../entities/metadata/Metadata";
 import { Question } from "../../entities/question/Question";
 import { Suggestion } from "../../entities/question/Suggestion";
 import { Vector } from "../../entities/vector/Vector";
-import { type IDatasetRepository } from "../../services/IDatasetRepository";
-import { type IDatasetSettingStorage } from "../../services/IDatasetSettingStorage";
-import { type IQuestionRepository } from "../../services/IQuestionRepository";
-import { type RoleService } from "../../services/RoleService";
-import { FieldRepository, MetadataRepository, VectorRepository } from "~/v1/infrastructure/repositories";
+import type { IDatasetRepository } from "../../services/IDatasetRepository";
+import type { IDatasetSettingStorage } from "../../services/IDatasetSettingStorage";
+import type { IQuestionRepository } from "../../services/IQuestionRepository";
+import type { RoleService } from "../../services/RoleService";
+import type { FieldRepository, MetadataRepository, VectorRepository } from "~/v1/infrastructure/repositories";
 
 export class GetDatasetSettingsUseCase {
   constructor(
@@ -90,9 +90,11 @@ export class GetDatasetSettingsUseCase {
     return new DatasetSetting(dataset, questions, fields, vectors, metadataProperties);
   }
 
-  private setUpFakeSuggestion(questions: Question[]) {
+  private setUpFakeSuggestion(questions: Array<Question>) {
     for (const question of questions) {
-      if (!question.isMultiLabelType) continue;
+      if (!question.isMultiLabelType) {
+        continue;
+      }
 
       if (question.settings.options.length > 3) {
         const suggestion = new Suggestion(

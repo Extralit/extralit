@@ -11,6 +11,6 @@ export class UpdateTeamProgressEventHandler extends Handler<RecordResponseUpdate
   protected handle(event: RecordResponseUpdatedEvent): void | Promise<any> {
     const getDatasetProgress = useResolve(GetDatasetProgressUseCase);
 
-    getDatasetProgress.execute(event.record.datasetId);
+    void getDatasetProgress.execute(event.record.datasetId);
   }
 }

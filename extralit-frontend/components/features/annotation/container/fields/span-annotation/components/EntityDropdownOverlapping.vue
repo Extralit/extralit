@@ -112,7 +112,9 @@ export default {
     },
     includePreselectedOption() {
       const option = this.filteredOptions[this.preSelectionIndex];
-      if (!this.filteredOptions.length) return;
+      if (!this.filteredOptions.length) {
+        return;
+      }
       if (this.selection.includes(option)) {
         this.excludeOption(option);
       } else {

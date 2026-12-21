@@ -1,5 +1,5 @@
-import { DatasetCreation } from "../entities/hub/DatasetCreation";
-import { HubRepository } from "~/v1/infrastructure/repositories";
+import type { DatasetCreation } from "../entities/hub/DatasetCreation";
+import type { HubRepository } from "~/v1/infrastructure/repositories";
 
 export class GetFirstRecordFromHub {
   constructor(private readonly hubRepository: HubRepository) {}

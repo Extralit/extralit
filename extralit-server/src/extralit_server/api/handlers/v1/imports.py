@@ -18,6 +18,7 @@ from extralit_server.api.schemas.v1.imports import (
 )
 from extralit_server.contexts.imports import analyze_import_status, create_import_history
 from extralit_server.database import get_async_db
+from extralit_server.errors import ForbiddenOperationError
 from extralit_server.models import ImportHistory, User, Workspace
 from extralit_server.security import auth
 
@@ -51,7 +52,7 @@ async def analyze_import(
     Raises:
         HTTPException: If workspace doesn't exist or other validation errors occur
     """
-    await authorize(current_user, DocumentPolicy.create())
+    await authorize(current_user, DocumentPolicy.create(analysis_request.workspace_id))
 
     workspace = await Workspace.get(db, analysis_request.workspace_id)
     if not workspace:
@@ -151,7 +152,7 @@ async def create_import_history_endpoint(
     Raises:
         HTTPException: If workspace doesn't exist or creation fails
     """
-    await authorize(current_user, DocumentPolicy.create())
+    await authorize(current_user, DocumentPolicy.create(import_history_create.workspace_id))
 
     workspace = await Workspace.get(db, import_history_create.workspace_id)
     if not workspace:
@@ -289,7 +290,7 @@ async def list_import_histories(
     Raises:
         HTTPException: If workspace doesn't exist or access denied
     """
-    await authorize(current_user, DocumentPolicy.create())
+    await authorize(current_user, DocumentPolicy.get(workspace_id))
 
     workspace = await Workspace.get(db, workspace_id)
     if not workspace:
@@ -358,8 +359,6 @@ async def get_import_history(
     Raises:
         HTTPException: If record doesn't exist or access denied
     """
-    await authorize(current_user, DocumentPolicy.create())
-
     try:
         query = select(ImportHistory).options(selectinload(ImportHistory.user)).where(ImportHistory.id == history_id)
         result = await db.execute(query)
@@ -371,7 +370,8 @@ async def get_import_history(
                 detail=f"Import history with id `{history_id}` not found",
             )
 
-        # Check workspace access
+        await authorize(current_user, DocumentPolicy.get(history.workspace_id))
+
         workspace = await Workspace.get(db, history.workspace_id)
         if not workspace:
             raise HTTPException(
@@ -392,7 +392,7 @@ async def get_import_history(
         _LOGGER.info(f"Retrieved import history {history_id}")
         return response
 
-    except HTTPException:
+    except (HTTPException, ForbiddenOperationError):
         raise
     except Exception as e:
         _LOGGER.error(f"Error retrieving import history {history_id}: {e!s}")

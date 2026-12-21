@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import { type ProjectionColumn, type ProjectionGridRow } from "../../domain/entities/projection/WorkspaceProjection";
+import type { ProjectionColumn, ProjectionGridRow } from "../../domain/entities/projection/WorkspaceProjection";
 
 // Hand-written response interfaces (no generated v1 client — see the 20 repositories under
 // v1/infrastructure/repositories/ for the same convention).
@@ -17,7 +17,7 @@ interface BackendWorkspaceProjectionCell {
   source: "response" | "suggestion";
   record_id: string;
   agent: string | null;
-  score: number | number[] | null;
+  score: number | Array<number> | null;
 }
 
 interface BackendWorkspaceProjectionRow {
@@ -27,14 +27,14 @@ interface BackendWorkspaceProjectionRow {
 }
 
 interface BackendWorkspaceProjection {
-  columns: BackendWorkspaceProjectionColumn[];
-  rows: BackendWorkspaceProjectionRow[];
+  columns: Array<BackendWorkspaceProjectionColumn>;
+  rows: Array<BackendWorkspaceProjectionRow>;
   total_references: number;
 }
 
 export interface WorkspaceProjectionPageDto {
-  columns: ProjectionColumn[];
-  rows: ProjectionGridRow[];
+  columns: Array<ProjectionColumn>;
+  rows: Array<ProjectionGridRow>;
   totalReferences: number;
 }
 

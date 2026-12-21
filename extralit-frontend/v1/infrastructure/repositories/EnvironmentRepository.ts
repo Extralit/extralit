@@ -1,9 +1,10 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { type BackendEnvironment } from "../types/environment";
-import { type PublicAxiosInstance } from "../services/useAxiosExtension";
+import type { BackendEnvironment } from "../types/environment";
+import type { PublicAxiosInstance } from "../services/useAxiosExtension";
 import { largeCache } from "./AxiosCache";
 import { Environment } from "~/v1/domain/entities/environment/Environment";
-import { type IEnvironmentRepository } from "~/v1/domain/services/IEnvironmentRepository";
+import type { IEnvironmentRepository } from "~/v1/domain/services/IEnvironmentRepository";
 
 const enum ENVIRONMENT_API_ERRORS {
   FETCHING = "ERROR_FETCHING_ENVIRONMENT_SETTINGS",
@@ -50,10 +51,8 @@ export class EnvironmentRepository implements IEnvironmentRepository {
           spacePersistentStorageEnabled: huggingface.space_persistent_storage_enabled,
         }
       );
-    } catch (err) {
-      throw {
-        response: ENVIRONMENT_API_ERRORS.FETCHING,
-      };
+    } catch (error) {
+      throw new ApiError(ENVIRONMENT_API_ERRORS.FETCHING, { cause: error });
     }
   }
 }

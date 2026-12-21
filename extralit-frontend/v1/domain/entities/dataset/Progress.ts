@@ -28,8 +28,12 @@ export class Progress {
   }
 
   get isCompleted() {
-    if (!this.hasMetrics) return false;
-    if (this.total === 0) return false;
+    if (!this.hasMetrics) {
+      return false;
+    }
+    if (this.total === 0) {
+      return false;
+    }
 
     return this.completed === this.total;
   }

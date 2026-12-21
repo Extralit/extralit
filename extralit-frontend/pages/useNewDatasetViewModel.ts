@@ -9,7 +9,7 @@ export const useNewDatasetViewModel = () => {
   const getNewHfDatasetByRepoId = async (repositoryId: string) => {
     try {
       datasetConfig.value = await getDatasetCreationUseCase.execute(repositoryId);
-    } catch (e) {
+    } catch {
       showError(createError({ statusCode: 404, message: "Cannot fetch the dataset" }));
     }
   };

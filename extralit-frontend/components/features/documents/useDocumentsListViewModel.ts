@@ -6,11 +6,11 @@
 import { ref, computed, watch, onMounted } from "vue";
 import { useResolve } from "ts-injecty";
 import { GetDocumentsByWorkspaceUseCase } from "~/v1/domain/usecases/get-documents-by-workspace-use-case";
-import { Document } from "~/v1/domain/entities/document/Document";
+import type { Document } from "~/v1/domain/entities/document/Document";
 
 export interface DocumentGroup {
   reference: string | null;
-  documents: Document[];
+  documents: Array<Document>;
   metadata: Record<string, any> | null;
 }
 
@@ -18,7 +18,7 @@ export const useDocumentsListViewModel = (props: { workspaceId: string }) => {
   const getDocumentsByWorkspaceUseCase = useResolve(GetDocumentsByWorkspaceUseCase);
 
   // Reactive state
-  const documents = ref<Document[]>([]);
+  const documents = ref<Array<Document>>([]);
   const isLoading = ref(false);
   const error = ref<string | null>(null);
 
@@ -57,9 +57,9 @@ export const useDocumentsListViewModel = (props: { workspaceId: string }) => {
     try {
       const response = await getDocumentsByWorkspaceUseCase.execute(props.workspaceId);
       documents.value = response;
-    } catch (err) {
+    } catch (error_) {
       // eslint-disable-next-line no-console
-      console.error("Failed to load documents:", err);
+      console.error("Failed to load documents:", error_);
       error.value = "Failed to load documents. Please try again.";
       documents.value = [];
     } finally {
@@ -68,7 +68,7 @@ export const useDocumentsListViewModel = (props: { workspaceId: string }) => {
   };
 
   // Document grouping logic
-  const groupDocumentsByReference = (docs: Document[]): DocumentGroup[] => {
+  const groupDocumentsByReference = (docs: Array<Document>): Array<DocumentGroup> => {
     const groups = new Map<string, DocumentGroup>();
 
     docs.forEach((document) => {

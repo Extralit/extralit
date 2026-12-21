@@ -1,8 +1,8 @@
-import { RecordCriteria } from "../entities/record/RecordCriteria";
-import { type IRecordStorage } from "../services/IRecordStorage";
-import { GetDatasetProgressUseCase } from "./get-dataset-progress-use-case";
-import { GetRecordsByCriteriaUseCase } from "./get-records-by-criteria-use-case";
-import { GetUserMetricsUseCase } from "./get-user-metrics-use-case";
+import type { RecordCriteria } from "../entities/record/RecordCriteria";
+import type { IRecordStorage } from "../services/IRecordStorage";
+import type { GetDatasetProgressUseCase } from "./get-dataset-progress-use-case";
+import type { GetRecordsByCriteriaUseCase } from "./get-records-by-criteria-use-case";
+import type { GetUserMetricsUseCase } from "./get-user-metrics-use-case";
 
 export class LoadRecordsToAnnotateUseCase {
   private isBuffering = false;
@@ -55,7 +55,9 @@ export class LoadRecordsToAnnotateUseCase {
     if (!isFilteringBySimilarity && !isNextRecordExist) {
       const newRecords = await this.getRecords.execute(criteria);
 
-      if (newRecords.hasRecordsToAnnotate) records.append(newRecords);
+      if (newRecords.hasRecordsToAnnotate) {
+        records.append(newRecords);
+      }
 
       isNextRecordExist = records.existsRecordOn(page);
 
@@ -78,17 +80,21 @@ export class LoadRecordsToAnnotateUseCase {
   private loadBuffer(criteria: RecordCriteria) {
     const { page, isFilteringBySimilarity, isPaginatingBackward } = criteria;
 
-    if (isFilteringBySimilarity || isPaginatingBackward) return;
+    if (isFilteringBySimilarity || isPaginatingBackward) {
+      return;
+    }
 
     const records = this.recordsStorage.get();
 
     if (records.shouldBuffering(page)) {
-      this.loadBufferedRecords(criteria);
+      void this.loadBufferedRecords(criteria);
     }
   }
 
   private async loadBufferedRecords(criteria: RecordCriteria) {
-    if (this.isBuffering) return;
+    if (this.isBuffering) {
+      return;
+    }
 
     const { isPaginatingForward } = criteria;
 
@@ -104,7 +110,9 @@ export class LoadRecordsToAnnotateUseCase {
 
       const newRecords = await this.getRecords.execute(newCriteria);
 
-      if (newRecords.hasRecordsToAnnotate) records.append(newRecords);
+      if (newRecords.hasRecordsToAnnotate) {
+        records.append(newRecords);
+      }
 
       this.recordsStorage.save(records);
     } catch {

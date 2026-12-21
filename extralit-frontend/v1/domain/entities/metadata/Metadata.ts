@@ -5,7 +5,7 @@ interface OriginalMetadata {
 
 interface MetadataSettings {
   type: string;
-  values?: string[];
+  values?: Array<string>;
   min?: number;
   max?: number;
 }
@@ -36,7 +36,9 @@ export class Metadata {
   }
 
   get hasValues() {
-    if (this.isTerms) return this.settings.values?.length > 0;
+    if (this.isTerms) {
+      return this.settings.values?.length > 0;
+    }
 
     return this.settings.max !== null && this.settings.min !== null;
   }
@@ -48,13 +50,14 @@ export class Metadata {
   }
 
   private MAX_TITLE_LENGTH = 500;
-  public validate(): Record<"title", string[]> {
-    const validations: Record<"title", string[]> = {
+  public validate(): Record<"title", Array<string>> {
+    const validations: Record<"title", Array<string>> = {
       title: [],
     };
 
-    if (this.title?.length > this.MAX_TITLE_LENGTH)
+    if (this.title?.length > this.MAX_TITLE_LENGTH) {
       validations.title.push(`This must be less than ${this.MAX_TITLE_LENGTH}.`);
+    }
 
     return validations;
   }

@@ -9,7 +9,7 @@ class Routine {
 }
 
 class Queue {
-  private readonly queue: Routine[] = [];
+  private readonly queue: Array<Routine> = [];
 
   async enqueue(element: Executable) {
     const routine = new Routine(element);
@@ -19,7 +19,9 @@ class Queue {
   }
 
   private async tryExecution() {
-    if (this.size > 1) return;
+    if (this.size > 1) {
+      return;
+    }
 
     while (!this.isEmpty) {
       const routine = this.peek();

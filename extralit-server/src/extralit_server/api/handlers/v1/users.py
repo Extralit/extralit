@@ -102,9 +102,4 @@ async def list_user_workspaces(
 
     user = await User.get_or_raise(db, user_id)
 
-    if user.is_owner:
-        workspaces = await accounts.list_workspaces(db)
-    else:
-        workspaces = await accounts.list_workspaces_by_user_id(db, user_id)
-
-    return Workspaces(items=workspaces)
+    return Workspaces(items=await accounts.list_workspaces_for_user(db, user))

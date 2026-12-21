@@ -160,7 +160,9 @@ export default {
 
   computed: {
     progressPercentage() {
-      if (this.steps.length <= 1) return 100;
+      if (this.steps.length <= 1) {
+        return 100;
+      }
       return ((this.currentStep + 1) / this.steps.length) * 100;
     },
 

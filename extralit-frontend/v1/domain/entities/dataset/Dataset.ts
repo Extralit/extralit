@@ -1,5 +1,5 @@
-import { User } from "../user/User";
-import { Progress } from "./Progress";
+import type { User } from "../user/User";
+import type { Progress } from "./Progress";
 
 interface DatasetDistribution {
   strategy: string;
@@ -11,9 +11,9 @@ interface DatasetMetadata {
   subset: string;
   split: string;
   mapping: {
-    fields: { source: string; target: string }[];
-    metadata: { source: string; target: string }[];
-    suggestions: { source: string; target: string }[];
+    fields: Array<{ source: string; target: string }>;
+    metadata: Array<{ source: string; target: string }>;
+    suggestions: Array<{ source: string; target: string }>;
     external_id?: string;
   };
 }
@@ -66,11 +66,17 @@ export class Dataset {
   }
 
   restore(part: "guidelines" | "metadata" | "distribution") {
-    if (part === "guidelines") return this.restoreGuidelines();
+    if (part === "guidelines") {
+      return this.restoreGuidelines();
+    }
 
-    if (part === "metadata") return this.restoreMetadata();
+    if (part === "metadata") {
+      return this.restoreMetadata();
+    }
 
-    if (part === "distribution") return this.restoreDistribution();
+    if (part === "distribution") {
+      return this.restoreDistribution();
+    }
   }
 
   private restoreGuidelines() {
@@ -109,8 +115,8 @@ export class Dataset {
     this.updatedAt = when;
   }
 
-  validate(): Record<"guidelines" | "distribution", string[]> {
-    const validations: Record<"guidelines" | "distribution", string[]> = {
+  validate(): Record<"guidelines" | "distribution", Array<string>> {
+    const validations: Record<"guidelines" | "distribution", Array<string>> = {
       guidelines: [],
       distribution: [],
     };
@@ -139,7 +145,9 @@ export class Dataset {
   }
 
   createCodeSnippetFromHub(user: User) {
-    if (!this.createdFromUI) return;
+    if (!this.createdFromUI) {
+      return;
+    }
 
     const mappingArg = {};
 

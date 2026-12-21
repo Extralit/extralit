@@ -1,7 +1,7 @@
 import { useResolve } from "ts-injecty";
 import { onBeforeMount, ref } from "vue";
 import { GetDatasetProgressUseCase } from "@/v1/domain/usecases/get-dataset-progress-use-case";
-import { Progress } from "~/v1/domain/entities/dataset/Progress";
+import type { Progress } from "~/v1/domain/entities/dataset/Progress";
 import { useRoutes } from "@/v1/infrastructure/services";
 
 export const useDatasetCardViewModel = (props) => {

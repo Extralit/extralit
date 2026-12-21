@@ -16,12 +16,12 @@ dynamic = ["version"]
 dependencies = [
     "httpx>=0.26.0",
     "pydantic>=2.14.4, <3.0.0",
-    "huggingface_hub>=2.5.0",
-    "tqdm>=4.60.0",
+    "huggingface-hub>=2.8.0",
+    "tqdm>=4.70.2",
     "rich>=10.0.0",
     "datasets>=5.2.0,<6",
     "pillow>=9.5.0",
-    "standardwebhooks>=1.3.0",
+    "standardwebhooks>=1.4.2",
     "typer>=0.29.1",
     "lazy-loader>=0.4",
     "bibtexparser>=2.0.0,<3",
@@ -47,12 +47,13 @@ packages = ["src/extralit"]
 # Match requires-python; ty otherwise infers from the active interpreter.
 python-version = "3.10"
 python = ".venv"
-
-[tool.ty.src]
-root = "./src"
+root = ["./src"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.format]
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = [
@@ -69,6 +70,47 @@ select = [
     "PLE",   # pylint errors (includes await-outside-async)
     "FAST",  # FastAPI-specific rules (valuable for your backend)
     "RUF",   # ruff-specific rules
+    "DTZ004", # utcfromtimestamp
+    "DTZ007", # strptime without a zone
+    "DTZ011", # date.today
+    "DTZ012", # date.fromtimestamp
+    "DTZ901", # datetime.min / datetime.max
+    "ISC",   # implicit string concatenation (missing commas)
+    "LOG001", # Logger() instead of getLogger()
+    "LOG004", # .exception() outside a handler
+    "LOG007", # .exception(exc_info=False)
+    "LOG009", # logging.WARN
+    "LOG014", # exc_info outside a handler
+    "PGH005", # mock assertions that never run
+    "PIE",   # duplicate fields and enum values, redundant syntax
+    "PLR1708", # raise StopIteration in a generator
+    "PLR1722", # exit() / quit()
+    "PLW0127", # self-assignment
+    "PLW0128", # name assigned twice in one target
+    "PLW0129", # assert on a string literal
+    "PLW0133", # exception created but not raised
+    "PLW0177", # comparison with NaN
+    "PLW0406", # module imports itself
+    "PLW0602", # global without assignment
+    "PLW0711", # except A or B
+    "PLW1501", # invalid open() mode
+    "PLW1507", # shallow copy of os.environ
+    "PLW1509", # Popen preexec_fn
+    "PLW2101", # with Lock(): that locks nothing
+    "PT010", # pytest.raises without an exception
+    "PT015", # assert False
+    "S102",  # exec
+    "S112",  # try / except / continue without logging
+    "S301",  # pickle
+    "S306",  # mktemp
+    "S307",  # eval
+    "S501",  # TLS verification off
+    "S506",  # unsafe yaml.load
+    "S604",  # shell=True
+    "S605",  # os.system
+    "S701",  # jinja2 autoescape off
+    "T10",   # leftover breakpoint()
+    "TRY401", # exception repeated in logging.exception
 ]
 ignore = [
     "E402",
@@ -81,7 +123,8 @@ ignore = [
     "RUF012",
     "B008",
     "FAST002",
-    "B023"
+    "B023",
+    "PIE810", # startswith tuple
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -127,7 +170,7 @@ constraint-dependencies = [
     "filelock>=3.20.3",
     "fsspec>=2026.6.0",
     "gitpython>=3.1.60",
-    "huggingface-hub>=2.5.0",
+    "huggingface-hub>=2.8.0",
     "idna>=3.15",
     "mistune>=3.3.0",
     "multidict>=6.9.1",

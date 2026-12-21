@@ -1,7 +1,7 @@
 import { useQueue } from "./useQueue";
 
 describe("Queue should", () => {
-  test("execute each element in a queue synchronously", (done: () => void) => {
+  test("execute each element in a queue synchronously", async () => {
     let current = 0;
     const queue = useQueue();
 
@@ -31,12 +31,10 @@ describe("Queue should", () => {
       );
 
       expect(current).toBe(2);
-
-      done();
     };
 
-    queue.enqueue(() => firstCall());
+    await Promise.all([queue.enqueue(firstCall), queue.enqueue(secondCall)]);
 
-    queue.enqueue(() => secondCall());
+    expect(current).toBe(2);
   });
 });

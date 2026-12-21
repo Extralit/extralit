@@ -16,10 +16,14 @@ export class SimilarityCriteria extends Criteria {
   public order: SimilarityOrder;
 
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     const params = urlParams.split(".");
-    if (params.length !== 8) return;
+    if (params.length !== 8) {
+      return;
+    }
 
     this.recordId = params[1];
     this.vectorName = params[3];
@@ -30,7 +34,9 @@ export class SimilarityCriteria extends Criteria {
   withValue(similarityCriteria: SimilarityCriteria) {
     const { recordId, vectorName, limit, order } = similarityCriteria;
 
-    if (!recordId && !vectorName && !limit && !order) return;
+    if (!recordId && !vectorName && !limit && !order) {
+      return;
+    }
 
     this.recordId = recordId;
     this.vectorName = vectorName;
@@ -48,7 +54,9 @@ export class SimilarityCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     return `record.${this.recordId}.vector.${this.vectorName}.limit.${this.limit}.order.${this.order}`;
   }

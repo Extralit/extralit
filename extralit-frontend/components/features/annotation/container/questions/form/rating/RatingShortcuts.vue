@@ -27,7 +27,9 @@ export default {
     selectByKeyCode(keyCode) {
       const target = this.options.find(({ value }) => value == keyCode);
 
-      if (target) document.getElementById(target.id).click();
+      if (target) {
+        document.getElementById(target.id).click();
+      }
 
       this.reset();
     },
@@ -39,8 +41,12 @@ export default {
       this.timer = null;
     },
     answerRatingFor(event) {
-      if (this.timer) clearTimeout(this.timer);
-      if (event.key == "Tab") return;
+      if (this.timer) {
+        clearTimeout(this.timer);
+      }
+      if (event.key == "Tab") {
+        return;
+      }
 
       if (event.code == "Space") {
         return document.activeElement.click();
@@ -48,7 +54,9 @@ export default {
 
       this.keyCode += event.key;
 
-      if (isNaN(this.keyCode)) return this.reset();
+      if (isNaN(this.keyCode)) {
+        return this.reset();
+      }
 
       if (this.hasJustOneCoincidence(this.keyCode)) {
         return this.selectByKeyCode(this.keyCode);

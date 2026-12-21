@@ -20,8 +20,14 @@ These are the section headers that we use:
 
 - Loading indicator on sign-in form button to provide visual feedback during authentication requests.
 
+### Changed
+
+- Linting uses the `@cloudflare/oxlint-config` preset, and lint errors now block commits. Developing the
+  frontend requires Node.js 22.18+ on 22.x, or 24+.
+
 ### Fixed
 
+- Copying to the clipboard falls back to `execCommand` when the browser rejects the Clipboard API call.
 - `InternalPage` no longer renders literal `here is the header` / `here is the page header` /
   `here is the page content` placeholder copy. These were dev-scaffolding slot fallbacks, and any
   page that fills only some of the three slots (e.g. `/extractions`, which supplies `header` and

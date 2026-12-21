@@ -75,8 +75,8 @@ to `localhost` plus a throwaway redis on :6379.
 
 ```bash
 npm run lint             # oxlint, then eslint 10 (vue-eslint-parser) — both --quiet
-npm run lint:oxc         # oxlint only (the blocking CI gate; ~1s)
-npm run lint:eslint      # eslint only (Vue template + i18n rules; advisory in CI)
+npm run lint:oxc         # oxlint only, with @cloudflare/oxlint-config (blocking in CI; ~1s)
+npm run lint:eslint      # eslint only (Vue template + i18n rules; blocking in CI)
 npm run lint:fix         # Autofix both linters
 npm run format           # Format with oxfmt
 npm run format:check     # Check formatting (blocking in CI)
@@ -86,9 +86,14 @@ npx nuxi typecheck       # vue-tsc type check
 npm run build            # Production build (vite/nitro)
 ```
 
+> The pre-commit hooks run oxlint and ESLint with `--fix` on staged files, and an unfixable
+> error blocks the commit. Preset rules the code does not pass yet are listed in
+> `pendingRules` in `oxlint.config.mts`: enable one per commit, together with its fixes.
+> Type-aware rules cover `.ts`/`.js` only; oxlint does not run them on `.vue` files.
+
 ## Requirements
 
-- Node.js 18+ (developed on Node 24)
+- Node.js 22.18+ on 22.x, or 24+ (oxlint loads `oxlint.config.mts` natively; developed on Node 24)
 - Backend server running for full functionality
 
 ## Architecture

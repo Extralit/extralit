@@ -90,7 +90,7 @@ def test_delete_single_record(client: ex.Extralit, dataset: ex.Dataset):
 
 
 def test_delete_records_with_batch_support(client: ex.Extralit, dataset: ex.Dataset):
-    records = [ex.Record(id=uuid.uuid4(), fields={"text": f"Field for record {i}"}) for i in range(0, 1000)]
+    records = [ex.Record(id=uuid.uuid4(), fields={"text": f"Field for record {i}"}) for i in range(1000)]
 
     dataset.records.log(records)
     all_records = list(dataset.records)

@@ -1,4 +1,5 @@
-import { shallowRef, type Ref } from "vue";
+import { shallowRef } from "vue";
+import type { Ref } from "vue";
 import type { IAuthService } from "~/v1/domain/services/IAuthService";
 
 // Replaces @nuxtjs/auth-next. Only ever used as a token store + loggedIn flag

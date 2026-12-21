@@ -9,15 +9,17 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from extralit_server.api.policies.v1 import JobPolicy, authorize
 from extralit_server.api.schemas.v1.jobs import Job as JobSchema
 from extralit_server.api.schemas.v1.jobs import WorkflowJobResult
+from extralit_server.contexts import accounts
 from extralit_server.contexts.workflows import (
     get_jobs_by_reference,
     get_jobs_for_document,
     get_workflow_status_from_group,
 )
 from extralit_server.database import get_async_db
+from extralit_server.errors import ForbiddenOperationError
 from extralit_server.jobs.queues import REDIS_CONNECTION
 from extralit_server.models import User
-from extralit_server.models.database import DocumentWorkflow
+from extralit_server.models.database import Document, DocumentWorkflow
 from extralit_server.security import auth
 
 router = APIRouter(tags=["jobs"])
@@ -66,13 +68,19 @@ async def get_jobs(
 
     try:
         if document_id:
+            document = await db.get(Document, document_id)
+            if document is None:
+                return []
+            await authorize(current_user, JobPolicy.manage(document.workspace_id))
+
             # Get jobs for specific document using RQ Groups
             jobs_raw = await get_jobs_for_document(db, document_id)
             return [_convert_job_data_to_result(job_data) for job_data in jobs_raw]
 
         elif reference:
             # Get jobs for all documents with reference using RQ Groups
-            jobs_raw = await get_jobs_by_reference(db, reference)
+            workspaces = await accounts.list_workspaces_for_user(db, current_user)
+            jobs_raw = await get_jobs_by_reference(db, reference, [workspace.id for workspace in workspaces])
             return [_convert_job_data_to_result(job_data) for job_data in jobs_raw]
 
         elif group_id:
@@ -83,6 +91,7 @@ async def get_jobs(
                     status_code=status.HTTP_404_NOT_FOUND,
                     detail=f"Workflow with group_id `{group_id}` not found",
                 )
+            await authorize(current_user, JobPolicy.manage(workflow.workspace_id))
 
             group_status = get_workflow_status_from_group(group_id)
             if group_status.get("status") == "expired":
@@ -116,9 +125,9 @@ async def get_jobs(
                 detail="Must provide at least one filter: document_id, reference, or group_id",
             )
 
+    except (HTTPException, ForbiddenOperationError):
+        raise
     except Exception as e:
-        if isinstance(e, HTTPException):
-            raise e
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Error retrieving jobs: {e!s}",
@@ -129,7 +138,7 @@ def _convert_job_data_to_result(job_data: dict) -> WorkflowJobResult:
     """Convert job data to WorkflowJobResult."""
     return WorkflowJobResult(
         id=job_data.get("id", ""),
-        status=job_data.get("status", "unknown"),
+        status=job_data["status"],
         document_id=job_data.get("document_id"),
         reference=job_data.get("reference"),
         workspace_id=job_data.get("workspace_id"),

@@ -159,11 +159,11 @@ describe("ExtractionsGrid", () => {
     // custom element, exactly mirroring what a real `load()`/`restore()` rejection looks like.
     const wrapper = mountGrid(PROJECTION);
     const viewerNode = wrapper.element as unknown as {
-      load: (...args: unknown[]) => Promise<unknown>;
-      restore: (...args: unknown[]) => Promise<unknown>;
-      getPlugin: (...args: unknown[]) => Promise<unknown>;
-      addEventListener: (...args: unknown[]) => void;
-      removeEventListener: (...args: unknown[]) => void;
+      load: (...args: Array<unknown>) => Promise<unknown>;
+      restore: (...args: Array<unknown>) => Promise<unknown>;
+      getPlugin: (...args: Array<unknown>) => Promise<unknown>;
+      addEventListener: (...args: Array<unknown>) => void;
+      removeEventListener: (...args: Array<unknown>) => void;
     };
     viewerNode.load = vi.fn(async () => undefined);
     viewerNode.restore = vi.fn(async () => {
@@ -241,15 +241,15 @@ describe("ExtractionsGrid", () => {
      */
     const fakeRegularTable = () => {
       const host = document.createElement("div");
-      document.body.appendChild(host);
+      document.body.append(host);
       const shadow = host.attachShadow({ mode: "open" });
       const rt = document.createElement("div");
-      shadow.appendChild(rt);
+      shadow.append(rt);
 
       const meta = new Map<Element, Record<string, unknown>>();
       const makeCell = (tag: "td" | "th", cellMeta: Record<string, unknown>) => {
         const cell = document.createElement(tag);
-        rt.appendChild(cell);
+        rt.append(cell);
         meta.set(cell, cellMeta);
         return cell;
       };

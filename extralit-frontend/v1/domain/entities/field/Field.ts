@@ -6,7 +6,9 @@ interface OriginalField {
 }
 
 const adaptContentForChatField = (content: any) => {
-  if (Array.isArray(content)) return content;
+  if (Array.isArray(content)) {
+    return content;
+  }
 
   return [
     {
@@ -22,7 +24,7 @@ const adaptContentForImageField = (content: any) => {
 
 export class Field {
   private original: OriginalField;
-  public readonly content: string | any | unknown[];
+  public readonly content: string | any | Array<unknown>;
 
   public readonly sdkRecord?: unknown;
 
@@ -83,13 +85,14 @@ export class Field {
   }
 
   private MAX_TITLE_LENGTH = 500;
-  validate(): Record<"title", string[]> {
-    const validations: Record<"title", string[]> = {
+  validate(): Record<"title", Array<string>> {
+    const validations: Record<"title", Array<string>> = {
       title: [],
     };
 
-    if (this.title?.length > this.MAX_TITLE_LENGTH)
+    if (this.title?.length > this.MAX_TITLE_LENGTH) {
       validations.title.push(`This must be less than ${this.MAX_TITLE_LENGTH}.`);
+    }
 
     return validations;
   }

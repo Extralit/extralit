@@ -12,7 +12,9 @@ export const useEnsureWorkspaces = () => {
   const selectedWorkspace = computed(() => workspacesStore.get().selectedWorkspace);
 
   const ensureWorkspaces = async () => {
-    if (workspacesStore.get().workspaces.length > 0) return;
+    if (workspacesStore.get().workspaces.length > 0) {
+      return;
+    }
     await getWorkspacesUseCase.execute(); // saveWorkspaces + pin-restore happen inside the use-case
   };
 

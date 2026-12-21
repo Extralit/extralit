@@ -28,7 +28,9 @@ export default {
   mounted() {
     const self = this;
     const reRender = () => {
-      if (this.timer) clearTimeout(this.timer);
+      if (this.timer) {
+        clearTimeout(this.timer);
+      }
       this.timer = setTimeout(() => {
         this.$nextTick(() => self.formatDate());
         reRender();
@@ -40,7 +42,9 @@ export default {
     }
   },
   unmounted() {
-    if (this.timer) clearTimeout(this.timer);
+    if (this.timer) {
+      clearTimeout(this.timer);
+    }
   },
   methods: {
     formatDate() {

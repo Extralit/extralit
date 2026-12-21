@@ -6,24 +6,21 @@ from extralit_server.models import User
 
 class DocumentPolicy:
     @classmethod
-    def create(cls) -> PolicyAction:
+    def create(cls, workspace_id: UUID) -> PolicyAction:
         async def is_allowed(actor: User) -> bool:
-            return actor.is_owner or actor.is_admin or actor.is_annotator
+            return actor.is_owner or await actor.is_member(workspace_id)
 
         return is_allowed
 
     @classmethod
-    def get(cls) -> PolicyAction:
+    def get(cls, workspace_id: UUID) -> PolicyAction:
         async def is_allowed(actor: User) -> bool:
-            # TODO check if the user has access to the workspace
-            return actor.is_owner or actor.is_admin or actor.is_annotator
+            return actor.is_owner or await actor.is_member(workspace_id)
 
         return is_allowed
 
     @classmethod
-    def get_by_workspace(cls, workspace_id: UUID) -> PolicyAction:
-        """Read a document's contents. Unlike `get`, this verifies workspace membership."""
-
+    def update(cls, workspace_id: UUID) -> PolicyAction:
         async def is_allowed(actor: User) -> bool:
             return actor.is_owner or await actor.is_member(workspace_id)
 

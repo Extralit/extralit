@@ -1,5 +1,5 @@
 from datetime import datetime
-from typing import Any, Optional
+from typing import Any, Literal, Optional
 from uuid import UUID
 
 from pydantic import BaseModel, Field
@@ -15,7 +15,9 @@ class WorkflowJobResult(BaseModel):
     """Schema for workflow job results with RQ Groups metadata."""
 
     id: str = Field(..., description="Job ID")
-    status: JobStatus = Field(..., description="Job status")
+    status: JobStatus | Literal["expired", "error"] = Field(
+        ..., description="Job status; `expired` when the job's RQ group is gone, `error` when the job could not be read"
+    )
     document_id: Optional[UUID] = Field(None, description="Document ID associated with the job")
     reference: Optional[str] = Field(None, description="Document reference for tracking")
     workspace_id: Optional[UUID] = Field(None, description="Workspace ID")

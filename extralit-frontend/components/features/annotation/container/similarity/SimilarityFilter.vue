@@ -63,7 +63,9 @@ export default {
   },
   methods: {
     onSetDefaultVector() {
-      if (this.recordCriteria.similaritySearch.vectorName) return;
+      if (this.recordCriteria.similaritySearch.vectorName) {
+        return;
+      }
 
       this.recordCriteria.similaritySearch.vectorName = this.availableVectors[0].name;
     },
@@ -83,7 +85,9 @@ export default {
       this.recordCriteria.similaritySearch.vectorName = this.vectorName;
       this.recordCriteria.similaritySearch.order = this.order;
 
-      if (!this.recordCriteria.hasChanges) return;
+      if (!this.recordCriteria.hasChanges) {
+        return;
+      }
       this.recordCriteria.page.goToFirst();
 
       eventBus.emit("on-change-record-criteria-filter", this.recordCriteria);

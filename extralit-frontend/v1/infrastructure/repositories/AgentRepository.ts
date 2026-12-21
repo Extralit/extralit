@@ -1,5 +1,6 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { type Response } from "../types";
+import type { Response } from "../types";
 import { mediumCache } from "./AxiosCache";
 
 interface BackendAgent {
@@ -8,7 +9,7 @@ interface BackendAgent {
     name: string;
   };
 
-  agents: string[];
+  agents: Array<string>;
 }
 
 const enum AGENTS_API_ERRORS {
@@ -17,18 +18,16 @@ const enum AGENTS_API_ERRORS {
 
 export class AgentRepository {
   constructor(private readonly axios: AxiosInstance) {}
-  async getAgents(datasetId: string): Promise<BackendAgent[]> {
+  async getAgents(datasetId: string): Promise<Array<BackendAgent>> {
     try {
-      const { data } = await this.axios.get<Response<BackendAgent[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendAgent>>>(
         `/v1/datasets/${datasetId}/records/search/suggestions/options`,
         mediumCache()
       );
 
       return data.items;
-    } catch (err) {
-      throw {
-        response: AGENTS_API_ERRORS.GET_AGENTS,
-      };
+    } catch (error) {
+      throw new ApiError(AGENTS_API_ERRORS.GET_AGENTS, { cause: error });
     }
   }
 }

@@ -10,8 +10,8 @@ import { PdfMatchingService } from "~/v1/domain/services/FileMatchingService";
 
 export const FILE_UPLOAD_CONSTANTS = {
   MAX_PDF_SIZE: 200 * 1024 * 1024, // 200MB
-  ACCEPTED_PDF_EXTENSIONS: [".pdf"] as string[],
-  ACCEPTED_BIB_EXTENSIONS: [".bib", ".bibtex", ".csv"] as string[],
+  ACCEPTED_PDF_EXTENSIONS: [".pdf"] as Array<string>,
+  ACCEPTED_BIB_EXTENSIONS: [".bib", ".bibtex", ".csv"] as Array<string>,
 } as const;
 
 export const usePdfUploadLogic = (
@@ -40,19 +40,29 @@ export const usePdfUploadLogic = (
 
   // Computed properties
   const progressPercentage = () => {
-    if (totalFiles.value === 0) return 0;
+    if (totalFiles.value === 0) {
+      return 0;
+    }
     return Math.round((processedFiles.value / totalFiles.value) * 100);
   };
 
   const getDropzoneIcon = computed(() => {
-    if (hasError.value) return "danger";
-    if (uploaded.value) return "check";
+    if (hasError.value) {
+      return "danger";
+    }
+    if (uploaded.value) {
+      return "check";
+    }
     return "import";
   });
 
   const getDropzoneText = computed(() => {
-    if (hasError.value) return "Error processing PDF files";
-    if (uploaded.value) return "Drop files here";
+    if (hasError.value) {
+      return "Error processing PDF files";
+    }
+    if (uploaded.value) {
+      return "Drop files here";
+    }
     return "Drop files here";
   });
 
@@ -71,7 +81,7 @@ export const usePdfUploadLogic = (
     dragOver.value = false;
 
     const files = Array.from(event.dataTransfer?.files || []);
-    processFiles(files);
+    void processFiles(files);
   };
 
   // File input handling
@@ -85,11 +95,11 @@ export const usePdfUploadLogic = (
   const handleFolderSelect = (event: Event) => {
     const target = event.target as HTMLInputElement;
     const files = Array.from(target.files || []);
-    processFiles(files);
+    void processFiles(files);
   };
 
   // File processing
-  const processFiles = async (files: File[]) => {
+  const processFiles = async (files: Array<File>) => {
     // Reset error state but preserve existing files for additive upload
     hasError.value = false;
     errorMessage.value = "";
@@ -110,8 +120,8 @@ export const usePdfUploadLogic = (
     processing.value = true;
     clearError();
 
-    const validFiles: File[] = [];
-    const fileErrors: string[] = [];
+    const validFiles: Array<File> = [];
+    const fileErrors: Array<string> = [];
 
     for (const file of pdfFiles) {
       // Skip files that are already uploaded (by name)
@@ -187,7 +197,7 @@ export const usePdfUploadLogic = (
     return file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   };
 
-  const performFileMatching = (uploadedFiles: File[]) => {
+  const performFileMatching = (uploadedFiles: Array<File>) => {
     if (
       !props.bibliographyEntries ||
       !props.bibliographyEntries.data ||

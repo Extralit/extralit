@@ -124,7 +124,9 @@ export default {
       }
     },
     onFocus(event) {
-      if (event.defaultPrevented) return;
+      if (event.defaultPrevented) {
+        return;
+      }
       if (this.question.settings.use_table) {
         this.$emit("on-focus");
       }

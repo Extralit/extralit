@@ -1,10 +1,7 @@
-import { ProjectionRepository } from "~/v1/infrastructure/repositories/ProjectionRepository";
-import {
-  WorkspaceProjection,
-  type ProjectionColumn,
-  type ProjectionGridRow,
-} from "~/v1/domain/entities/projection/WorkspaceProjection";
-import { type useExtractions } from "~/v1/infrastructure/storage/ExtractionsStorage";
+import type { ProjectionRepository } from "~/v1/infrastructure/repositories/ProjectionRepository";
+import { WorkspaceProjection } from "~/v1/domain/entities/projection/WorkspaceProjection";
+import type { ProjectionColumn, ProjectionGridRow } from "~/v1/domain/entities/projection/WorkspaceProjection";
+import type { useExtractions } from "~/v1/infrastructure/storage/ExtractionsStorage";
 
 // The server's `limit` cap per page.
 export const PROJECTION_PAGE_SIZE = 100;
@@ -22,9 +19,9 @@ export class GetWorkspaceProjectionUseCase {
   // at a time. Streaming this via Arrow IPC is the recorded §5 follow-up.
   async execute(workspaceId: string): Promise<WorkspaceProjection> {
     let offset = 0;
-    let columns: ProjectionColumn[] = [];
+    let columns: Array<ProjectionColumn> = [];
     let totalReferences = 0;
-    const rows: ProjectionGridRow[] = [];
+    const rows: Array<ProjectionGridRow> = [];
 
     for (;;) {
       const page = await this.projectionRepository.getWorkspaceProjection(workspaceId, offset, PROJECTION_PAGE_SIZE);

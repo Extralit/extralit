@@ -42,14 +42,22 @@ export const useTableUploadLogic = (
 
   // Computed properties
   const getDropzoneIcon = computed(() => {
-    if (hasError.value) return "danger";
-    if (uploaded.value) return "check";
+    if (hasError.value) {
+      return "danger";
+    }
+    if (uploaded.value) {
+      return "check";
+    }
     return "import";
   });
 
   const getDropzoneText = computed(() => {
-    if (hasError.value) return "Error parsing bibliography file";
-    if (uploaded.value) return "Drop file here";
+    if (hasError.value) {
+      return "Error parsing bibliography file";
+    }
+    if (uploaded.value) {
+      return "Drop file here";
+    }
     return "Drop file here";
   });
 
@@ -69,7 +77,7 @@ export const useTableUploadLogic = (
 
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
-      processFile(files[0]);
+      void processFile(files[0]);
     }
   };
 
@@ -82,7 +90,7 @@ export const useTableUploadLogic = (
     const target = event.target as HTMLInputElement;
     const files = target.files;
     if (files && files.length > 0) {
-      processFile(files[0]);
+      void processFile(files[0]);
     }
   };
 
@@ -177,7 +185,7 @@ export const useTableUploadLogic = (
 
       showCsvColumnSelection.value = true;
     } catch (error: any) {
-      throw new Error(`CSV parsing failed: ${error.message}`);
+      throw new Error(`CSV parsing failed: ${error.message}`, { cause: error });
     }
   };
 

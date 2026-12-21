@@ -80,7 +80,7 @@
 </template>
 
 <script lang="ts">
-import { type PropType } from "vue";
+import type { PropType } from "vue";
 import { Record as AnnotationRecord } from "~/v1/domain/entities/record/Record";
 import { useFocusAnnotationViewModel } from "./useFocusAnnotationViewModel";
 import { useDocumentViewModel } from "./useDocumentViewModel";
@@ -121,19 +121,23 @@ export default {
       this.$emit("on-submit-responses");
     },
     async onDiscard() {
-      if (this.record.isDiscarded) return;
+      if (this.record.isDiscarded) {
+        return;
+      }
 
       await this.discard(this.record);
       this.$emit("on-discard-responses");
     },
     async onSaveDraft(duration) {
-      if (this.isDraftSaving) return;
+      if (this.isDraftSaving) {
+        return;
+      }
       try {
         await this.saveAsDraft(this.record, duration);
       } catch (error) {
         const message = this.$t("errors.saving", { error: error?.response || error.toString() });
         this.$notification.notify({
-          message: message,
+          message,
           type: "danger",
           onClick: () => {
             this.$notification.clear();

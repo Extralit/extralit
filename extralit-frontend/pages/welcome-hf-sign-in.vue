@@ -22,7 +22,7 @@
 import { useWelcomeHFViewModel } from "./useWelcomeHFViewModel";
 
 export default {
-  name: "hf-login",
+  name: "HfLogin",
   data() {
     return {
       user: "",

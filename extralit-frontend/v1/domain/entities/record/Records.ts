@@ -1,12 +1,12 @@
-import { PageCriteria } from "../page/PageCriteria";
-import { Question } from "../question/Question";
+import type { PageCriteria } from "../page/PageCriteria";
+import type { Question } from "../question/Question";
 import { Record } from "./Record";
-import { type RecordStatus } from "./RecordAnswer";
-import { RecordCriteria } from "./RecordCriteria";
+import type { RecordStatus } from "./RecordAnswer";
+import type { RecordCriteria } from "./RecordCriteria";
 
 export class Records {
   constructor(
-    public records: Record[] = [],
+    public records: Array<Record> = [],
     public readonly total: number = 0,
     public readonly hasRecordsToAnnotate: boolean = records.length > 0
   ) {
@@ -24,12 +24,14 @@ export class Records {
   shouldBuffering(criteria: PageCriteria) {
     const bufferedRecords = this.records.filter((record) => record.page > criteria.client.page);
 
-    if (this.total === this.lastRecord.page) return false;
+    if (this.total === this.lastRecord.page) {
+      return false;
+    }
 
     return bufferedRecords.length <= criteria.buffer;
   }
 
-  getRecordsOn(criteria: PageCriteria): Record[] {
+  getRecordsOn(criteria: PageCriteria): Array<Record> {
     return this.records.filter((record) => record.page >= criteria.client.page).splice(0, criteria.client.many);
   }
 
@@ -47,8 +49,12 @@ export class Records {
       });
     }
 
-    if (page.isBulkMode && committed.page.isFocusMode) return;
-    if (page.isFocusMode && committed.page.isBulkMode) return;
+    if (page.isBulkMode && committed.page.isFocusMode) {
+      return;
+    }
+    if (page.isFocusMode && committed.page.isBulkMode) {
+      return;
+    }
 
     if (this.hasRecordsToAnnotate) {
       const isMovingForward = page.client.page > this.lastRecord.page;
@@ -65,11 +71,12 @@ export class Records {
       const isMovingBackward = this.firstRecord.page > page.client.page;
 
       if (isMovingBackward) {
-        if (page.isBulkMode)
+        if (page.isBulkMode) {
           return page.synchronizePagination({
             from: this.firstRecord.page - page.client.many,
             many: page.client.many,
           });
+        }
 
         return page.synchronizePagination({
           from: this.firstRecord.page - 1,
@@ -103,7 +110,7 @@ export class Records {
   }
 
   get lastRecord() {
-    return this.records[this.records.length - 1];
+    return this.records.at(-1);
   }
 
   get firstRecord() {
@@ -117,7 +124,7 @@ export class Records {
 
 export class RecordsWithReference extends Records {
   constructor(
-    records: Record[],
+    records: Array<Record>,
     total,
     public readonly reference: Record
   ) {
@@ -126,7 +133,7 @@ export class RecordsWithReference extends Records {
 }
 
 export class EmptyQueueRecords extends Records {
-  constructor(criteria: RecordCriteria, questions: Question[] = []) {
+  constructor(criteria: RecordCriteria, questions: Array<Question> = []) {
     const nullRecord = new Record(
       undefined,
       criteria.datasetId,

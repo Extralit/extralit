@@ -1,5 +1,5 @@
-import { Metadata } from "../metadata/Metadata";
-import { Question } from "../question/Question";
+import type { Metadata } from "../metadata/Metadata";
+import type { Question } from "../question/Question";
 
 const SORT_ASC = "asc";
 const SORT_DESC = "desc";
@@ -135,13 +135,12 @@ class RecordSort extends Sort {
 }
 
 export class SortList {
-  private categoriesSorts: Sort[] = [];
-  private selectedCategories: Sort[] = [];
-  private latestCommit: SortSearch[] = [];
+  private categoriesSorts: Array<Sort> = [];
+  private selectedCategories: Array<Sort> = [];
+  private latestCommit: Array<SortSearch> = [];
 
-  constructor(metadata: Metadata[], questions: Question[]) {
-    this.categoriesSorts.push(new RecordSort("inserted_at"));
-    this.categoriesSorts.push(new RecordSort("updated_at"));
+  constructor(metadata: Array<Metadata>, questions: Array<Question>) {
+    this.categoriesSorts.push(new RecordSort("inserted_at"), new RecordSort("updated_at"));
 
     questions?.forEach((q) => this.categoriesSorts.push(new SuggestionScoreSort(q)));
 
@@ -193,32 +192,35 @@ export class SortList {
   toggleSort(sort: SortIdentifier) {
     const found = this.findByCategory(sort);
 
-    if (found) found.toggleSort();
+    if (found) {
+      found.toggleSort();
+    }
   }
 
   get hasChanges() {
     return this.hasDifferencesWith(this.createSortCriteria());
   }
 
-  hasDifferencesWith(compare: SortSearch[]) {
+  hasDifferencesWith(compare: Array<SortSearch>) {
     return JSON.stringify(this.latestCommit) !== JSON.stringify(compare);
   }
 
-  commit(): SortSearch[] {
+  commit(): Array<SortSearch> {
     this.latestCommit = this.createSortCriteria();
 
     return this.latestCommit;
   }
 
-  private createSortCriteria(): SortSearch[] {
+  private createSortCriteria(): Array<SortSearch> {
     return this.selectedCategories.map(({ key: entity, property, name, sort: order }) => {
-      if (property)
+      if (property) {
         return {
           entity,
           name,
           property,
           order,
         };
+      }
 
       return {
         entity,
@@ -228,12 +230,16 @@ export class SortList {
     });
   }
 
-  complete(sort: SortSearch[]) {
-    if (!this.hasDifferencesWith(sort)) return;
+  complete(sort: Array<SortSearch>) {
+    if (!this.hasDifferencesWith(sort)) {
+      return;
+    }
 
     this.clear();
 
-    if (!sort.length) return;
+    if (!sort.length) {
+      return;
+    }
 
     sort.forEach(({ entity, name, order, property }) => {
       const found = this.findByCategory({
@@ -261,7 +267,9 @@ export class SortList {
   }
 
   private toId(sort: SortIdentifier) {
-    if (sort.property) return `${sort.key}.${sort.name}.${sort.property}`;
+    if (sort.property) {
+      return `${sort.key}.${sort.name}.${sort.property}`;
+    }
 
     return `${sort.key}.${sort.name}`;
   }

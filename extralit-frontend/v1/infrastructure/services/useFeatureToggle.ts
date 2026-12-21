@@ -5,7 +5,9 @@ const settings = localStorage.getItem("argilla-dev");
 
 export const useFeatureToggle = () => {
   const getValue = (key: FF, cast: Cast) => {
-    if (!settings) return null;
+    if (!settings) {
+      return null;
+    }
 
     const parsed = JSON.parse(settings);
 
