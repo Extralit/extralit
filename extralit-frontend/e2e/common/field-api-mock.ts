@@ -1,4 +1,4 @@
-import { Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 
 const fieldOne = {
   id: "4214d164-5edd-496a-be04-a4babc9d74ed",

@@ -1,10 +1,11 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { type BackendMetadata, type Response } from "../types";
+import type { BackendMetadata, Response } from "../types";
 import { MetadataMetricsRepository } from "./MetadataMetricsRepository";
 import { mediumCache, revalidateCache } from "./AxiosCache";
-import { Metadata } from "~/v1/domain/entities/metadata/Metadata";
-import { MetadataCreation } from "~/v1/domain/entities/hub/MetadataCreation";
-import { type DatasetId } from "~/v1/domain/services/IDatasetRepository";
+import type { Metadata } from "~/v1/domain/entities/metadata/Metadata";
+import type { MetadataCreation } from "~/v1/domain/entities/hub/MetadataCreation";
+import type { DatasetId } from "~/v1/domain/services/IDatasetRepository";
 
 const METADATA_API_ERRORS = {
   ERROR_FETCHING_METADATA: "ERROR_FETCHING_METADATA",
@@ -23,26 +24,22 @@ export class MetadataRepository {
       const items = await this.getMetadataProperties(datasetId);
 
       return this.completeEmptyMetadataFilters(items);
-    } catch (err) {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_FETCHING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_FETCHING_METADATA, { cause: error });
     }
   }
 
   async getMetadataProperties(datasetId: string) {
     try {
       // TODO: Review this endpoint, for admin should be /v1/datasets/${datasetId}/metadata-properties without ME.
-      const { data } = await this.axios.get<Response<BackendMetadata[]>>(
+      const { data } = await this.axios.get<Response<Array<BackendMetadata>>>(
         `/v1/me/datasets/${datasetId}/metadata-properties`,
         mediumCache()
       );
 
       return data.items;
-    } catch (err) {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_FETCHING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_FETCHING_METADATA, { cause: error });
     }
   }
 
@@ -56,10 +53,8 @@ export class MetadataRepository {
       revalidateCache(`/v1/datasets/${metadata.datasetId}/metadata-properties`);
 
       return data;
-    } catch (err) {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_UPDATING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_UPDATING_METADATA, { cause: error });
     }
   }
 
@@ -76,10 +71,8 @@ export class MetadataRepository {
       revalidateCache(`/v1/datasets/${datasetId}/metadata-properties`);
 
       return data;
-    } catch (err) {
-      throw {
-        response: METADATA_API_ERRORS.ERROR_CREATING_METADATA,
-      };
+    } catch (error) {
+      throw new ApiError(METADATA_API_ERRORS.ERROR_CREATING_METADATA, { cause: error });
     }
   }
 
@@ -90,8 +83,12 @@ export class MetadataRepository {
     };
   }
 
-  private async completeEmptyMetadataFilters(metadataFilters?: BackendMetadata[]): Promise<BackendMetadata[]> {
-    if (!metadataFilters) return [];
+  private async completeEmptyMetadataFilters(
+    metadataFilters?: Array<BackendMetadata>
+  ): Promise<Array<BackendMetadata>> {
+    if (!metadataFilters) {
+      return [];
+    }
 
     const metadataWithNoValues = metadataFilters.filter((m) => {
       if (m.settings.type === "terms") {
@@ -106,7 +103,9 @@ export class MetadataRepository {
     );
 
     metrics.forEach((response) => {
-      if (response.status === "rejected") return;
+      if (response.status === "rejected") {
+        return;
+      }
       const metric = response.value;
 
       const metadata = metadataFilters.find((m) => m.id === metric.id);

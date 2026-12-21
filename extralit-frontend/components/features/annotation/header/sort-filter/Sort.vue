@@ -73,14 +73,18 @@ export default {
       this.sort();
     },
     sort() {
-      if (!this.categoriesSort.hasChanges) return;
+      if (!this.categoriesSort.hasChanges) {
+        return;
+      }
 
       const newSorting = this.categoriesSort.commit();
 
       this.$emit("update:modelValue", newSorting);
     },
     updateAppliedCategoriesFromMetadataFilter() {
-      if (!this.categoriesSort) return;
+      if (!this.categoriesSort) {
+        return;
+      }
 
       this.categoriesSort.complete(this.modelValue);
     },

@@ -1,5 +1,7 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { Document, Segment, type Segments } from "@/v1/domain/entities/document/Document";
+import type { Document, Segment } from "@/v1/domain/entities/document/Document";
+import type { Segments } from "@/v1/domain/entities/document/Document";
 import {
   BoundingBox,
   DocumentLayout,
@@ -38,7 +40,7 @@ interface BackendLayoutItem {
   reading_order: number;
   text: string | null;
   html: string | null;
-  prov: BackendProvenance[];
+  prov: Array<BackendProvenance>;
 }
 
 interface BackendLayoutPage {
@@ -52,8 +54,8 @@ interface BackendDocumentLayout {
   docling_version: string;
   num_items: number;
   num_pages: number;
-  pages: BackendLayoutPage[];
-  items: BackendLayoutItem[];
+  pages: Array<BackendLayoutPage>;
+  items: Array<BackendLayoutItem>;
 }
 
 const toBoundingBox = (bbox: BackendBoundingBox): BoundingBox =>
@@ -94,7 +96,7 @@ export class DocumentRepository {
     pmid?: string;
     doi?: string;
     reference?: string;
-  }): Promise<Document[]> {
+  }): Promise<Array<Document>> {
     try {
       const queryParams = Object.fromEntries(Object.entries(params).filter(([_, value]) => value !== undefined));
 
@@ -102,18 +104,16 @@ export class DocumentRepository {
         throw new Error("At least one identifier parameter must be provided");
       }
 
-      const { data } = await this.axios.get<Document[]>("/v1/documents", {
+      const { data } = await this.axios.get<Array<Document>>("/v1/documents", {
         params: queryParams,
       });
       return data;
     } catch (error) {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_FETCHING_DOCUMENT,
-      };
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_FETCHING_DOCUMENT, { cause: error });
     }
   }
 
-  async getDocumentSegments(workspace: string, reference: string): Promise<Segment[]> {
+  async getDocumentSegments(workspace: string, reference: string): Promise<Array<Segment>> {
     try {
       const { data } = await this.axios.get<Segments>("/v1/models/segments/", {
         params: { workspace, reference },
@@ -121,31 +121,31 @@ export class DocumentRepository {
 
       return data.items;
     } catch (error) {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_FETCHING_SEGMENTS,
-      };
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_FETCHING_SEGMENTS, { cause: error });
     }
   }
 
-  async getDocumentsByWorkspace(workspaceId: string): Promise<Document[]> {
+  async getDocumentsByWorkspace(workspaceId: string): Promise<Array<Document>> {
     try {
-      const { data } = await this.axios.get<Document[]>(`/v1/documents/workspace/${workspaceId}`);
+      const { data } = await this.axios.get<Array<Document>>(`/v1/documents/workspace/${workspaceId}`);
       return data;
     } catch (error) {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_LISTING_DOCUMENTS,
-      };
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_LISTING_DOCUMENTS, { cause: error });
     }
   }
 
   async getDocumentLayout(
     documentId: string,
-    filters?: { pages?: number[]; labels?: string[] }
+    filters?: { pages?: Array<number>; labels?: Array<string> }
   ): Promise<DocumentLayout> {
     try {
       const params: Record<string, unknown> = {};
-      if (filters?.pages?.length) params.pages = filters.pages;
-      if (filters?.labels?.length) params.labels = filters.labels;
+      if (filters?.pages?.length) {
+        params.pages = filters.pages;
+      }
+      if (filters?.labels?.length) {
+        params.labels = filters.labels;
+      }
 
       // FastAPI binds repeated bare keys; axios' default `pages[]=` bracket form is silently dropped.
       const { data } = await this.axios.get<BackendDocumentLayout>(`/v1/documents/${documentId}/layout`, {
@@ -155,9 +155,7 @@ export class DocumentRepository {
 
       return toDocumentLayout(data);
     } catch (error) {
-      throw {
-        response: DOCUMENT_API_ERRORS.ERROR_FETCHING_LAYOUT,
-      };
+      throw new ApiError(DOCUMENT_API_ERRORS.ERROR_FETCHING_LAYOUT, { cause: error });
     }
   }
 }

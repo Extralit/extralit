@@ -1,11 +1,12 @@
-import { QuestionType, type QuestionTypes } from "./QuestionType";
+import { QuestionType } from "./QuestionType";
+import type { QuestionTypes } from "./QuestionType";
 
 export interface QuestionPrototype {
   type: QuestionTypes;
   use_markdown?: boolean;
   use_table?: boolean;
   visible_options?: number;
-  options?: any[];
+  options?: Array<any>;
   options_order?: "natural" | "suggestion";
   allow_overlapping?: boolean;
   allow_character_annotation?: boolean;
@@ -40,7 +41,9 @@ export class QuestionSetting {
   }
 
   get suggestionFirst() {
-    if (!this.options_order) return undefined;
+    if (!this.options_order) {
+      return undefined;
+    }
 
     return this.options_order === "suggestion";
   }

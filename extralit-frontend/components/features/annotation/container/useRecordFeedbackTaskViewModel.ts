@@ -3,9 +3,9 @@ import { ref, onBeforeMount } from "vue";
 import { useRecordMessages } from "./useRecordsMessages";
 import { LoadRecordsToAnnotateUseCase } from "@/v1/domain/usecases/load-records-to-annotate-use-case";
 import { useRecords } from "@/v1/infrastructure/storage/RecordsStorage";
-import { RecordCriteria } from "@/v1/domain/entities/record/RecordCriteria";
+import type { RecordCriteria } from "@/v1/domain/entities/record/RecordCriteria";
 import { GetDatasetVectorsUseCase } from "@/v1/domain/usecases/get-dataset-vectors-use-case";
-import { type DatasetVector } from "~/v1/domain/entities/vector/DatasetVector";
+import type { DatasetVector } from "~/v1/domain/entities/vector/DatasetVector";
 
 export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCriteria: RecordCriteria }) => {
   const { getMessagesForLoading, getMessageForPagination } = useRecordMessages(recordCriteria);
@@ -15,7 +15,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
   const getDatasetVectorsUseCase = useResolve(GetDatasetVectorsUseCase);
   const loadRecordsUseCase = useResolve(LoadRecordsToAnnotateUseCase);
 
-  const datasetVectors = ref<DatasetVector[]>([]);
+  const datasetVectors = ref<Array<DatasetVector>>([]);
   const { state: records } = useRecords();
 
   const loadRecords = async (criteria: RecordCriteria) => {
@@ -23,7 +23,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
       const newRecords = await loadRecordsUseCase.load(criteria);
 
       recordsMessage.value = getMessagesForLoading(newRecords);
-    } catch (err) {
+    } catch {
       criteria.reset();
     }
   };
@@ -33,7 +33,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
       const isNextRecordExist = await loadRecordsUseCase.paginate(criteria);
 
       recordsMessage.value = getMessageForPagination(isNextRecordExist);
-    } catch (err) {
+    } catch {
       criteria.reset();
     }
   };
@@ -43,7 +43,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
   };
 
   onBeforeMount(() => {
-    loadVectors();
+    void loadVectors();
   });
 
   return {

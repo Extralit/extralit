@@ -1,4 +1,5 @@
-import { test as base, chromium, type Browser } from "@playwright/test";
+import { test as base, chromium } from "@playwright/test";
+import type { Browser } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -12,7 +13,7 @@ export interface SeedOutput {
   questions: Record<string, { id: string; name: string }>;
 }
 
-const REQUIRED_SEED_KEYS: readonly (keyof SeedOutput)[] = [
+const REQUIRED_SEED_KEYS: ReadonlyArray<keyof SeedOutput> = [
   "workspaceId",
   "schemaId",
   "schemaName",

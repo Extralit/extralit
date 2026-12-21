@@ -1,7 +1,8 @@
-import { type OAuthParams, OAuthProvider, type ProviderType } from "../entities/oauth/OAuthProvider";
-import { type IAuthService } from "../services/IAuthService";
-import { type IOAuthRepository } from "../services/IOAuthRepository";
-import { LoadUserUseCase } from "./load-user-use-case";
+import type { OAuthProvider } from "../entities/oauth/OAuthProvider";
+import type { OAuthParams, ProviderType } from "../entities/oauth/OAuthProvider";
+import type { IAuthService } from "../services/IAuthService";
+import type { IOAuthRepository } from "../services/IOAuthRepository";
+import type { LoadUserUseCase } from "./load-user-use-case";
 
 export class OAuthLoginUseCase {
   constructor(
@@ -10,11 +11,11 @@ export class OAuthLoginUseCase {
     private readonly loadUser: LoadUserUseCase
   ) {}
 
-  async getProviders(): Promise<OAuthProvider[]> {
+  async getProviders(): Promise<Array<OAuthProvider>> {
     try {
       return await this.oauthRepository.getProviders();
     } catch {
-      return Promise.resolve([]);
+      return [];
     }
   }
 

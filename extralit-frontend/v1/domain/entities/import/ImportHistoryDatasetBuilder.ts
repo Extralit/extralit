@@ -5,9 +5,10 @@
 
 import { DatasetCreation } from "../hub/DatasetCreation";
 import { Subset } from "../hub/Subset";
-import { type FieldCreationTypes } from "../hub/FieldCreation";
-import { type MetadataTypes, MetadataCreation } from "../hub/MetadataCreation";
-import { type ImportHistoryDetailsResponse } from "../../usecases/get-import-history-details-use-case";
+import type { FieldCreationTypes } from "../hub/FieldCreation";
+import { MetadataCreation } from "../hub/MetadataCreation";
+import type { MetadataTypes } from "../hub/MetadataCreation";
+import type { ImportHistoryDetailsResponse } from "../../usecases/get-import-history-details-use-case";
 
 export interface ImportHistoryFeature {
   dtype: "string" | "int32" | "int64" | "float32" | "boolean";
@@ -91,7 +92,7 @@ export class ImportHistoryDatasetBuilder {
     // Generate dataset name from filename, removing extension and making it dataset-friendly
     const baseName = this.importHistoryData.filename
       .replace(/\.[^/.]+$/, "") // Remove file extension
-      .replace(/[^a-zA-Z0-9_-]/g, "_") // Replace special chars with underscore
+      .replaceAll(/[^a-zA-Z0-9_-]/g, "_") // Replace special chars with underscore
       .toLowerCase();
 
     return `${baseName}`;
@@ -256,7 +257,7 @@ export class ImportHistoryDatasetBuilder {
 
       // Ensure reference field has a value if it exists
       if ("reference" in record || "id" in record) {
-        metadata.reference = record.reference || record.id || `record_${Math.random().toString(36).substring(2, 11)}`;
+        metadata.reference = record.reference || record.id || `record_${Math.random().toString(36).slice(2, 11)}`;
       }
 
       return {
@@ -270,14 +271,14 @@ export class ImportHistoryDatasetBuilder {
    * Get all data records from ImportHistory
    * This is used for preview and dataset creation
    */
-  get allRecords(): Record<string, any>[] {
+  get allRecords(): Array<Record<string, any>> {
     return this.importHistoryData.data.data;
   }
 
   /**
    * Get field names available for mapping
    */
-  get availableFields(): string[] {
+  get availableFields(): Array<string> {
     return this.importHistoryData.data.schema.fields.map((field) => field.name);
   }
 
@@ -286,7 +287,9 @@ export class ImportHistoryDatasetBuilder {
    */
   inferFieldType(fieldName: string): FieldCreationTypes {
     const field = this.importHistoryData.data.schema.fields.find((f) => f.name === fieldName);
-    if (!field) return "no mapping";
+    if (!field) {
+      return "no mapping";
+    }
 
     // Skip fields that should be treated as metadata
     if (METADATA_FIELDS.includes(fieldName as any)) {
@@ -318,7 +321,9 @@ export class ImportHistoryDatasetBuilder {
     }
 
     const field = this.importHistoryData.data.schema.fields.find((f) => f.name === fieldName);
-    if (!field) return null;
+    if (!field) {
+      return null;
+    }
 
     // Map Table Schema data types to metadata types
     switch (field.type.toLowerCase()) {
@@ -357,7 +362,9 @@ export class ImportHistoryDatasetBuilder {
       .map((record) => record[fieldName])
       .filter((value) => value !== null && value !== undefined);
 
-    if (sampleValues.length === 0) return "terms";
+    if (sampleValues.length === 0) {
+      return "terms";
+    }
 
     // Check if all values are numbers
     const allNumbers = sampleValues.every((val) => typeof val === "number" || !isNaN(Number(val)));
@@ -368,7 +375,9 @@ export class ImportHistoryDatasetBuilder {
 
     // Check if all values are booleans
     const allBooleans = sampleValues.every((val) => typeof val === "boolean" || val === "true" || val === "false");
-    if (allBooleans) return "terms";
+    if (allBooleans) {
+      return "terms";
+    }
 
     // Default to terms for mixed or string data
     return "terms";
@@ -380,7 +389,9 @@ export class ImportHistoryDatasetBuilder {
    */
   private isTextAnnotationField(fieldName: string): boolean {
     const field = this.importHistoryData.data.schema.fields.find((f) => f.name === fieldName);
-    if (!field) return false;
+    if (!field) {
+      return false;
+    }
 
     // Only string/text fields can be text annotation fields
     if (!["string", "text"].includes(field.type.toLowerCase())) {
@@ -393,7 +404,9 @@ export class ImportHistoryDatasetBuilder {
       .map((record) => record[fieldName])
       .filter((value) => value && typeof value === "string");
 
-    if (sampleValues.length === 0) return false;
+    if (sampleValues.length === 0) {
+      return false;
+    }
 
     // Consider it a text field if average length is > 50 characters
     // This indicates substantial text content suitable for annotation
@@ -452,8 +465,8 @@ export class ImportHistoryDatasetBuilder {
           // Low cardinality string fields are good for label selection
           const options = uniqueValues.map((value) => ({
             text: String(value),
-            value: String(value).toLowerCase().replace(/\s+/g, "_"),
-            id: String(value).toLowerCase().replace(/\s+/g, "_"),
+            value: String(value).toLowerCase().replaceAll(/\s+/g, "_"),
+            id: String(value).toLowerCase().replaceAll(/\s+/g, "_"),
           }));
 
           suggestions.push({
@@ -500,7 +513,7 @@ export class ImportHistoryDatasetBuilder {
   /**
    * Get unique values for a field (limited to first 100 for performance)
    */
-  private getUniqueValues(fieldName: string): any[] {
+  private getUniqueValues(fieldName: string): Array<any> {
     const values = this.importHistoryData.data.data
       .slice(0, 100) // Limit for performance
       .map((record) => record[fieldName])
@@ -512,7 +525,7 @@ export class ImportHistoryDatasetBuilder {
   /**
    * Get numeric values for a field
    */
-  private getNumericValues(fieldName: string): number[] {
+  private getNumericValues(fieldName: string): Array<number> {
     return this.importHistoryData.data.data
       .slice(0, 100) // Limit for performance
       .map((record) => record[fieldName])

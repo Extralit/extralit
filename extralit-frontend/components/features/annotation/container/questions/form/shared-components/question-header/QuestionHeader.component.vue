@@ -48,7 +48,9 @@ export default {
   },
   watch: {
     "question.description"() {
-      if (this.timer) clearTimeout(this.timer);
+      if (this.timer) {
+        clearTimeout(this.timer);
+      }
       this.openTooltip = true;
       this.tooltipMessage = this.question.description;
 

@@ -8,10 +8,12 @@ import es from "~/translation/es";
 const root = join(__dirname, "..");
 const sourceDirs = ["components", "pages", "layouts", "plugins", "v1"];
 
-const walk = (dir: string): string[] =>
+const walk = (dir: string): Array<string> =>
   readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
     const path = join(dir, entry.name);
-    if (entry.isDirectory()) return walk(path);
+    if (entry.isDirectory()) {
+      return walk(path);
+    }
     return /\.(vue|ts|js)$/.test(entry.name) && !/\.(spec|test)\./.test(entry.name) ? [path] : [];
   });
 
@@ -19,7 +21,7 @@ describe("i18n composition mode", () => {
   test("no source file calls $tc, which vue-i18n does not inject when legacy is false", () => {
     const offenders = sourceDirs
       .flatMap((dir) => walk(join(root, dir)))
-      .filter((file) => /\$tc\s*\(/.test(readFileSync(file, "utf8")))
+      .filter((file) => /\$tc\s*\(/.test(readFileSync(file, "utf-8")))
       .map((file) => relative(root, file));
 
     expect(offenders).toEqual([]);

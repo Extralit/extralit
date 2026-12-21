@@ -163,7 +163,9 @@ export default {
       this.parentTop = document.querySelector(".notices.is-top");
       this.parentBottom = document.querySelector(".notices.is-bottom");
       // No need to create them, they already exists
-      if (this.parentTop && this.parentBottom) return;
+      if (this.parentTop && this.parentBottom) {
+        return;
+      }
       if (!this.parentTop) {
         this.parentTop = document.createElement("div");
         this.parentTop.className = "notices is-top";
@@ -173,11 +175,13 @@ export default {
         this.parentBottom.className = "notices is-bottom";
       }
       const container = document.body;
-      container.appendChild(this.parentTop);
-      container.appendChild(this.parentBottom);
+      container.append(this.parentTop);
+      container.append(this.parentBottom);
     },
     shouldQueue() {
-      if (!this.queue) return false;
+      if (!this.queue) {
+        return false;
+      }
       return this.parentTop.childElementCount > 0 || this.parentBottom.childElementCount > 0;
     },
     close() {
@@ -215,18 +219,26 @@ export default {
       }
     },
     async whenClicked(...arg) {
-      if (!this.dismissible) return;
+      if (!this.dismissible) {
+        return;
+      }
       this.onClick.apply(null, arg);
       this.close();
     },
     async whenClosed(...arg) {
-      if (!this.dismissible) return;
+      if (!this.dismissible) {
+        return;
+      }
       this.onClose.apply(null, arg);
       this.close();
     },
     toggleTimer(newVal) {
-      if (!this.pauseOnHover) return;
-      if (this.permanent) return;
+      if (!this.pauseOnHover) {
+        return;
+      }
+      if (this.permanent) {
+        return;
+      }
 
       if (newVal) {
         this.timer.pause();

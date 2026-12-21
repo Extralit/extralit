@@ -163,7 +163,7 @@ export default {
       default: "",
     },
     failedDocuments: {
-      type: Array as () => any[],
+      type: Array as () => Array<any>,
       default: () => [],
     },
   },
@@ -189,7 +189,7 @@ export default {
       return (this.importSummary.added || 0) + (this.importSummary.updated || 0);
     },
 
-    failedImportsTableData(): FailedImportRow[] {
+    failedImportsTableData(): Array<FailedImportRow> {
       return this.failedDocuments.map((doc: any) => ({
         reference: doc.reference || "Unknown",
         title: doc.title || "Unknown Title",
@@ -199,7 +199,7 @@ export default {
       }));
     },
 
-    failedImportsColumns(): TableColumn[] {
+    failedImportsColumns(): Array<TableColumn> {
       return [
         {
           field: "reference",
@@ -264,8 +264,10 @@ export default {
   },
 
   methods: {
-    formatAuthors(authors: string | string[] | undefined): string {
-      if (!authors) return "Unknown Authors";
+    formatAuthors(authors: string | Array<string> | undefined): string {
+      if (!authors) {
+        return "Unknown Authors";
+      }
       if (Array.isArray(authors)) {
         return authors.slice(0, 3).join(", ") + (authors.length > 3 ? " et al." : "");
       }
@@ -293,7 +295,9 @@ export default {
     },
 
     async retryFailedImports() {
-      if (this.isRetrying) return;
+      if (this.isRetrying) {
+        return;
+      }
 
       this.isRetrying = true;
       try {

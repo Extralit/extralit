@@ -1,4 +1,4 @@
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
 
 type KindOfParam =
   | "status"
@@ -40,7 +40,9 @@ export const useRoutes = () => {
     const previousRoute = getPreviousRoute();
     const currentRoute = route.fullPath;
 
-    if (previousRoute !== currentRoute) return previousRoute.includes(value);
+    if (previousRoute !== currentRoute) {
+      return previousRoute.includes(value);
+    }
 
     return false;
   };
@@ -50,36 +52,38 @@ export const useRoutes = () => {
   };
 
   const goToFeedbackTaskAnnotationPage = (datasetId: string) => {
-    router.push(ROUTES.annotationPage(datasetId));
+    void router.push(ROUTES.annotationPage(datasetId));
   };
 
   const goToSetting = (id: string) => {
-    router.push(ROUTES.settings(id));
+    void router.push(ROUTES.settings(id));
   };
 
   const goToImportDatasetFromHub = (id: string) => {
-    router.push(ROUTES.importDatasetFromHub(id));
+    void router.push(ROUTES.importDatasetFromHub(id));
   };
 
   const goToImportConfiguration = (importId: string) => {
-    router.push(ROUTES.importConfiguration(importId));
+    void router.push(ROUTES.importConfiguration(importId));
   };
 
   const goToHome = () => {
-    router.push(ROUTES.index);
+    void router.push(ROUTES.index);
   };
 
   const goToSignIn = () => {
-    router.push(ROUTES.signIn);
+    void router.push(ROUTES.signIn);
   };
 
-  const setQueryParams = async (...params: QueryParam[]) => {
+  const setQueryParams = async (...params: Array<QueryParam>) => {
     const actualQuery = route.query;
     const funcToUse = Object.keys(actualQuery).length ? "push" : "replace";
     let newQuery = {};
 
     params.forEach(({ key, value }) => {
-      if (!value) return;
+      if (!value) {
+        return;
+      }
 
       newQuery = {
         ...newQuery,
@@ -95,11 +99,13 @@ export const useRoutes = () => {
     });
   };
 
-  const setQueryParamsVirtually = (...params: QueryParam[]) => {
+  const setQueryParamsVirtually = (...params: Array<QueryParam>) => {
     let newQuery = {};
 
     params.forEach(({ key, value }) => {
-      if (!value) return;
+      if (!value) {
+        return;
+      }
 
       newQuery = {
         ...newQuery,
@@ -115,7 +121,9 @@ export const useRoutes = () => {
 
   const getQueryParams = <T>(key: KindOfParam): T => {
     const value = route.query[key] as string;
-    if (!value) return;
+    if (!value) {
+      return;
+    }
 
     return decodeURIComponent(value) as T;
   };
@@ -138,7 +146,7 @@ export const useRoutes = () => {
         window.location.href = where;
       }
     } else {
-      router.push(where);
+      void router.push(where);
     }
   };
 

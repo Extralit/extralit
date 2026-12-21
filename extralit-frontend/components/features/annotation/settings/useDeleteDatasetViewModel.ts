@@ -1,6 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { ref } from "vue";
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
 import { DeleteDatasetUseCase } from "~/v1/domain/usecases/delete-dataset-use-case";
 import { useRoutes } from "~/v1/infrastructure/services";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
@@ -25,7 +25,7 @@ export const useDeleteDatasetViewModel = () => {
       });
 
       routes.goToHome();
-    } catch (e) {
+    } catch {
       toggleDeleteModal(false);
 
       notification.notify({

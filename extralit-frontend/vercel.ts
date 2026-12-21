@@ -10,7 +10,8 @@
 //   - Preview (develop/PRs):  https://extralit-dev-develop.hf.space   (HF extralit-dev/develop)
 //   - Per-PR override:        https://extralit-dev-pr-<n>.hf.space     (branch-scoped Preview var,
 //                             set opportunistically by extralit-frontend.build-push-dev.yml)
-import { routes, type VercelConfig } from "@vercel/config/v1";
+import { routes } from "@vercel/config/v1";
+import type { VercelConfig } from "@vercel/config/v1";
 
 const API_ORIGIN = (process.env.API_BASE_URL ?? "https://extralit-public-demo.hf.space").replace(/\/+$/, "");
 

@@ -64,7 +64,9 @@ export default {
   },
   watch: {
     showMessage() {
-      if (this.showMessage) this.messagePosition = { ...this.cursorPosition };
+      if (this.showMessage) {
+        this.messagePosition = { ...this.cursorPosition };
+      }
     },
   },
   methods: {
@@ -80,7 +82,9 @@ export default {
     },
   },
   mounted() {
-    if (!this.area) return;
+    if (!this.area) {
+      return;
+    }
 
     this.area.addEventListener("mouseover", this.addCursorClass);
     this.area.addEventListener("mouseleave", this.removeCursorClass);
@@ -88,7 +92,9 @@ export default {
     document.addEventListener("mousemove", this.updateCursorPosition);
   },
   unmounted() {
-    if (!this.area) return;
+    if (!this.area) {
+      return;
+    }
 
     this.area.removeEventListener("mouseover", this.addCursorClass);
     this.area.removeEventListener("mouseleave", this.removeCursorClass);

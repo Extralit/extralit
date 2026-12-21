@@ -1,8 +1,8 @@
-import { ref, watch, computed } from "vue";
+import { watch, computed } from "vue";
 import { useResolve } from "ts-injecty";
 import { GetDocumentByRecordMetadataUseCase } from "~/v1/domain/usecases/get-document-by-record-metadata-use-case";
 import { useDocument } from "@/v1/infrastructure/storage/DocumentStorage";
-import { Segment } from "@/v1/domain/entities/document/Document";
+import type { Segment } from "@/v1/domain/entities/document/Document";
 import { useDataset } from "@/v1/infrastructure/storage/DatasetStorage";
 import { waitForAsyncValue } from "@/v1/infrastructure/services/useWait";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
@@ -14,7 +14,6 @@ export const useDocumentViewModel = (props: { record: any }) => {
   const { state: workspaces } = useWorkspaces();
   const { state: dataset } = useDataset();
   const { state: document, set: setDocument, clear: clearDocument } = useDocument();
-  const isLoading = ref(false);
 
   const hasDocumentLoaded = computed(() => {
     return document.id !== null;
@@ -34,7 +33,7 @@ export const useDocumentViewModel = (props: { record: any }) => {
       }
 
       await getDocument.setDocument(params);
-    } catch (e) {
+    } catch {
       clearDocument();
     }
   };
@@ -64,12 +63,12 @@ export const useDocumentViewModel = (props: { record: any }) => {
     setDocument({ ...document, page_number: pageNumber });
   };
 
-  const fetchDocumentSegments = async (reference: string): Promise<Segment[]> => {
+  const fetchDocumentSegments = async (reference: string): Promise<Array<Segment>> => {
     try {
       await waitForAsyncValue(() => dataset.workspaceName);
       const segments = await getDocument.setSegments(dataset.workspaceName, reference);
       return segments;
-    } catch (e) {
+    } catch {
       notification.notify({
         message: "Error fetching document segments",
         type: "danger",
@@ -81,18 +80,10 @@ export const useDocumentViewModel = (props: { record: any }) => {
     () => props.record?.metadata,
     (newMetadata, oldMetadata) => {
       if (newMetadata !== oldMetadata || !document) {
-        isLoading.value = true;
-
-        try {
-          updateDocument(newMetadata);
-        } catch (error) {
-          console.log(error);
-        } finally {
-          isLoading.value = false;
-        }
+        void updateDocument(newMetadata);
       }
       if (newMetadata?.reference && oldMetadata?.reference !== newMetadata.reference) {
-        fetchDocumentSegments(newMetadata.reference);
+        void fetchDocumentSegments(newMetadata.reference);
       }
     },
     { immediate: true }

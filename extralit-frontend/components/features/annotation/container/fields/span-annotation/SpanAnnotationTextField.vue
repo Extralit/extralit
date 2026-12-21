@@ -175,8 +175,12 @@ export default {
       }
     },
     showShortcutsHelper(value) {
-      if (!this.spanQuestion.settings.allow_character_annotation) return;
-      if (this.alreadyUsedTheCharacterAnnotation) return;
+      if (!this.spanQuestion.settings.allow_character_annotation) {
+        return;
+      }
+      if (this.alreadyUsedTheCharacterAnnotation) {
+        return;
+      }
 
       this.visibleShortcutsHelper = value;
     },
@@ -185,14 +189,18 @@ export default {
     },
     onMouseUp() {
       this.mouseDown = false;
-      if (this.mouseTimeout) clearTimeout(this.mouseTimeout);
+      if (this.mouseTimeout) {
+        clearTimeout(this.mouseTimeout);
+      }
 
       this.showShortcutsHelper(false);
     },
     onMouseMove() {
       const mouseDown = this.mouseDown;
       this.mouseTimeout = setTimeout(() => {
-        if (this.mouseDown) this.showShortcutsHelper(mouseDown);
+        if (this.mouseDown) {
+          this.showShortcutsHelper(mouseDown);
+        }
       }, 500);
     },
     onKeyDown(event) {
@@ -203,13 +211,17 @@ export default {
     },
   },
   mounted() {
-    if (!this.spanQuestion.settings.allow_character_annotation) return;
+    if (!this.spanQuestion.settings.allow_character_annotation) {
+      return;
+    }
 
     document.addEventListener("keydown", this.onKeyDown);
     document.addEventListener("keyup", this.onKeyUp);
   },
   beforeUnmount() {
-    if (!this.spanQuestion.settings.allow_character_annotation) return;
+    if (!this.spanQuestion.settings.allow_character_annotation) {
+      return;
+    }
 
     document.removeEventListener("keydown", this.onKeyDown);
     document.removeEventListener("keyup", this.onKeyUp);

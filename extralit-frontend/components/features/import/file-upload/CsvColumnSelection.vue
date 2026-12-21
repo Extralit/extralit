@@ -97,8 +97,8 @@ import type { CSVConfig } from "~/v1/domain/services/IFileParsingService";
 
 interface CsvData {
   rawData: any;
-  columns: string[];
-  previewRows: any[];
+  columns: Array<string>;
+  previewRows: Array<any>;
 }
 
 export default {

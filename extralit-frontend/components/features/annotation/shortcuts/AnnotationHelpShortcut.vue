@@ -40,8 +40,12 @@ export default {
       const macOsX = "(Mac os)";
       const manipulatedByPlatform = shortcuts
         .map((row) => {
-          if (row.includes(otherOS)) return this.$platform?.isMac ? undefined : row.replace(otherOS, "");
-          if (row.includes(macOsX)) return this.$platform?.isMac ? row.replace(macOsX, "") : undefined;
+          if (row.includes(otherOS)) {
+            return this.$platform?.isMac ? undefined : row.replace(otherOS, "");
+          }
+          if (row.includes(macOsX)) {
+            return this.$platform?.isMac ? row.replace(macOsX, "") : undefined;
+          }
 
           return row;
         })
@@ -56,8 +60,8 @@ export default {
           name: this.$t("shortcuts.label"),
           markdown: await this.getShortcutsDocumentation(),
         });
-      } catch (e) {
-        console.log(e);
+      } catch (error) {
+        console.log(error);
       } finally {
         this.pending = false;
       }

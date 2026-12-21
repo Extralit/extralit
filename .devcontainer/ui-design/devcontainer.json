@@ -1,6 +1,6 @@
 {
     "name": "UI/UX Design Environment",
-    "image": "mcr.microsoft.com/devcontainers/javascript-node:18",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
     "workspaceFolder": "/workspace",
     "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=cached",
     "customizations": {

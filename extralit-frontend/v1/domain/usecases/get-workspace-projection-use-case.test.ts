@@ -120,7 +120,7 @@ describe("GetWorkspaceProjectionUseCase", () => {
 
   it("stops after a single call on a zero-progress response instead of hanging", async () => {
     const repository = {
-      getWorkspaceProjection: vi.fn().mockResolvedValue({ columns: [COLUMN], rows: [], totalReferences: 999999 }),
+      getWorkspaceProjection: vi.fn().mockResolvedValue({ columns: [COLUMN], rows: [], totalReferences: 999_999 }),
     };
     const useCase = new GetWorkspaceProjectionUseCase(repository as never, useExtractions());
 

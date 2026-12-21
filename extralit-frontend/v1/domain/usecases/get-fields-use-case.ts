@@ -1,10 +1,10 @@
 import { Field } from "../entities/field/Field";
-import { FieldRepository } from "~/v1/infrastructure/repositories";
+import type { FieldRepository } from "~/v1/infrastructure/repositories";
 
 export class GetFieldsUseCase {
   constructor(private fieldRepository: FieldRepository) {}
 
-  async execute(datasetId: string): Promise<Field[]> {
+  async execute(datasetId: string): Promise<Array<Field>> {
     const fields = await this.fieldRepository.getFields(datasetId);
 
     return fields.map((field) => {

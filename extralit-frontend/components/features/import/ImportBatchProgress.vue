@@ -184,7 +184,7 @@ export default {
       default: "",
     },
     pdfFiles: {
-      type: Array as () => File[],
+      type: Array as () => Array<File>,
       default: () => [],
     },
   },

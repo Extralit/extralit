@@ -39,7 +39,7 @@ export type Configuration = {
 };
 
 export class SpanSelection {
-  private selections: OverlappedSpan[] = [];
+  private selections: Array<OverlappedSpan> = [];
 
   protected constructor() {
     /* singleton: use SpanSelection.getInstance() */
@@ -60,13 +60,19 @@ export class SpanSelection {
   }
 
   crateSpan(selection?: TextSelection, config?: Configuration): Span | undefined {
-    if (!selection) return;
-    if (this.isOutOfRange(selection)) return;
+    if (!selection) {
+      return;
+    }
+    if (this.isOutOfRange(selection)) {
+      return;
+    }
 
     const newSelection = { ...selection };
 
     if (!config?.allowCharacter) {
-      if (this.isEmpty(newSelection.text)) return;
+      if (this.isEmpty(newSelection.text)) {
+        return;
+      }
 
       this.completeLeftSide(newSelection);
 
@@ -92,23 +98,27 @@ export class SpanSelection {
   addSpan(selection?: TextSelection, config?: Configuration) {
     const span = this.crateSpan(selection, config);
 
-    if (!span) return;
+    if (!span) {
+      return;
+    }
 
     const filteredSelections = this.selections.filter((s) => s.node.id === span.node.id);
 
-    const overlaps = this.selections.filter((s) => {
-      return (
-        (span.from <= s.from && span.to >= s.to) ||
-        (span.from >= s.from && span.to <= s.to) ||
-        (span.from < s.from && span.to > s.from) ||
-        (span.from < s.to && span.to > s.to)
-      );
-    });
+    const overlaps = new Set(
+      this.selections.filter((s) => {
+        return (
+          (span.from <= s.from && span.to >= s.to) ||
+          (span.from >= s.from && span.to <= s.to) ||
+          (span.from < s.from && span.to > s.from) ||
+          (span.from < s.to && span.to > s.to)
+        );
+      })
+    );
 
     if (!config?.allowOverlap) {
       this.selections = [
         ...this.selections.filter((s) => s.node.id !== span.node.id),
-        ...filteredSelections.filter((s) => !overlaps.includes(s)),
+        ...filteredSelections.filter((s) => !overlaps.has(s)),
       ];
     }
 
@@ -116,7 +126,9 @@ export class SpanSelection {
   }
 
   select(selected: Span) {
-    if (this.exists(selected)) return;
+    if (this.exists(selected)) {
+      return;
+    }
 
     this.completeOutOfBoundaries(selected);
 
@@ -144,14 +156,16 @@ export class SpanSelection {
     this.selections.push(newVariable);
   }
 
-  loadSpans(selections: Span[]) {
+  loadSpans(selections: Array<Span>) {
     selections.forEach((s) => this.select(s));
   }
 
   replaceEntity(span: Span, entity: Entity) {
     const found = this.selections.find((s) => this.createId(s) === this.createId(span));
 
-    if (!found) return;
+    if (!found) {
+      return;
+    }
 
     found.entity = entity;
   }
@@ -218,7 +232,7 @@ export class SpanSelection {
         break;
       }
 
-      const lastCharacter = selection.text.charAt(selection.text.length - 1);
+      const lastCharacter = selection.text.at(-1);
 
       if (this.isEmpty(lastCharacter)) {
         selection.to--;

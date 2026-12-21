@@ -3,7 +3,7 @@
 (globalThis as any).jest ??= vi;
 
 import { mock } from "@codescouts/test/jest";
-import { IQuestionRepository } from "../services/IQuestionRepository";
+import type { IQuestionRepository } from "../services/IQuestionRepository";
 import { GetDatasetQuestionsGroupedUseCase } from "./get-dataset-questions-grouped-use-case";
 
 const createBackendQuestion = (type: string) => {

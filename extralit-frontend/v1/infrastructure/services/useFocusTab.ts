@@ -6,7 +6,9 @@ export const useFocusTab = (
     /* no-op */
   }
 ) => {
-  if (!onFocus) throw new Error("onFocus is mandatory");
+  if (!onFocus) {
+    throw new Error("onFocus is mandatory");
+  }
 
   const onFocusCallback = () => onFocus();
 

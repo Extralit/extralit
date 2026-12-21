@@ -15,7 +15,7 @@ export type LabelAnswer = {
 export type TableAnswer = {
   data: Array<{ [field: string]: any }>;
   schema: {
-    primaryKey: string[];
+    primaryKey: Array<string>;
     fields: Array<{
       name: string;
       type: string;
@@ -56,11 +56,11 @@ export type TableAnswer = {
 
 export type AnswerCombinations =
   | string
-  | string[]
+  | Array<string>
   | number
-  | RankingAnswer[]
-  | SpanAnswer[]
-  | LabelAnswer[]
+  | Array<RankingAnswer>
+  | Array<SpanAnswer>
+  | Array<LabelAnswer>
   | TableAnswer;
 
 export interface Answer {

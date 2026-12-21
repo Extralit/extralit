@@ -1,4 +1,5 @@
-import axios, { type AxiosInstance } from "axios";
+import axios from "axios";
+import type { AxiosInstance } from "axios";
 import { loadCache } from "../repositories/AxiosCache";
 import { loadErrorHandler } from "../repositories/AxiosErrorHandler";
 
@@ -20,7 +21,9 @@ export const useAxiosExtension = (base: AxiosInstance, t: (key: string) => strin
       headers: { Authorization: undefined },
     });
 
-    if (config.enableErrors) loadErrorHandler(pub, t);
+    if (config.enableErrors) {
+      loadErrorHandler(pub, t);
+    }
 
     loadCache(pub);
 

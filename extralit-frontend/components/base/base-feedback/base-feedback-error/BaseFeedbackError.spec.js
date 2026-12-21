@@ -31,10 +31,10 @@ describe("BaseFeedbackErrorComponent", () => {
     isClassExist("button", false);
   });
   it("render 1 button", async () => {
-    setButtonsPropsAndCheckIfButtonsAreRendered([{ label: "button1", value: "BUTTON_1" }]);
+    await setButtonsPropsAndCheckIfButtonsAreRendered([{ label: "button1", value: "BUTTON_1" }]);
   });
-  it("render 2 buttons", () => {
-    setButtonsPropsAndCheckIfButtonsAreRendered([
+  it("render 2 buttons", async () => {
+    await setButtonsPropsAndCheckIfButtonsAreRendered([
       { label: "button1", value: "BUTTON_1" },
       { label: "button2", value: "BUTTON_2" },
     ]);
@@ -50,9 +50,9 @@ describe("BaseFeedbackErrorComponent", () => {
     });
 
     expect(wrapper.findAll(".button")).toHaveLength(buttonLabels.length);
-    buttonLabels.forEach((buttonLabel, index) => {
-      testIfButtonExistAndIfOnClickMethodIsFired(buttonLabel, index);
-    });
+    for (const [index, buttonLabel] of buttonLabels.entries()) {
+      await testIfButtonExistAndIfOnClickMethodIsFired(buttonLabel, index);
+    }
   });
 });
 
@@ -67,13 +67,13 @@ const testIfButtonExistAndIfOnClickMethodIsFired = async (buttonLabel, eventNumb
 };
 
 const setButtonsPropsAndCheckIfButtonsAreRendered = async (buttonLabels) => {
-  buttonLabels.forEach(async ({ label }) => isIdExist(label, false));
+  buttonLabels.forEach(({ label }) => isIdExist(label, false));
 
   await wrapper.setProps({
     buttonLabels,
   });
 
-  buttonLabels.forEach(async ({ label }) => isIdExist(label));
+  buttonLabels.forEach(({ label }) => isIdExist(label));
 };
 
 const isMessageExistAndisMessageContentRendered = () => {
@@ -81,9 +81,9 @@ const isMessageExistAndisMessageContentRendered = () => {
   expect(wrapper.find(".message").text()).toBe(options.props.message);
 };
 
-const isClassExist = async (className, isExist = true) => {
+const isClassExist = (className, isExist = true) => {
   expect(wrapper.find(`.${className}`).exists()).toBe(isExist);
 };
-const isIdExist = async (id, isExist = true) => {
+const isIdExist = (id, isExist = true) => {
   expect(wrapper.find(`#${id}`).exists()).toBe(isExist);
 };

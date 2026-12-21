@@ -1,9 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { ref } from "vue";
-import {
-  GetImportHistoryDetailsUseCase,
-  type ImportHistoryDetailsResponse,
-} from "~/v1/domain/usecases/get-import-history-details-use-case";
+import { GetImportHistoryDetailsUseCase } from "~/v1/domain/usecases/get-import-history-details-use-case";
 import { ImportHistoryDatasetBuilder } from "~/v1/domain/entities/import/ImportHistoryDatasetBuilder";
 import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 import { useRoutes } from "~/v1/infrastructure/services/useRoutes";
@@ -54,23 +51,23 @@ export const useImportConfigurationViewModel = () => {
 
       // Reset retry count on success
       retryCount.value = 0;
-    } catch (e) {
-      console.error("Failed to load import configuration:", e);
+    } catch (error_) {
+      console.error("Failed to load import configuration:", error_);
 
       // Handle different error types with more specific messages
-      if (e.response?.status === 404) {
+      if (error_.response?.status === 404) {
         error.value = "Import record not found. It may have been deleted or you don't have access to it.";
-      } else if (e.response?.status === 403) {
+      } else if (error_.response?.status === 403) {
         error.value =
           "You don't have permission to access this import record. Please check with your workspace administrator.";
-      } else if (e.response?.status === 401) {
+      } else if (error_.response?.status === 401) {
         error.value = "Your session has expired. Please sign in again.";
         // Could redirect to login here
-      } else if (e.response?.status >= 500) {
+      } else if (error_.response?.status >= 500) {
         error.value = "Server error occurred while loading the import. Please try again later.";
-      } else if (e.message === "Invalid import ID format") {
+      } else if (error_.message === "Invalid import ID format") {
         error.value = "The import ID format is invalid. Please check the URL and try again.";
-      } else if (e.message === "Network Error" || !navigator.onLine) {
+      } else if (error_.message === "Network Error" || !navigator.onLine) {
         error.value = "Network connection error. Please check your internet connection and try again.";
       } else {
         error.value = "Failed to load import configuration. Please check your connection and try again.";
@@ -113,8 +110,8 @@ export const useImportConfigurationViewModel = () => {
     if (datasetConfig.value && typeof datasetConfig.value.changeSubset === "function") {
       try {
         datasetConfig.value.changeSubset(subsetName);
-      } catch (e) {
-        console.error("Failed to change subset:", e);
+      } catch (error_) {
+        console.error("Failed to change subset:", error_);
         error.value = "Failed to change dataset subset. Please try again.";
       }
     }

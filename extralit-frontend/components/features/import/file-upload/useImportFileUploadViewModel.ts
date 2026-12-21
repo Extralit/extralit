@@ -72,7 +72,7 @@ export const useImportFileUploadViewModel = (props: any, { emit }: any) => {
     });
   };
 
-  const updateDataframeWithFilePaths = (matchedFiles: any[]) => {
+  const updateDataframeWithFilePaths = (matchedFiles: Array<any>) => {
     if (!bibData.value.dataframeData || !matchedFiles.length) {
       return;
     }
@@ -84,7 +84,7 @@ export const useImportFileUploadViewModel = (props: any, { emit }: any) => {
     }
 
     // Create a map of reference to file paths
-    const referenceToFiles = new Map<string, string[]>();
+    const referenceToFiles = new Map<string, Array<string>>();
 
     matchedFiles.forEach((matchedFile: any) => {
       const reference = matchedFile.bibEntry?.reference;
@@ -152,7 +152,7 @@ export const useImportFileUploadViewModel = (props: any, { emit }: any) => {
     }
 
     // Clear the initialization flag and emit updates after all data is set
-    nextTick(() => {
+    void nextTick(() => {
       isInitializing.value = false;
       // Emit updates to parent to ensure consistency
       emitBibUpdate();
@@ -180,7 +180,7 @@ export const useImportFileUploadViewModel = (props: any, { emit }: any) => {
     };
 
     // Clear the initialization flag and emit updates after reset
-    nextTick(() => {
+    void nextTick(() => {
       isInitializing.value = false;
       emitBibUpdate();
       emitPdfUpdate();

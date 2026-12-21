@@ -2,12 +2,12 @@ import { Field } from "../entities/field/Field";
 import { Question } from "../entities/question/Question";
 import { Suggestion } from "../entities/question/Suggestion";
 import { RecordAnswer } from "../entities/record/RecordAnswer";
-import { RecordCriteria } from "../entities/record/RecordCriteria";
-import { type IRecordStorage } from "../services/IRecordStorage";
+import type { RecordCriteria } from "../entities/record/RecordCriteria";
+import type { IRecordStorage } from "../services/IRecordStorage";
 import { EmptyQueueRecords, Records, RecordsWithReference } from "../entities/record/Records";
 import { Record } from "../entities/record/Record";
-import { type IQuestionRepository } from "../services/IQuestionRepository";
-import { FieldRepository, RecordRepository } from "~/v1/infrastructure/repositories";
+import type { IQuestionRepository } from "../services/IQuestionRepository";
+import type { FieldRepository, RecordRepository } from "~/v1/infrastructure/repositories";
 
 export class GetRecordsByCriteriaUseCase {
   constructor(
@@ -84,7 +84,9 @@ export class GetRecordsByCriteriaUseCase {
         ? record.suggestions
             .map((suggestion) => {
               const question = questionLookup[suggestion.question_id];
-              if (!question) return null;
+              if (!question) {
+                return null;
+              }
 
               return new Suggestion(
                 suggestion.id,

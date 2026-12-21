@@ -208,7 +208,9 @@ export default {
       return this.records.getRecordsOn(this.recordCriteria.committed.page);
     },
     numberOfSelectedRecords() {
-      if (this.affectAllRecords) return this.records.total;
+      if (this.affectAllRecords) {
+        return this.records.total;
+      }
 
       return this.selectedRecords.length;
     },
@@ -216,7 +218,9 @@ export default {
       return this.numberOfSelectedRecords > 0;
     },
     bulkActionsTooltip() {
-      if (!this.hasSelectedAtLeastOneRecord) return this.$t("bulkAnnotation.to_annotate_record_bulk_required");
+      if (!this.hasSelectedAtLeastOneRecord) {
+        return this.$t("bulkAnnotation.to_annotate_record_bulk_required");
+      }
 
       return this.$t("bulkAnnotation.recordsSelected", this.numberOfSelectedRecords);
     },
@@ -278,7 +282,9 @@ export default {
   methods: {
     onSelectRecord(isSelected, record) {
       if (isSelected) {
-        if (!this.selectedRecords.some((r) => r.id === record.id)) return this.selectedRecords.push(record);
+        if (!this.selectedRecords.some((r) => r.id === record.id)) {
+          return this.selectedRecords.push(record);
+        }
 
         return;
       }
@@ -332,17 +338,23 @@ export default {
     async onSubmit() {
       const allSuccessful = await this.submit(this.recordCriteria, this.record, this.selectedRecords);
 
-      if (allSuccessful) this.selectedRecords = [];
+      if (allSuccessful) {
+        this.selectedRecords = [];
+      }
     },
     async onDiscard() {
       const allSuccessful = await this.discard(this.recordCriteria, this.record, this.selectedRecords);
 
-      if (allSuccessful) this.selectedRecords = [];
+      if (allSuccessful) {
+        this.selectedRecords = [];
+      }
     },
     async onSaveDraft() {
       const allSuccessful = await this.saveAsDraft(this.recordCriteria, this.record, this.selectedRecords);
 
-      if (allSuccessful) this.selectedRecords = [];
+      if (allSuccessful) {
+        this.selectedRecords = [];
+      }
     },
     toggleAllRecords() {
       if (this.isSelectedAll) {
@@ -356,7 +368,9 @@ export default {
       this.selectedRecords = [];
     },
     resetScroll() {
-      if (!this.$refs.bulkScrollableArea) return;
+      if (!this.$refs.bulkScrollableArea) {
+        return;
+      }
       this.$refs.bulkScrollableArea.scrollTop = 0;
     },
   },

@@ -1,26 +1,27 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import {
-  type BackendRecord,
-  type BackendAnswerCombinations,
-  type BackendResponseResponse,
-  type BackendSearchRecords,
-  type BackendAdvanceSearchQuery,
-  type ResponseWithTotal,
-  type BackendRecords,
-  type BackendRecordStatus,
-  type BackendSimilaritySearchOrder,
-  type BackendSort,
-  type BackendResponseBulkRequest,
-  type BackendResponseRequest,
-  type BackendResponseBulkResponse,
+import type {
+  BackendRecord,
+  BackendAnswerCombinations,
+  BackendResponseResponse,
+  BackendSearchRecords,
+  BackendAdvanceSearchQuery,
+  ResponseWithTotal,
+  BackendRecords,
+  BackendRecordStatus,
+  BackendSimilaritySearchOrder,
+  BackendSort,
+  BackendResponseBulkRequest,
+  BackendResponseRequest,
+  BackendResponseBulkResponse,
 } from "../types";
 import { revalidateCache } from "./AxiosCache";
 import { RecordAnswer } from "@/v1/domain/entities/record/RecordAnswer";
-import { Record } from "@/v1/domain/entities/record/Record";
-import { Question } from "@/v1/domain/entities/question/Question";
-import { RecordCriteria } from "@/v1/domain/entities/record/RecordCriteria";
-import { type SimilarityOrder } from "@/v1/domain/entities/similarity/SimilarityCriteria";
-import { type RangeValue, type ValuesOption } from "~/v1/domain/entities/common/Filter";
+import type { Record } from "@/v1/domain/entities/record/Record";
+import type { Question } from "@/v1/domain/entities/question/Question";
+import type { RecordCriteria } from "@/v1/domain/entities/record/RecordCriteria";
+import type { SimilarityOrder } from "@/v1/domain/entities/similarity/SimilarityCriteria";
+import type { RangeValue, ValuesOption } from "~/v1/domain/entities/common/Filter";
 
 const RECORD_API_ERRORS = {
   ERROR_FETCHING_RECORDS: "ERROR_FETCHING_RECORDS",
@@ -52,44 +53,48 @@ export class RecordRepository {
       const { data } = await this.axios.get<BackendRecord>(url);
 
       return data;
-    } catch (err) {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_FETCHING_RECORD_BY_ID,
-      };
+    } catch (error) {
+      throw new ApiError(RECORD_API_ERRORS.ERROR_FETCHING_RECORD_BY_ID, { cause: error });
     }
   }
 
   async deleteRecordResponse(record: Record) {
-    if (!record.answer) return;
+    if (!record.answer) {
+      return;
+    }
 
     try {
       await this.axios.delete(`/v1/responses/${record.answer.id}`);
     } catch (error) {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_DELETING_RECORD_RESPONSE,
-      };
+      throw new ApiError(RECORD_API_ERRORS.ERROR_DELETING_RECORD_RESPONSE, { cause: error });
     }
   }
 
   discardRecordResponse(record: Record): Promise<RecordAnswer> {
-    if (record.answer) return this.updateRecordResponse(record, "discarded");
+    if (record.answer) {
+      return this.updateRecordResponse(record, "discarded");
+    }
 
     return this.createRecordResponse(record, "discarded");
   }
 
   submitRecordResponse(record: Record, duration?: number): Promise<RecordAnswer> {
-    if (record.answer) return this.updateRecordResponse(record, "submitted", duration);
+    if (record.answer) {
+      return this.updateRecordResponse(record, "submitted", duration);
+    }
 
     return this.createRecordResponse(record, "submitted", duration);
   }
 
   saveDraft(record: Record, duration?: number): Promise<RecordAnswer> {
-    if (record.answer) return this.updateRecordResponse(record, "draft", duration);
+    if (record.answer) {
+      return this.updateRecordResponse(record, "draft", duration);
+    }
 
     return this.createRecordResponse(record, "draft", duration);
   }
 
-  async annotateBulkRecords(records: Record[], status: BackendRecordStatus) {
+  async annotateBulkRecords(records: Array<Record>, status: BackendRecordStatus) {
     try {
       const request = this.createRequestForBulk(status, records);
 
@@ -117,9 +122,7 @@ export class RecordRepository {
         };
       });
     } catch (error) {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_CREATING_RECORD_RESPONSE_BULK,
-      };
+      throw new ApiError(RECORD_API_ERRORS.ERROR_CREATING_RECORD_RESPONSE_BULK, { cause: error });
     }
   }
 
@@ -134,9 +137,7 @@ export class RecordRepository {
 
       return new RecordAnswer(data.id, status, data.values, data.updated_at);
     } catch (error) {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_UPDATING_RECORD_RESPONSE,
-      };
+      throw new ApiError(RECORD_API_ERRORS.ERROR_UPDATING_RECORD_RESPONSE, { cause: error });
     }
   }
 
@@ -151,9 +152,7 @@ export class RecordRepository {
 
       return new RecordAnswer(data.id, data.status, data.values, data.updated_at);
     } catch (error) {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_CREATING_RECORD_RESPONSE,
-      };
+      throw new ApiError(RECORD_API_ERRORS.ERROR_CREATING_RECORD_RESPONSE, { cause: error });
     }
   }
 
@@ -247,7 +246,7 @@ export class RecordRepository {
               entity: "metadata",
               metadata_property: m.name,
             },
-            values: m.value as string[],
+            values: m.value as Array<string>,
           });
         });
       }
@@ -273,7 +272,7 @@ export class RecordRepository {
               entity: "response",
               question: r.name,
             },
-            values: r.value as string[],
+            values: r.value as Array<string>,
           });
         });
 
@@ -338,7 +337,7 @@ export class RecordRepository {
           }
 
           if (suggestion.configuration.name === "agent") {
-            const values = suggestion.configuration.value as string[];
+            const values = suggestion.configuration.value as Array<string>;
 
             body.filters.and.push({
               type: "terms",
@@ -393,7 +392,7 @@ export class RecordRepository {
 
       const params = this.createParams(from, many);
 
-      const { data } = await this.axios.post<ResponseWithTotal<BackendSearchRecords[]>>(url, body, { params });
+      const { data } = await this.axios.post<ResponseWithTotal<Array<BackendSearchRecords>>>(url, body, { params });
 
       const { items, total } = data;
 
@@ -408,14 +407,12 @@ export class RecordRepository {
         records,
         total,
       };
-    } catch (err) {
-      throw {
-        response: RECORD_API_ERRORS.ERROR_FETCHING_RECORDS,
-      };
+    } catch (error) {
+      throw new ApiError(RECORD_API_ERRORS.ERROR_FETCHING_RECORDS, { cause: error });
     }
   }
 
-  private createRequestForBulk(status: BackendRecordStatus, records: Record[]): BackendResponseBulkRequest {
+  private createRequestForBulk(status: BackendRecordStatus, records: Array<Record>): BackendResponseBulkRequest {
     const request: BackendResponseBulkRequest = {
       items: [],
     };
@@ -430,7 +427,11 @@ export class RecordRepository {
     return request;
   }
 
-  private createRequest(status: BackendRecordStatus, questions: Question[], duration?: number): BackendResponseRequest {
+  private createRequest(
+    status: BackendRecordStatus,
+    questions: Array<Question>,
+    duration?: number
+  ): BackendResponseRequest {
     const values = {} as BackendAnswerCombinations;
 
     questions

@@ -1,8 +1,8 @@
-import { type Answer, type LabelAnswer } from "../IAnswer";
+import type { Answer, LabelAnswer } from "../IAnswer";
 import { Guard } from "../error";
 import { Color } from "../color/Color";
+import type { QuestionAnswer } from "./QuestionAnswer";
 import {
-  QuestionAnswer,
   TextQuestionAnswer,
   SingleLabelQuestionAnswer,
   RatingLabelQuestionAnswer,
@@ -12,8 +12,8 @@ import {
   TableQuestionAnswer,
 } from "./QuestionAnswer";
 import { QuestionSetting } from "./QuestionSetting";
-import { QuestionType } from "./QuestionType";
-import { Suggestion } from "./Suggestion";
+import type { QuestionType } from "./QuestionType";
+import type { Suggestion } from "./Suggestion";
 
 interface OriginalQuestion {
   title: string;
@@ -116,19 +116,23 @@ export class Question {
 
   private MAX_DESCRIPTION_LENGTH = 500;
   private MAX_TITLE_LENGTH = 200;
-  public validate(): Record<"title" | "description", string[]> {
-    const validations: Record<"title" | "description", string[]> = {
+  public validate(): Record<"title" | "description", Array<string>> {
+    const validations: Record<"title" | "description", Array<string>> = {
       title: [],
       description: [],
     };
 
-    if (!this.title) validations.title.push("This field is required.");
+    if (!this.title) {
+      validations.title.push("This field is required.");
+    }
 
-    if (this.title.length > this.MAX_TITLE_LENGTH)
+    if (this.title.length > this.MAX_TITLE_LENGTH) {
       validations.title.push(`This must be less than ${this.MAX_TITLE_LENGTH}.`);
+    }
 
-    if (this.description.length > this.MAX_DESCRIPTION_LENGTH)
+    if (this.description.length > this.MAX_DESCRIPTION_LENGTH) {
       validations.description.push(`This must be less than ${this.MAX_DESCRIPTION_LENGTH}.`);
+    }
 
     return validations;
   }
@@ -168,7 +172,9 @@ export class Question {
   }
 
   response(answer: Answer) {
-    if (!answer) return;
+    if (!answer) {
+      return;
+    }
 
     this.answer.response(answer);
 
@@ -176,13 +182,17 @@ export class Question {
   }
 
   addSuggestion(suggestion: Suggestion) {
-    if (!suggestion) return;
+    if (!suggestion) {
+      return;
+    }
 
     this.suggestion = suggestion;
   }
 
-  public addDynamicSelectionToLabelQuestion(suggestedOptions: LabelAnswer[]) {
-    if (!Array.isArray(suggestedOptions) || !suggestedOptions?.length) return;
+  public addDynamicSelectionToLabelQuestion(suggestedOptions: Array<LabelAnswer>) {
+    if (!Array.isArray(suggestedOptions) || !suggestedOptions?.length) {
+      return;
+    }
 
     const existingOptionsValues = new Set(this.settings.options.map((option: LabelAnswer) => option.value));
     const selections = [
@@ -190,8 +200,11 @@ export class Question {
       ...suggestedOptions
         .filter((option: LabelAnswer) => !existingOptionsValues.has(option.value))
         .map((option: LabelAnswer) => {
-          if (typeof option === "string") return { text: option, value: option, description: null };
-          else return option;
+          if (typeof option === "string") {
+            return { text: option, value: option, description: null };
+          } else {
+            return option;
+          }
         }),
     ];
 

@@ -397,7 +397,9 @@ describe("ImportFlow", () => {
 
     it("initializeUploadData computes the batch count (20 per batch)", async () => {
       const confirmedDocuments = {};
-      for (let i = 0; i < 45; i++) confirmedDocuments[`doc${i}`] = {};
+      for (let i = 0; i < 45; i++) {
+        confirmedDocuments[`doc${i}`] = {};
+      }
       await wrapper.setData({ uploadData: { ...wrapper.vm.uploadData, confirmedDocuments } });
 
       wrapper.vm.initializeUploadData();

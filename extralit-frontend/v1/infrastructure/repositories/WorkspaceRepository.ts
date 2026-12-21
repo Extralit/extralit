@@ -1,5 +1,5 @@
 import type { AxiosInstance } from "axios";
-import { type Response } from "../types";
+import type { Response } from "../types";
 import type { components } from "~/types/generated/api";
 import { mediumCache, revalidateCache } from "./AxiosCache";
 
@@ -28,18 +28,18 @@ export class WorkspaceRepositoryError extends Error {
 export class WorkspaceRepository {
   constructor(private readonly axios: AxiosInstance) {}
 
-  async getWorkspaces(): Promise<BackendWorkspace[]> {
+  async getWorkspaces(): Promise<Array<BackendWorkspace>> {
     try {
-      const { data } = await this.axios.get<Response<BackendWorkspace[]>>("/v1/me/workspaces", mediumCache());
+      const { data } = await this.axios.get<Response<Array<BackendWorkspace>>>("/v1/me/workspaces", mediumCache());
 
       return data.items;
-    } catch (err: any) {
-      const errorType = this.categorizeError(err);
-      throw new WorkspaceRepositoryError(errorType, err, this.getErrorMessage(errorType, err));
+    } catch (error: any) {
+      const errorType = this.categorizeError(error);
+      throw new WorkspaceRepositoryError(errorType, error, this.getErrorMessage(errorType, error));
     }
   }
 
-  async getWorkspacesWithRetry(maxRetries = 3, retryDelay = 1000): Promise<BackendWorkspace[]> {
+  async getWorkspacesWithRetry(maxRetries = 3, retryDelay = 1000): Promise<Array<BackendWorkspace>> {
     let lastError: WorkspaceRepositoryError;
 
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
@@ -72,9 +72,9 @@ export class WorkspaceRepository {
       revalidateCache("/v1/me/workspaces");
 
       return data;
-    } catch (err: any) {
-      const errorType = this.categorizeError(err);
-      throw new WorkspaceRepositoryError(errorType, err, this.getErrorMessage(errorType, err));
+    } catch (error: any) {
+      const errorType = this.categorizeError(error);
+      throw new WorkspaceRepositoryError(errorType, error, this.getErrorMessage(errorType, error));
     }
   }
 

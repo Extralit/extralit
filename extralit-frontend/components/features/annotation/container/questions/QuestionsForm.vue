@@ -187,12 +187,20 @@ export default {
 
   computed: {
     questionFormClass() {
-      if (this.isSubmitting) return "--submitting --waiting";
-      if (this.isDiscarding) return "--discarding --waiting";
+      if (this.isSubmitting) {
+        return "--submitting --waiting";
+      }
+      if (this.isDiscarding) {
+        return "--discarding --waiting";
+      }
       // if (this.isDraftSaving) return "--saving-draft";
-      if (this.isDraftSaving) return;
+      if (this.isDraftSaving) {
+        return;
+      }
 
-      if (this.isSubmittedTouched || (this.formHasFocus && this.interactionCount > 1)) return "--focused-form";
+      if (this.isSubmittedTouched || (this.formHasFocus && this.interactionCount > 1)) {
+        return "--focused-form";
+      }
     },
     formHasFocus() {
       return this.autofocusPosition || this.autofocusPosition == 0;
@@ -236,10 +244,18 @@ export default {
 
   methods: {
     async autoSubmitWithKeyboard(key) {
-      if (!this.enableAutoSubmitWithKeyboard) return;
-      if (!this.record.isModified) return;
-      if (this.record.questions.length > 1) return;
-      if (isNaN(parseInt(key))) return;
+      if (!this.enableAutoSubmitWithKeyboard) {
+        return;
+      }
+      if (!this.record.isModified) {
+        return;
+      }
+      if (this.record.questions.length > 1) {
+        return;
+      }
+      if (isNaN(parseInt(key))) {
+        return;
+      }
 
       const question = this.record.questions[0];
 
@@ -248,8 +264,12 @@ export default {
       }
     },
     focusOnFirstQuestionFromOutside(event) {
-      if (!this.userComesFromOutside) return;
-      if (event.srcElement.id || event.srcElement.getAttribute("for")) return;
+      if (!this.userComesFromOutside) {
+        return;
+      }
+      if (event.srcElement.id || event.srcElement.getAttribute("for")) {
+        return;
+      }
 
       this.userComesFromOutside = false;
       this.updateQuestionAutofocus(0);
@@ -265,7 +285,9 @@ export default {
     handleGlobalKeys(event) {
       const { code, ctrlKey, metaKey, shiftKey, key } = event;
 
-      if (shiftKey) return;
+      if (shiftKey) {
+        return;
+      }
 
       if (code === "Tab" && this.userComesFromOutside) {
         this.focusOnFirstQuestion(event);
@@ -273,13 +295,19 @@ export default {
         return;
       }
 
-      if (!this.areActionsEnabled) return;
+      if (!this.areActionsEnabled) {
+        return;
+      }
 
       switch (code) {
         case "KeyS": {
           if (this.$platform.isMac) {
-            if (!metaKey) return;
-          } else if (!ctrlKey) return;
+            if (!metaKey) {
+              return;
+            }
+          } else if (!ctrlKey) {
+            return;
+          }
 
           event.preventDefault();
           event.stopPropagation();
@@ -289,15 +317,23 @@ export default {
         }
         case "Enter": {
           if (this.$platform.isMac) {
-            if (!metaKey) return;
-          } else if (!ctrlKey) return;
+            if (!metaKey) {
+              return;
+            }
+          } else if (!ctrlKey) {
+            return;
+          }
           this.onSubmit();
           break;
         }
         case "Backspace": {
           if (this.$platform.isMac) {
-            if (!metaKey) return;
-          } else if (!ctrlKey) return;
+            if (!metaKey) {
+              return;
+            }
+          } else if (!ctrlKey) {
+            return;
+          }
           this.onDiscard();
           break;
         }
@@ -308,12 +344,16 @@ export default {
       }
     },
     onSubmit() {
-      if (this.isSubmitDisabled || this.isSaving || !this.questionAreCompletedCorrectly) return;
+      if (this.isSubmitDisabled || this.isSaving || !this.questionAreCompletedCorrectly) {
+        return;
+      }
 
       this.$emit("on-submit-responses", this.duration);
     },
     onDiscard() {
-      if (this.isDiscardDisabled || this.isSaving) return;
+      if (this.isDiscardDisabled || this.isSaving) {
+        return;
+      }
 
       this.$emit("on-discard-responses");
     },
@@ -333,7 +373,9 @@ export default {
       }
     },
     onSaveDraft() {
-      if (this.isDraftSaveDisabled || this.isSaving) return;
+      if (this.isDraftSaveDisabled || this.isSaving) {
+        return;
+      }
 
       this.$emit("on-save-draft", this.duration);
     },

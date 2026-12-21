@@ -45,7 +45,7 @@
 </template>
 
 <script lang="ts">
-import { type BreadcrumbItem, type WorkspaceChangeEvent } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem, WorkspaceChangeEvent } from "~/v1/infrastructure/types/breadcrumb";
 import WorkspaceBreadcrumbDropdown from "./WorkspaceBreadcrumbDropdown.vue";
 import DatasetBreadcrumbDropdown from "./DatasetBreadcrumbDropdown.vue";
 
@@ -56,7 +56,7 @@ export default {
   },
   props: {
     breadcrumbs: {
-      type: Array as () => BreadcrumbItem[],
+      type: Array as () => Array<BreadcrumbItem>,
       default: () => [],
     },
     copyButton: {
@@ -65,7 +65,7 @@ export default {
     },
   },
   computed: {
-    filteredBreadcrumbs(): BreadcrumbItem[] {
+    filteredBreadcrumbs(): Array<BreadcrumbItem> {
       return this.breadcrumbs.filter((breadcrumb) => breadcrumb.name);
     },
   },

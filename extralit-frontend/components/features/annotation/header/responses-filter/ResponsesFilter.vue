@@ -77,7 +77,9 @@ export default {
       this.filter();
     },
     filter() {
-      if (!this.questionFilters.hasChangesSinceLatestCommit) return;
+      if (!this.questionFilters.hasChangesSinceLatestCommit) {
+        return;
+      }
 
       const newFilter = this.questionFilters.commit();
 
@@ -103,7 +105,9 @@ export default {
       this.applyFilter();
     },
     updateAppliedCategoriesFromMetadataFilter() {
-      if (!this.questionFilters) return;
+      if (!this.questionFilters) {
+        return;
+      }
 
       this.questionFilters.complete(this.modelValue);
 
