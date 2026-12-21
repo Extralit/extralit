@@ -70,7 +70,7 @@ describe("home tab navigation", () => {
     // panel — precisely the failure this test exists to catch.
     // Resolved from the vitest root rather than `import.meta.url` — Vite rewrites the latter
     // to a non-`file:` URL, which `readFileSync` rejects.
-    const source = readFileSync(resolve(process.cwd(), "pages/index.vue"), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "pages/index.vue"), "utf-8");
     const panelTabIds = [...source.matchAll(/activeTab\.id === '([^']+)'/g)].map((match) => match[1]);
 
     expect(panelTabIds.length).toBeGreaterThan(0); // the regex still matches the template

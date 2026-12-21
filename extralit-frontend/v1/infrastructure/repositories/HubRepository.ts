@@ -21,7 +21,7 @@ export class HubRepository {
       );
 
       return data.dataset_info;
-    } catch (e) {
+    } catch {
       throw {
         response: HUB_REPOSITORY_ERRORS.NOT_EXIST,
       };

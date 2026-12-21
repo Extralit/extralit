@@ -16,7 +16,7 @@ export const useSettingsQuestionsViewModel = () => {
   const update = async (question: Question) => {
     try {
       await updateQuestionSettingsUseCase.execute(question);
-    } catch (error) {
+    } catch {
       // TODO
     }
   };

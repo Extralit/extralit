@@ -257,7 +257,7 @@ export class ImportHistoryDatasetBuilder {
 
       // Ensure reference field has a value if it exists
       if ("reference" in record || "id" in record) {
-        metadata.reference = record.reference || record.id || `record_${Math.random().toString(36).substring(2, 11)}`;
+        metadata.reference = record.reference || record.id || `record_${Math.random().toString(36).slice(2, 11)}`;
       }
 
       return {

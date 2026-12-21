@@ -48,7 +48,7 @@ export class DatasetRepository implements IDatasetRepository {
       });
 
       return data.id;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_CREATING_DATASET,
       };
@@ -62,7 +62,7 @@ export class DatasetRepository implements IDatasetRepository {
       revalidateCache(`/v1/datasets/${datasetId}`);
 
       return data.id === datasetId;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_PUBLISHING_DATASET,
       };
@@ -90,7 +90,7 @@ export class DatasetRepository implements IDatasetRepository {
 
         return data.id;
       }
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_IMPORTING_DATASET,
       };
@@ -111,7 +111,7 @@ export class DatasetRepository implements IDatasetRepository {
       });
 
       return data.id;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_EXPORTING_DATASET,
       };
@@ -194,7 +194,7 @@ export class DatasetRepository implements IDatasetRepository {
       return {
         when: data.updated_at,
       };
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_PATCHING_DATASET_GUIDELINES,
       };
@@ -206,7 +206,7 @@ export class DatasetRepository implements IDatasetRepository {
       await this.axios.delete(`/v1/datasets/${datasetId}`, {
         validateStatus: (status) => status === 200,
       });
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_DELETING_DATASET,
       };
@@ -218,7 +218,7 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get<BackendProgress>(`/v1/datasets/${datasetId}/progress`, largeCache());
 
       return new Progress(data.total, data.completed, data.pending, data.users);
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_DELETING_DATASET,
       };
@@ -230,7 +230,7 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get<BackendDataset>(`/v1/datasets/${datasetId}`, largeCache());
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_FETCHING_DATASET_INFO,
       };
@@ -244,7 +244,7 @@ export class DatasetRepository implements IDatasetRepository {
       const { name } = responseWorkspace || { name: null };
 
       return name;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_FETCHING_WORKSPACE_INFO,
       };
@@ -256,7 +256,7 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get<Response<Array<BackendDataset>>>("/v1/me/datasets");
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_FETCHING_FEEDBACK_DATASETS,
       };
@@ -268,7 +268,7 @@ export class DatasetRepository implements IDatasetRepository {
       const { data } = await this.axios.get("v1/me/workspaces");
 
       return data.items;
-    } catch (err) {
+    } catch {
       throw {
         response: DATASET_API_ERRORS.ERROR_FETCHING_WORKSPACES,
       };

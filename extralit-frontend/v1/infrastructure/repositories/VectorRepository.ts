@@ -20,7 +20,7 @@ export class VectorRepository {
       );
 
       return data.items;
-    } catch (err) {
+    } catch {
       throw {
         response: VECTOR_API_ERRORS.FETCHING,
       };
@@ -37,7 +37,7 @@ export class VectorRepository {
       revalidateCache(`/v1/datasets/${vector.datasetId}/vectors-settings`);
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: VECTOR_API_ERRORS.UPDATE,
       };

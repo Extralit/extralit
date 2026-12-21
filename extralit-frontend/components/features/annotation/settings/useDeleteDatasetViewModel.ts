@@ -25,7 +25,7 @@ export const useDeleteDatasetViewModel = () => {
       });
 
       routes.goToHome();
-    } catch (e) {
+    } catch {
       toggleDeleteModal(false);
 
       notification.notify({

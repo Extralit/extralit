@@ -25,7 +25,7 @@ export class AgentRepository {
       );
 
       return data.items;
-    } catch (err) {
+    } catch {
       throw {
         response: AGENTS_API_ERRORS.GET_AGENTS,
       };

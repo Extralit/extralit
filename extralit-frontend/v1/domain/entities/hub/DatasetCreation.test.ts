@@ -52,25 +52,25 @@ const datasetInfo = {
     splits: {
       train: {
         name: "train",
-        num_bytes: 248966361,
-        num_examples: 60721,
+        num_bytes: 248_966_361,
+        num_examples: 60_721,
         dataset_name: null,
       },
       validation: {
         name: "validation",
-        num_bytes: 56359392,
-        num_examples: 12961,
+        num_bytes: 56_359_392,
+        num_examples: 12_961,
         dataset_name: null,
       },
       test: {
         name: "test",
-        num_bytes: 51022318,
-        num_examples: 12559,
+        num_bytes: 51_022_318,
+        num_examples: 12_559,
         dataset_name: null,
       },
     },
-    download_size: 21001846,
-    dataset_size: 356348071,
+    download_size: 21_001_846,
+    dataset_size: 356_348_071,
   },
 };
 

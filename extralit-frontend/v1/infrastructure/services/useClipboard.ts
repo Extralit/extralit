@@ -7,9 +7,9 @@ export const useClipboard = () => {
     textArea.select();
     try {
       document.execCommand("copy");
-    } catch (err) {
+    } catch (error) {
       // eslint-disable-next-line no-console
-      console.error("Unable to copy to clipboard", err);
+      console.error("Unable to copy to clipboard", error);
     }
 
     document.body.removeChild(textArea);

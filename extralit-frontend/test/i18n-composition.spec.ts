@@ -21,7 +21,7 @@ describe("i18n composition mode", () => {
   test("no source file calls $tc, which vue-i18n does not inject when legacy is false", () => {
     const offenders = sourceDirs
       .flatMap((dir) => walk(join(root, dir)))
-      .filter((file) => /\$tc\s*\(/.test(readFileSync(file, "utf8")))
+      .filter((file) => /\$tc\s*\(/.test(readFileSync(file, "utf-8")))
       .map((file) => relative(root, file));
 
     expect(offenders).toEqual([]);

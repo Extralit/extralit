@@ -137,7 +137,7 @@ export default {
       } catch (error) {
         const message = this.$t("errors.saving", { error: error?.response || error.toString() });
         this.$notification.notify({
-          message: message,
+          message,
           type: "danger",
           onClick: () => {
             this.$notification.clear();

@@ -68,7 +68,7 @@ export class OAuthRepository implements IOAuthRepository {
       });
 
       return data.access_token;
-    } catch (error) {
+    } catch {
       throw {
         response: OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_ACCESS_TOKEN,
       };

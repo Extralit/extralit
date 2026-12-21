@@ -18,7 +18,7 @@ describe("SFC script blocks", () => {
     const offenders = sourceDirs
       .flatMap((dir) => walk(join(root, dir)))
       .filter((file) => {
-        const source = readFileSync(file, "utf8");
+        const source = readFileSync(file, "utf-8");
         return /<script[^>]*\bsetup\b[^>]*>/.test(source) && /^\s*setup\s*\(/m.test(source);
       })
       .map((file) => relative(root, file));

@@ -30,7 +30,7 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
         columnNames,
         workspaceId,
       });
-    } catch (error) {
+    } catch {
       compatibleDatasets.value = [];
     } finally {
       isLoadingCompatibleDatasets.value = false;

@@ -52,7 +52,7 @@ export class RecordRepository {
       const { data } = await this.axios.get<BackendRecord>(url);
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_FETCHING_RECORD_BY_ID,
       };
@@ -66,7 +66,7 @@ export class RecordRepository {
 
     try {
       await this.axios.delete(`/v1/responses/${record.answer.id}`);
-    } catch (error) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_DELETING_RECORD_RESPONSE,
       };
@@ -124,7 +124,7 @@ export class RecordRepository {
           error: error.detail,
         };
       });
-    } catch (error) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_CREATING_RECORD_RESPONSE_BULK,
       };
@@ -141,7 +141,7 @@ export class RecordRepository {
       revalidateCache(`/v1/me/datasets/${record.datasetId}/metrics`);
 
       return new RecordAnswer(data.id, status, data.values, data.updated_at);
-    } catch (error) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_UPDATING_RECORD_RESPONSE,
       };
@@ -158,7 +158,7 @@ export class RecordRepository {
       revalidateCache(`/v1/me/datasets/${record.datasetId}/metrics`);
 
       return new RecordAnswer(data.id, data.status, data.values, data.updated_at);
-    } catch (error) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_CREATING_RECORD_RESPONSE,
       };
@@ -416,7 +416,7 @@ export class RecordRepository {
         records,
         total,
       };
-    } catch (err) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_FETCHING_RECORDS,
       };

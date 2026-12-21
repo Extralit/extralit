@@ -50,7 +50,7 @@ export class EnvironmentRepository implements IEnvironmentRepository {
           spacePersistentStorageEnabled: huggingface.space_persistent_storage_enabled,
         }
       );
-    } catch (err) {
+    } catch {
       throw {
         response: ENVIRONMENT_API_ERRORS.FETCHING,
       };

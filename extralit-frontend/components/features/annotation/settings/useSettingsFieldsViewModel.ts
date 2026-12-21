@@ -12,7 +12,7 @@ export const useSettingsFieldsViewModel = () => {
   const update = async (field: Field) => {
     try {
       await updateFieldSettingsUseCase.execute(field);
-    } catch (error) {
+    } catch {
       // TODO
     }
   };

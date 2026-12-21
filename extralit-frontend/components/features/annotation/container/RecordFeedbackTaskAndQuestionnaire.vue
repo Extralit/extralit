@@ -68,16 +68,16 @@ export default {
 
       try {
         await this.onLoadRecords();
-      } catch (e) {
+      } catch (error) {
         this.error = true;
-        throw e;
+        throw error;
       } finally {
         this.pending = false;
       }
     },
     async onLoadRecords() {
       if (this.fetching) {
-        return Promise.resolve();
+        return;
       }
 
       this.fetching = true;
@@ -90,7 +90,7 @@ export default {
     },
     async paginate() {
       if (this.fetching) {
-        return Promise.resolve();
+        return;
       }
 
       this.$notification.clear();

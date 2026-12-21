@@ -50,7 +50,7 @@ export default {
       this.preSelectionIndex = 0;
     },
     filterOptions: {
-      handler: function () {
+      handler() {
         if (this.searchText.length) {
           this.searchText = "";
         }

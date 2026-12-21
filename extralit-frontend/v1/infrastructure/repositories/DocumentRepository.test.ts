@@ -6,7 +6,11 @@ const axiosMock = (getImpl: (url: string) => unknown) =>
   ({ get: vi.fn(async (url: string) => ({ data: getImpl(url) })) }) as unknown as AxiosInstance;
 
 const rejectingAxiosMock = () =>
-  ({ get: vi.fn(async () => Promise.reject(new Error("boom"))) }) as unknown as AxiosInstance;
+  ({
+    get: vi.fn(async () => {
+      throw new Error("boom");
+    }),
+  }) as unknown as AxiosInstance;
 
 const BACKEND_LAYOUT = {
   document_id: "d-1",

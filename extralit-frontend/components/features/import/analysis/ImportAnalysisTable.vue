@@ -387,7 +387,7 @@ export default {
           width: 200,
           editor: "list",
           validator: ["required"],
-          editorParams: function (cell: any) {
+          editorParams(cell: any) {
             const table = cell.getTable();
             const row = cell.getRow();
             const field = cell.getField();
@@ -703,7 +703,7 @@ export default {
       this.$emit("update", {
         confirmedDocuments,
         totalConfirmed: Object.keys(confirmedDocuments).length,
-        documentActions: documentActions,
+        documentActions,
         filteredDataframeData: this.filteredDataframeData,
       });
     },

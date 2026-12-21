@@ -8,8 +8,8 @@ export default defineNuxtRouteMiddleware(async () => {
 
   try {
     await useCase.execute();
-  } catch (e: any) {
-    if (e?.response?.status === 401) {
+  } catch (error: any) {
+    if (error?.response?.status === 401) {
       await $auth.logout();
 
       return navigateTo("/sign-in");

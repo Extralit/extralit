@@ -12,9 +12,7 @@ const pendingRules = off([
   "no-promise-executor-return",
   "no-unused-expressions",
   "no-useless-assignment",
-  "object-shorthand",
   "oxc/no-accumulating-spread",
-  "prefer-arrow-callback",
   "quality/no-array-filter-map",
   "quality/no-chained-type-assertions",
   "quality/no-unknown-returns",
@@ -24,7 +22,6 @@ const pendingRules = off([
   "typescript/no-misused-promises",
   "typescript/no-misused-spread",
   "typescript/no-non-null-assertion",
-  "typescript/no-unnecessary-type-assertion",
   "typescript/no-unsafe-argument",
   "typescript/no-unsafe-assignment",
   "typescript/no-unsafe-call",
@@ -35,28 +32,18 @@ const pendingRules = off([
   "typescript/return-await",
   "typescript/switch-exhaustiveness-check",
   "typescript/unbound-method",
-  "unicorn/catch-error-name",
   "unicorn/consistent-function-scoping",
   "unicorn/no-abusive-eslint-disable",
-  "unicorn/no-typeof-undefined",
-  "unicorn/no-unnecessary-slice-end",
-  "unicorn/no-useless-promise-resolve-reject",
-  "unicorn/no-useless-spread",
-  "unicorn/numeric-separators-style",
   "unicorn/prefer-array-index-of",
   "unicorn/prefer-array-some",
   "unicorn/prefer-at",
   "unicorn/prefer-dom-node-append",
-  "unicorn/prefer-import-meta-properties",
   "unicorn/prefer-native-coercion-functions",
   "unicorn/prefer-number-properties",
-  "unicorn/prefer-optional-catch-binding",
   "unicorn/prefer-set-has",
   "unicorn/prefer-single-call",
   "unicorn/prefer-string-replace-all",
-  "unicorn/prefer-string-slice",
   "unicorn/prefer-structured-clone",
-  "unicorn/text-encoding-identifier-case",
 ]);
 
 export default defineConfig({
@@ -119,6 +106,10 @@ export default defineConfig({
     // vi.importActual<typeof import("x")>() has no import-statement equivalent.
     "typescript/consistent-type-imports": ["error", { disallowTypeAnnotations: false }],
     "typescript/no-explicit-any": "warn",
+    // Without strictNullChecks every `!` looks redundant, and --fix would strip them all.
+    "typescript/no-unnecessary-type-assertion": "off",
+    // Its --fix would otherwise rewrite the <meta charset> in nuxt.config.ts to "utf8".
+    "unicorn/text-encoding-identifier-case": ["error", { withDash: true }],
     "vue/no-arrow-functions-in-watch": "error",
     "vue/no-async-in-computed-properties": "error",
     "vue/no-computed-properties-in-data": "error",
@@ -176,6 +167,11 @@ export default defineConfig({
       // Global component names are aliases; the fixer would rename them into duplicates.
       files: ["plugins/**"],
       rules: { "vue/component-definition-name-casing": "off" },
+    },
+    {
+      // Mocks called with `new` need a function; an arrow throws "not a constructor".
+      files: ["**/*.{test,spec}.{js,ts}"],
+      rules: { "prefer-arrow-callback": "off" },
     },
     {
       // Never linted before the preset was adopted.

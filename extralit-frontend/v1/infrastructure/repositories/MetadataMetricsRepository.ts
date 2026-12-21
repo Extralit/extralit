@@ -20,7 +20,7 @@ export class MetadataMetricsRepository {
         id: metadataId,
         ...data,
       };
-    } catch (err) {
+    } catch {
       throw {
         response: RECORD_API_ERRORS.ERROR_FETCHING_METADATA_METRIC,
       };

@@ -34,7 +34,7 @@ export class GetJobStatusUseCase {
         try {
           const result = await this.execute(jobId);
           return { jobId, result };
-        } catch (error) {
+        } catch {
           // Return failed status for jobs that can't be fetched
           return {
             jobId,

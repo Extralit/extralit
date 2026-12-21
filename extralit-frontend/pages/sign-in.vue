@@ -87,8 +87,8 @@ export default {
           username: this.username,
           password: this.password,
         });
-      } catch (err) {
-        this.error = err;
+      } catch (error) {
+        this.error = error;
       } finally {
         this.isLoading = false;
       }

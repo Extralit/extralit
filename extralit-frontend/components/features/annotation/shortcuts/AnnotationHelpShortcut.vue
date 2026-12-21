@@ -60,8 +60,8 @@ export default {
           name: this.$t("shortcuts.label"),
           markdown: await this.getShortcutsDocumentation(),
         });
-      } catch (e) {
-        console.log(e);
+      } catch (error) {
+        console.log(error);
       } finally {
         this.pending = false;
       }

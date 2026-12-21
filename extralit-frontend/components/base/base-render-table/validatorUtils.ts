@@ -116,7 +116,7 @@ export function getColumnValidators(tableJSON: TableData, validation: Validation
         if (Array.isArray(value) && value.length) {
           validators.push(`in:${[...value].join("|")}`);
         } else if (typeof value === "object" && value !== null) {
-          validators.push(`in:${[...Object.keys(value)].join("|")}`);
+          validators.push(`in:${Object.keys(value).join("|")}`);
         }
       } else if (key === "str_matches" && value != null) {
         validators.push(`regex:${value}`);

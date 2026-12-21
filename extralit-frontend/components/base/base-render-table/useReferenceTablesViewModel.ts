@@ -29,8 +29,8 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
                   const value = (obj as { value: string }).value;
                   const table = JSON.parse(value);
                   return [key, new TableData(table.data, table.schema, table.reference)];
-                } catch (e) {
-                  console.error(e);
+                } catch (error) {
+                  console.error(error);
                   return [key, {}];
                 }
               })

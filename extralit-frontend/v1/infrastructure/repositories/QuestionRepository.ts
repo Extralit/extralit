@@ -24,7 +24,7 @@ export class QuestionRepository implements IQuestionRepository {
       });
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: QUESTION_API_ERRORS.UPDATE,
       };
@@ -39,7 +39,7 @@ export class QuestionRepository implements IQuestionRepository {
       );
 
       return data.items;
-    } catch (err) {
+    } catch {
       throw {
         response: QUESTION_API_ERRORS.GET_QUESTIONS,
       };
@@ -56,7 +56,7 @@ export class QuestionRepository implements IQuestionRepository {
       revalidateCache(`/v1/datasets/${question.datasetId}/questions`);
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: QUESTION_API_ERRORS.UPDATE,
       };

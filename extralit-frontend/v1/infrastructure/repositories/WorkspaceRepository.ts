@@ -33,9 +33,9 @@ export class WorkspaceRepository {
       const { data } = await this.axios.get<Response<Array<BackendWorkspace>>>("/v1/me/workspaces", mediumCache());
 
       return data.items;
-    } catch (err: any) {
-      const errorType = this.categorizeError(err);
-      throw new WorkspaceRepositoryError(errorType, err, this.getErrorMessage(errorType, err));
+    } catch (error: any) {
+      const errorType = this.categorizeError(error);
+      throw new WorkspaceRepositoryError(errorType, error, this.getErrorMessage(errorType, error));
     }
   }
 
@@ -72,9 +72,9 @@ export class WorkspaceRepository {
       revalidateCache("/v1/me/workspaces");
 
       return data;
-    } catch (err: any) {
-      const errorType = this.categorizeError(err);
-      throw new WorkspaceRepositoryError(errorType, err, this.getErrorMessage(errorType, err));
+    } catch (error: any) {
+      const errorType = this.categorizeError(error);
+      throw new WorkspaceRepositoryError(errorType, error, this.getErrorMessage(errorType, error));
     }
   }
 

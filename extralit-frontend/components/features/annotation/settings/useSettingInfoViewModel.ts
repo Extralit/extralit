@@ -8,7 +8,7 @@ export const useSettingInfoViewModel = () => {
   const update = async (dataset: Dataset, part: "guidelines" | "metadata" | "distribution") => {
     try {
       await updateDatasetSettingUseCase.execute(dataset, part);
-    } catch (error) {
+    } catch {
       // TODO
     }
   };

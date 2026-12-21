@@ -23,7 +23,7 @@ export class MetadataRepository {
       const items = await this.getMetadataProperties(datasetId);
 
       return this.completeEmptyMetadataFilters(items);
-    } catch (err) {
+    } catch {
       throw {
         response: METADATA_API_ERRORS.ERROR_FETCHING_METADATA,
       };
@@ -39,7 +39,7 @@ export class MetadataRepository {
       );
 
       return data.items;
-    } catch (err) {
+    } catch {
       throw {
         response: METADATA_API_ERRORS.ERROR_FETCHING_METADATA,
       };
@@ -56,7 +56,7 @@ export class MetadataRepository {
       revalidateCache(`/v1/datasets/${metadata.datasetId}/metadata-properties`);
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: METADATA_API_ERRORS.ERROR_UPDATING_METADATA,
       };
@@ -76,7 +76,7 @@ export class MetadataRepository {
       revalidateCache(`/v1/datasets/${datasetId}/metadata-properties`);
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: METADATA_API_ERRORS.ERROR_CREATING_METADATA,
       };

@@ -37,9 +37,9 @@ export const useRecentImportsViewModel = (props: {
     try {
       const response = await getImportHistoryUseCase.getRecent(props.workspace!.id, 5);
       recentImports.value = response.items;
-    } catch (err) {
+    } catch (error_) {
       // eslint-disable-next-line no-console
-      console.error("Failed to load recent imports:", err);
+      console.error("Failed to load recent imports:", error_);
       error.value = "Failed to load recent imports. Please try again.";
       recentImports.value = [];
     } finally {

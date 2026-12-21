@@ -23,7 +23,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
       const newRecords = await loadRecordsUseCase.load(criteria);
 
       recordsMessage.value = getMessagesForLoading(newRecords);
-    } catch (err) {
+    } catch {
       criteria.reset();
     }
   };
@@ -33,7 +33,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
       const isNextRecordExist = await loadRecordsUseCase.paginate(criteria);
 
       recordsMessage.value = getMessageForPagination(isNextRecordExist);
-    } catch (err) {
+    } catch {
       criteria.reset();
     }
   };

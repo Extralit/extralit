@@ -35,7 +35,7 @@ export class GetLLMExtractionUseCase {
       );
       const params = { workspace: workspaceName };
 
-      const { data } = await this.axios.post<TableData>(`/v1/models/extraction`, json, { params: params });
+      const { data } = await this.axios.post<TableData>(`/v1/models/extraction`, json, { params });
 
       return data;
     } catch (error) {

@@ -16,7 +16,7 @@ export const useLocalStorage = (): ILocalStorageService => {
       const parsed = JSON.parse(storage);
 
       return parsed[key] as T;
-    } catch (error) {
+    } catch {
       return undefined;
     }
   };

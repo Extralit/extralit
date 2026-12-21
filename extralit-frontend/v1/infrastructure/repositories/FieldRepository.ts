@@ -25,7 +25,7 @@ export class FieldRepository {
       });
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: FIELD_API_ERRORS.UPDATE,
       };
@@ -40,7 +40,7 @@ export class FieldRepository {
       );
 
       return data.items;
-    } catch (err) {
+    } catch {
       throw {
         response: FIELD_API_ERRORS.GET_QUESTIONS,
       };
@@ -54,7 +54,7 @@ export class FieldRepository {
       revalidateCache(`/v1/datasets/${field.datasetId}/fields`);
 
       return data;
-    } catch (err) {
+    } catch {
       throw {
         response: FIELD_API_ERRORS.UPDATE,
       };

@@ -10,8 +10,8 @@ export function isValidJSON(value: string): boolean {
   try {
     JSON.parse(value);
     return true;
-  } catch (e) {
-    console.log(e);
+  } catch (error) {
+    console.log(error);
     return false;
   }
 }
@@ -192,7 +192,7 @@ function getListAutocompleteValues(values: SuggestionCheck): Array<any> {
   let editorParamsValues: Array<any> = [];
 
   if (Array.isArray(values)) {
-    editorParamsValues = values.map((value) => ({ label: value, value: value, data: {} }));
+    editorParamsValues = values.map((value) => ({ label: value, value, data: {} }));
   } else if (typeof values === "object") {
     editorParamsValues = Object.entries(values).map(([key, value]) => ({ label: key, value: key, data: value }));
   }

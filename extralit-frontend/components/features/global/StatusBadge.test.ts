@@ -1,6 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mount } from "@vue/test-utils";
 import en from "~/translation/en";
@@ -36,7 +35,7 @@ describe("StatusBadge colors", () => {
   });
 });
 
-const themesPath = resolve(dirname(fileURLToPath(import.meta.url)), "../../../assets/css/themes.css");
+const themesPath = resolve(import.meta.dirname, "../../../assets/css/themes.css");
 
 const parseBlocks = (css: string): Array<{ selector: string; tokens: Record<string, string> }> =>
   [...css.matchAll(/(?:^|\n)\s*([^{}\n][^{}]*?)\s*\{([^{}]*)\}/g)].map(([, selector, body]) => ({
@@ -44,7 +43,7 @@ const parseBlocks = (css: string): Array<{ selector: string; tokens: Record<stri
     tokens: Object.fromEntries([...body.matchAll(/(--[\w-]+)\s*:\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()])),
   }));
 
-const STATUS_BLOCKS = parseBlocks(readFileSync(themesPath, "utf8")).filter(({ tokens }) =>
+const STATUS_BLOCKS = parseBlocks(readFileSync(themesPath, "utf-8")).filter(({ tokens }) =>
   Object.keys(tokens).some((token) => token.startsWith("--fg-status-"))
 );
 

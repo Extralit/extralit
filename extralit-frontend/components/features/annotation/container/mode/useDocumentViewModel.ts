@@ -34,7 +34,7 @@ export const useDocumentViewModel = (props: { record: any }) => {
       }
 
       await getDocument.setDocument(params);
-    } catch (e) {
+    } catch {
       clearDocument();
     }
   };
@@ -69,7 +69,7 @@ export const useDocumentViewModel = (props: { record: any }) => {
       await waitForAsyncValue(() => dataset.workspaceName);
       const segments = await getDocument.setSegments(dataset.workspaceName, reference);
       return segments;
-    } catch (e) {
+    } catch {
       notification.notify({
         message: "Error fetching document segments",
         type: "danger",

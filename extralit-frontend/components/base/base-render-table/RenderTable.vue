@@ -427,7 +427,7 @@ export default {
       const hide = !this.showRefColumns && this.isIndexRefColumn(field);
       const commonConfig = {
         title: field,
-        field: field,
+        field,
         visible: !hide,
         width: this.isIndexRefColumn(field) ? 50 : undefined,
         validator: this.columnValidators[field],
@@ -696,7 +696,7 @@ export default {
           }, {});
 
         if (dataUpdate) {
-          this.tabulator.updateData([{ _id: index, ...dataUpdate }]).catch(function (error) {
+          this.tabulator.updateData([{ _id: index, ...dataUpdate }]).catch((error) => {
             throw new Error(
               `Failed to update data: ${error.message} \n${JSON.stringify({ _id: index, ...dataUpdate })}`
             );
@@ -710,7 +710,7 @@ export default {
     columnContextMenu() {
       let menu = [
         {
-          label: function (column: ColumnComponent) {
+          label(column: ColumnComponent) {
             return !column.getDefinition().frozen ? "Freeze column" : "Unfreeze column";
           },
           action: (e, column) => {
@@ -741,7 +741,7 @@ export default {
         {
           label: "Rename column",
           disabled: !this.editable,
-          action: function (e, column: ColumnComponent) {
+          action(e, column: ColumnComponent) {
             if (column.getDefinition().frozen) {
               return;
             }
@@ -750,7 +750,7 @@ export default {
             column.updateDefinition({
               editableTitle: !column.getDefinition().editableTitle,
               // @ts-ignore
-              headerMenu: function (e, column: ColumnComponent) {
+              headerMenu(e, column: ColumnComponent) {
                 return column.getDefinition().editableTitle
                   ? [
                       {
@@ -1010,7 +1010,7 @@ export default {
           this.validateTable();
         });
 
-        this.tabulator.on("validationFailed", function (cell: CellComponent, value, validators: Validators) {
+        this.tabulator.on("validationFailed", (cell: CellComponent, value, validators: Validators) => {
           if (value === "NA") {
             cell.clearValidation();
           }
@@ -1026,7 +1026,7 @@ export default {
     } catch (error) {
       const message = `Failed to load table: ${error}`;
       this.$notification.notify({
-        message: message,
+        message,
         type: "danger",
         onClick: () => {
           this.$notification.clear();

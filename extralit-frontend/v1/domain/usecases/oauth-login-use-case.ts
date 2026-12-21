@@ -15,7 +15,7 @@ export class OAuthLoginUseCase {
     try {
       return await this.oauthRepository.getProviders();
     } catch {
-      return Promise.resolve([]);
+      return [];
     }
   }
 

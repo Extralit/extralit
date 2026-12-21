@@ -107,7 +107,7 @@ export class DocumentRepository {
         params: queryParams,
       });
       return data;
-    } catch (error) {
+    } catch {
       throw {
         response: DOCUMENT_API_ERRORS.ERROR_FETCHING_DOCUMENT,
       };
@@ -121,7 +121,7 @@ export class DocumentRepository {
       });
 
       return data.items;
-    } catch (error) {
+    } catch {
       throw {
         response: DOCUMENT_API_ERRORS.ERROR_FETCHING_SEGMENTS,
       };
@@ -132,7 +132,7 @@ export class DocumentRepository {
     try {
       const { data } = await this.axios.get<Array<Document>>(`/v1/documents/workspace/${workspaceId}`);
       return data;
-    } catch (error) {
+    } catch {
       throw {
         response: DOCUMENT_API_ERRORS.ERROR_LISTING_DOCUMENTS,
       };
@@ -159,7 +159,7 @@ export class DocumentRepository {
       });
 
       return toDocumentLayout(data);
-    } catch (error) {
+    } catch {
       throw {
         response: DOCUMENT_API_ERRORS.ERROR_FETCHING_LAYOUT,
       };

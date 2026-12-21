@@ -9,7 +9,7 @@ export class UpdateDatasetSettingUseCase {
       const response = await this.update(dataset, part);
 
       dataset.update(response.when, part);
-    } catch (e) {
+    } catch {
       dataset.restore(part);
     }
   }

@@ -111,7 +111,7 @@ export class BulkUploadDocumentsUseCase {
     try {
       // Send bulk upload request
       const response = await this.axios.post<DocumentsBulkResponse>("/v1/documents/bulk", formData, {
-        timeout: 300000, // 5 minute timeout for large uploads
+        timeout: 300_000, // 5 minute timeout for large uploads
       });
 
       // Merge any pre-upload validation errors with backend response

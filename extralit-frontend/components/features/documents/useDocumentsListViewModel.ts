@@ -57,9 +57,9 @@ export const useDocumentsListViewModel = (props: { workspaceId: string }) => {
     try {
       const response = await getDocumentsByWorkspaceUseCase.execute(props.workspaceId);
       documents.value = response;
-    } catch (err) {
+    } catch (error_) {
       // eslint-disable-next-line no-console
-      console.error("Failed to load documents:", err);
+      console.error("Failed to load documents:", error_);
       error.value = "Failed to load documents. Please try again.";
       documents.value = [];
     } finally {
