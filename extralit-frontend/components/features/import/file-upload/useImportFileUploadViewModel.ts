@@ -152,7 +152,7 @@ export const useImportFileUploadViewModel = (props: any, { emit }: any) => {
     }
 
     // Clear the initialization flag and emit updates after all data is set
-    nextTick(() => {
+    void nextTick(() => {
       isInitializing.value = false;
       // Emit updates to parent to ensure consistency
       emitBibUpdate();
@@ -180,7 +180,7 @@ export const useImportFileUploadViewModel = (props: any, { emit }: any) => {
     };
 
     // Clear the initialization flag and emit updates after reset
-    nextTick(() => {
+    void nextTick(() => {
       isInitializing.value = false;
       emitBibUpdate();
       emitPdfUpdate();

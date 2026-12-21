@@ -43,7 +43,7 @@ export const useRecordFeedbackTaskViewModel = ({ recordCriteria }: { recordCrite
   };
 
   onBeforeMount(() => {
-    loadVectors();
+    void loadVectors();
   });
 
   return {

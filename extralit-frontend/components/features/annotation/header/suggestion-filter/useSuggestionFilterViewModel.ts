@@ -18,7 +18,7 @@ export const useSuggestionFilterViewModel = ({
   const suggestionFilters = ref<SuggestionFilterList>(new SuggestionFilterList(datasetQuestions));
 
   const loadFilterInformation = () => {
-    getAgentsUseCase.execute(datasetId).then((agents) => {
+    void getAgentsUseCase.execute(datasetId).then((agents) => {
       suggestionFilters.value.addAgents(agents);
     });
   };

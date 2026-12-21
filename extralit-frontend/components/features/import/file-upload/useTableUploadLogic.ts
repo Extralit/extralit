@@ -77,7 +77,7 @@ export const useTableUploadLogic = (
 
     const files = event.dataTransfer?.files;
     if (files && files.length > 0) {
-      processFile(files[0]);
+      void processFile(files[0]);
     }
   };
 
@@ -90,7 +90,7 @@ export const useTableUploadLogic = (
     const target = event.target as HTMLInputElement;
     const files = target.files;
     if (files && files.length > 0) {
-      processFile(files[0]);
+      void processFile(files[0]);
     }
   };
 

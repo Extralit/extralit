@@ -58,7 +58,7 @@ export const useHomeViewModel = () => {
     const newWorkspaceParam = workspace?.name;
 
     if (currentWorkspaceParam !== newWorkspaceParam) {
-      router.replace({
+      void router.replace({
         path: route.path,
         query: currentQuery,
       });
@@ -70,7 +70,7 @@ export const useHomeViewModel = () => {
   });
 
   onMounted(async () => {
-    loadDatasets();
+    void loadDatasets();
     const workspaces = await getWorkspacesUseCase.execute();
     saveWorkspaces(workspaces);
 

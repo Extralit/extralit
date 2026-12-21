@@ -52,7 +52,7 @@ export const useLanguageChanger = (context: Context) => {
   const { set } = useLocalStorage();
 
   const change = (language: string) => {
-    i18n.setLocale(language);
+    void i18n.setLocale(language);
     document.documentElement.lang = language;
 
     set("language", language);

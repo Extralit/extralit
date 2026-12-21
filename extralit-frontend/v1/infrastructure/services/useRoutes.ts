@@ -52,27 +52,27 @@ export const useRoutes = () => {
   };
 
   const goToFeedbackTaskAnnotationPage = (datasetId: string) => {
-    router.push(ROUTES.annotationPage(datasetId));
+    void router.push(ROUTES.annotationPage(datasetId));
   };
 
   const goToSetting = (id: string) => {
-    router.push(ROUTES.settings(id));
+    void router.push(ROUTES.settings(id));
   };
 
   const goToImportDatasetFromHub = (id: string) => {
-    router.push(ROUTES.importDatasetFromHub(id));
+    void router.push(ROUTES.importDatasetFromHub(id));
   };
 
   const goToImportConfiguration = (importId: string) => {
-    router.push(ROUTES.importConfiguration(importId));
+    void router.push(ROUTES.importConfiguration(importId));
   };
 
   const goToHome = () => {
-    router.push(ROUTES.index);
+    void router.push(ROUTES.index);
   };
 
   const goToSignIn = () => {
-    router.push(ROUTES.signIn);
+    void router.push(ROUTES.signIn);
   };
 
   const setQueryParams = async (...params: Array<QueryParam>) => {
@@ -146,7 +146,7 @@ export const useRoutes = () => {
         window.location.href = where;
       }
     } else {
-      router.push(where);
+      void router.push(where);
     }
   };
 

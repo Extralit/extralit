@@ -1,4 +1,4 @@
-import { ref, watch, computed } from "vue";
+import { watch, computed } from "vue";
 import { useResolve } from "ts-injecty";
 import { GetDocumentByRecordMetadataUseCase } from "~/v1/domain/usecases/get-document-by-record-metadata-use-case";
 import { useDocument } from "@/v1/infrastructure/storage/DocumentStorage";
@@ -14,7 +14,6 @@ export const useDocumentViewModel = (props: { record: any }) => {
   const { state: workspaces } = useWorkspaces();
   const { state: dataset } = useDataset();
   const { state: document, set: setDocument, clear: clearDocument } = useDocument();
-  const isLoading = ref(false);
 
   const hasDocumentLoaded = computed(() => {
     return document.id !== null;
@@ -81,18 +80,10 @@ export const useDocumentViewModel = (props: { record: any }) => {
     () => props.record?.metadata,
     (newMetadata, oldMetadata) => {
       if (newMetadata !== oldMetadata || !document) {
-        isLoading.value = true;
-
-        try {
-          updateDocument(newMetadata);
-        } catch (error) {
-          console.log(error);
-        } finally {
-          isLoading.value = false;
-        }
+        void updateDocument(newMetadata);
       }
       if (newMetadata?.reference && oldMetadata?.reference !== newMetadata.reference) {
-        fetchDocumentSegments(newMetadata.reference);
+        void fetchDocumentSegments(newMetadata.reference);
       }
     },
     { immediate: true }

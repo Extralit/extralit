@@ -96,7 +96,7 @@ export const useAnnotationModeViewModel = () => {
     } catch (error) {
       handleError(error.response);
 
-      router.push("/");
+      void router.push("/");
     } finally {
       isLoadingDataset.value = false;
     }

@@ -136,7 +136,7 @@ export const useExportToHubViewModel = (props: ExportToHubProps) => {
         hfToken: exportToHubForm.value.hfToken,
       });
 
-      watchExportStatus();
+      void watchExportStatus();
     } catch {
       closeDialog();
       isExporting.value = false;
@@ -180,7 +180,7 @@ export const useExportToHubViewModel = (props: ExportToHubProps) => {
   });
 
   onBeforeMount(() => {
-    watchExportStatus();
+    void watchExportStatus();
   });
 
   return {

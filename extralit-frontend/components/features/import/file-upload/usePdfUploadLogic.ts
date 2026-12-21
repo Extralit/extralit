@@ -81,7 +81,7 @@ export const usePdfUploadLogic = (
     dragOver.value = false;
 
     const files = Array.from(event.dataTransfer?.files || []);
-    processFiles(files);
+    void processFiles(files);
   };
 
   // File input handling
@@ -95,7 +95,7 @@ export const usePdfUploadLogic = (
   const handleFolderSelect = (event: Event) => {
     const target = event.target as HTMLInputElement;
     const files = Array.from(target.files || []);
-    processFiles(files);
+    void processFiles(files);
   };
 
   // File processing

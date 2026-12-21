@@ -617,7 +617,7 @@ export const useImportBatchProgressViewModel = (
     () => props.uploadData,
     (newData) => {
       if (newData && Object.keys(newData.confirmedDocuments).length > 0 && !isUploading.value) {
-        initializeUpload();
+        void initializeUpload();
       }
     },
     { deep: true, immediate: true }

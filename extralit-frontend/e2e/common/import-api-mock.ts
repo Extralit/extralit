@@ -2,13 +2,13 @@ import type { Page } from "@playwright/test";
 
 export async function mockImportHistoryAPI(page: Page) {
   // Mock recent imports list
-  await page.route("**/api/v1/imports/history?*", (route) => {
+  await page.route("**/api/v1/imports/history?*", async (route) => {
     const url = new URL(route.request().url());
     const limit = url.searchParams.get("size") || "10";
     const workspaceId = url.searchParams.get("workspace_id");
 
     if (!workspaceId) {
-      route.fulfill({
+      await route.fulfill({
         status: 400,
         contentType: "application/json",
         body: JSON.stringify({ detail: "workspace_id is required" }),
@@ -66,7 +66,7 @@ export async function mockImportHistoryAPI(page: Page) {
       size: parseInt(limit),
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockRecentImports),
@@ -74,7 +74,7 @@ export async function mockImportHistoryAPI(page: Page) {
   });
 
   // Mock import history details
-  await page.route("**/api/v1/imports/history/test-import-123", (route) => {
+  await page.route("**/api/v1/imports/history/test-import-123", async (route) => {
     const mockImportDetails = {
       id: "test-import-123",
       workspace_id: "workspace-123",
@@ -145,7 +145,7 @@ export async function mockImportHistoryAPI(page: Page) {
       },
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockImportDetails),
@@ -153,7 +153,7 @@ export async function mockImportHistoryAPI(page: Page) {
   });
 
   // Mock other import details for different test scenarios
-  await page.route("**/api/v1/imports/history/test-import-456", (route) => {
+  await page.route("**/api/v1/imports/history/test-import-456", async (route) => {
     const mockImportDetails = {
       id: "test-import-456",
       workspace_id: "workspace-123",
@@ -203,7 +203,7 @@ export async function mockImportHistoryAPI(page: Page) {
       },
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockImportDetails),
@@ -211,7 +211,7 @@ export async function mockImportHistoryAPI(page: Page) {
   });
 
   // Mock import history details for third import
-  await page.route("**/api/v1/imports/history/test-import-789", (route) => {
+  await page.route("**/api/v1/imports/history/test-import-789", async (route) => {
     const mockImportDetails = {
       id: "test-import-789",
       workspace_id: "workspace-123",
@@ -252,7 +252,7 @@ export async function mockImportHistoryAPI(page: Page) {
       },
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockImportDetails),
@@ -262,7 +262,7 @@ export async function mockImportHistoryAPI(page: Page) {
 
 export async function mockDatasetAPI(page: Page) {
   // Mock dataset creation endpoint
-  await page.route("**/api/v1/datasets", (route) => {
+  await page.route("**/api/v1/datasets", async (route) => {
     if (route.request().method() === "POST") {
       const mockDataset = {
         id: "dataset-123",
@@ -276,18 +276,18 @@ export async function mockDatasetAPI(page: Page) {
         records_count: 0,
       };
 
-      route.fulfill({
+      await route.fulfill({
         status: 201,
         contentType: "application/json",
         body: JSON.stringify(mockDataset),
       });
     } else {
-      route.continue();
+      await route.continue();
     }
   });
 
   // Mock dataset details endpoint
-  await page.route("**/api/v1/datasets/dataset-123", (route) => {
+  await page.route("**/api/v1/datasets/dataset-123", async (route) => {
     const mockDataset = {
       id: "dataset-123",
       name: "Test Import Dataset",
@@ -331,7 +331,7 @@ export async function mockDatasetAPI(page: Page) {
       records_count: 3,
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockDataset),
@@ -339,7 +339,7 @@ export async function mockDatasetAPI(page: Page) {
   });
 
   // Mock workspace datasets endpoint
-  await page.route("**/api/v1/workspaces/*/datasets*", (route) => {
+  await page.route("**/api/v1/workspaces/*/datasets*", async (route) => {
     const mockDatasets = {
       items: [
         {
@@ -356,7 +356,7 @@ export async function mockDatasetAPI(page: Page) {
       size: 50,
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockDatasets),
@@ -364,7 +364,7 @@ export async function mockDatasetAPI(page: Page) {
   });
 
   // Mock fields endpoint for dataset configuration
-  await page.route("**/api/v1/fields*", (route) => {
+  await page.route("**/api/v1/fields*", async (route) => {
     const mockFields = {
       items: [
         {
@@ -392,7 +392,7 @@ export async function mockDatasetAPI(page: Page) {
       total: 3,
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockFields),
@@ -400,7 +400,7 @@ export async function mockDatasetAPI(page: Page) {
   });
 
   // Mock questions endpoint for dataset configuration
-  await page.route("**/api/v1/questions*", (route) => {
+  await page.route("**/api/v1/questions*", async (route) => {
     const mockQuestions = {
       items: [
         {
@@ -422,7 +422,7 @@ export async function mockDatasetAPI(page: Page) {
       total: 1,
     };
 
-    route.fulfill({
+    await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify(mockQuestions),

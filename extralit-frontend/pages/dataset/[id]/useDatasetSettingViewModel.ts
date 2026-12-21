@@ -144,7 +144,7 @@ export const useDatasetSettingViewModel = () => {
   };
 
   onBeforeMount(() => {
-    loadDatasetSetting();
+    void loadDatasetSetting();
   });
 
   onBeforeUnmount(() => {

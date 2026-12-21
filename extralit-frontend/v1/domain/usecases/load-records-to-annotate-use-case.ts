@@ -87,7 +87,7 @@ export class LoadRecordsToAnnotateUseCase {
     const records = this.recordsStorage.get();
 
     if (records.shouldBuffering(page)) {
-      this.loadBufferedRecords(criteria);
+      void this.loadBufferedRecords(criteria);
     }
   }
 

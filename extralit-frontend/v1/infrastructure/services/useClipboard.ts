@@ -17,7 +17,7 @@ export const useClipboard = () => {
 
   const copy = function (text) {
     if (window.isSecureContext && navigator.clipboard) {
-      navigator.clipboard.writeText(text);
+      navigator.clipboard.writeText(text).catch(() => unsecuredCopy(text));
     } else {
       unsecuredCopy(text);
     }

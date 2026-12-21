@@ -43,9 +43,9 @@ export const useDatasetsFiltersViewModel = ({ recordCriteria }: { recordCriteria
   };
 
   onBeforeMount(() => {
-    loadMetadata();
-    loadQuestions();
-    loadFields();
+    void loadMetadata();
+    void loadQuestions();
+    void loadFields();
   });
 
   return {

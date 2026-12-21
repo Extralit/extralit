@@ -9,7 +9,7 @@ export const useOAuthLoginViewModel = () => {
   const providers = ref<Array<OAuthProvider>>([]);
 
   onMounted(() => {
-    loadProviders();
+    void loadProviders();
   });
 
   const loadProviders = async () => {

@@ -89,7 +89,7 @@ export const useImportAnalysisTableViewModel = (props: {
     if (props.workspace && props.dataframeData && props.pdfData?.matchedFiles) {
       // Reset the last analysis key to force a retry
       lastAnalysisKey.value = "";
-      analyzeImport(props.workspace, props.dataframeData, props.pdfData.matchedFiles);
+      void analyzeImport(props.workspace, props.dataframeData, props.pdfData.matchedFiles);
     }
   };
 
@@ -113,7 +113,7 @@ export const useImportAnalysisTableViewModel = (props: {
           newVal.matchedFilesLength !== oldVal.matchedFilesLength ||
           newVal.dataframeDataHash !== oldVal.dataframeDataHash
         ) {
-          analyzeImport(props.workspace!, props.dataframeData!, props.pdfData!.matchedFiles);
+          void analyzeImport(props.workspace!, props.dataframeData!, props.pdfData!.matchedFiles);
         }
       }
     },
