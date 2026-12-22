@@ -23,7 +23,7 @@ These are the section headers that we use:
 - Fixed single document uploads via CLI (`extralit documents add`) to start PDF workflow.
 
 ### Removed
-- Dropped support for Python 3.9; the SDK now requires Python 3.10 or later.
+- Dropped support for Python 3.9, 3.10 and 3.11.0–3.11.4; the SDK now requires Python 3.11.5 or later.
 
 ## [Extralit] [v0.6.1](https://github.com/extralit/extralit/compare/v0.5.0...v0.6.1)
 ### Added

@@ -1,12 +1,7 @@
 from abc import abstractmethod
 from datetime import datetime
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any, Optional, Self
 from uuid import UUID
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
 
 from extralit._exceptions import ExtralitSerializeError
 from extralit._helpers import LoggingMixin

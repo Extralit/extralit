@@ -1,15 +1,10 @@
-from typing import Annotated, ClassVar, Literal, Optional, Union
+from typing import Annotated, ClassVar, Literal, Optional, Self, Union
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, field_validator, model_validator
 from pydantic_core.core_schema import ValidationInfo
 
 from extralit._models import ResourceModel
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
 
 
 class LabelQuestionSettings(BaseModel):

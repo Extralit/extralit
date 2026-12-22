@@ -1,4 +1,4 @@
-from typing import TYPE_CHECKING, Any, Optional, Union
+from typing import TYPE_CHECKING, Any, Optional, Self, Union
 
 from extralit._api._metadata import MetadataAPI
 from extralit._exceptions import MetadataError
@@ -10,11 +10,6 @@ from extralit._models import (
 )
 from extralit._resource import Resource
 from extralit.client import Extralit
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
 
 if TYPE_CHECKING:
     from extralit import Dataset

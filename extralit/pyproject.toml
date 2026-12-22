@@ -7,7 +7,7 @@ authors = [
 maintainers = [
     { name = "Extralit Labs", email = "extralit.contact@gmail.com" },
 ]
-requires-python = ">=3.10, <3.14"
+requires-python = ">=3.11.5, <3.14"
 readme = "README.md"
 license = { text = "Apache 2.0" }
 
@@ -45,7 +45,7 @@ packages = ["src/extralit"]
 
 [tool.ty.environment]
 # Match requires-python; ty otherwise infers from the active interpreter.
-python-version = "3.10"
+python-version = "3.11"
 python = ".venv"
 root = ["./src"]
 
@@ -117,6 +117,7 @@ ignore = [
     "B904",
     "UP007",
     "UP045",
+    "UP042", # StrEnum changes str() of public enums
     "B027",
     "B024",
     "B017",
@@ -167,8 +168,7 @@ constraint-dependencies = [
     "anyio>=4.14.2",
     "black>=26.3.1",
     "bleach>=6.4.0",
-    "filelock>=3.20.3",
-    "filelock>=4.3.0; python_version >= '3.11'",
+    "filelock>=4.3.0",
     "fsspec>=2026.6.0",
     "gitpython>=3.1.60",
     "huggingface-hub>=2.8.0",
@@ -176,20 +176,16 @@ constraint-dependencies = [
     "mistune>=3.3.0",
     "multidict>=6.9.1",
     "nbconvert>=7.17.1",
-    "pillow>=12.3.0",
-    "pillow>=13.0.0; python_version >= '3.11'",
+    "pillow>=13.0.0",
     "pyarrow>=23.0.1",
     "pydantic>=2.14.2",
     "pygments>=2.20.0",
     "pymdown-extensions>=11.0.1",
-    "pymdown-extensions<12; python_version < '3.11'",
     "pytest>=9.0.3",
     "requests>=2.33.0",
     "simpleeval>=1.0.5",
-    "soupsieve>=2.9.0",
-    "soupsieve>=4.0.0; python_full_version >= '3.11.5'",
-    "tornado>=6.5.9",
-    "tornado>=6.6; python_version >= '3.11'",
+    "soupsieve>=4.0.0",
+    "tornado>=6.6",
     "urllib3>=2.8.0",
     "virtualenv>=21.14.13",
 ]

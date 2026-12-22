@@ -20,7 +20,7 @@ uv run ruff format                                     # Ruff formatting
 
 ## Requirements
 
-- Python 3.10+
+- Python 3.11.5+
 - Used for programmatic interaction with extralit-server
 
 ## Usage
