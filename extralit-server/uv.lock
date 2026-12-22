@@ -1251,7 +1251,7 @@ requires-dist = [
     { name = "duckdb-extension-lance", specifier = ">=2.0.0" },
     { name = "elasticsearch8", extras = ["async"], specifier = ">=8.7.0" },
     { name = "fastapi", specifier = ">=0.168.3" },
-    { name = "filelock", specifier = ">=4.6.2" },
+    { name = "filelock", specifier = ">=4.7.0" },
     { name = "greenlet", specifier = ">=3.1.0" },
     { name = "httpx", specifier = ">=0.29.0" },
     { name = "huggingface-hub", specifier = ">=2.8.0" },

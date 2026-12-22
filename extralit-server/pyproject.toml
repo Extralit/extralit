@@ -44,7 +44,7 @@ dependencies = [
     "social-auth-core>=7.4.0",
     # GitHub Copilot OAuth device flow + token file locking
     "authlib>=1.9.12",
-    "filelock>=4.6.2",
+    "filelock>=4.7.0",
     # Background processing
     "rq>=3.1.0",
     "lazy-loader>=0.4",
