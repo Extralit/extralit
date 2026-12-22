@@ -36,6 +36,8 @@ repos:
     rev: v1.7.12
     hooks:
       - id: actionlint
+        # GitHub runners ship shellcheck and most laptops don't; keep results the same.
+        args: ["-shellcheck="]
 
   ##############################################################################
   # extralit SDK specific hooks
@@ -95,18 +97,3 @@ repos:
         language: system
         files: '^extralit-frontend/.*\.(js|mjs|cjs|jsx|ts|mts|cts|tsx|vue|json|jsonc|css|scss|md|html)$'
         pass_filenames: true
-
-
-ci:
-  autofix_commit_msg: |
-    [pre-commit.ci] auto fixes from pre-commit.com hooks
-    for more information, see https://pre-commit.ci
-  autofix_prs: true
-  autoupdate_branch: ""
-  autoupdate_commit_msg: "[pre-commit.ci] pre-commit autoupdate"
-  autoupdate_schedule: weekly
-  skip:
-    - frontend-format # Requires npm dependencies to be installed in extralit-frontend
-    - frontend-oxlint # Requires npm dependencies to be installed in extralit-frontend
-    - frontend-eslint # Requires npm dependencies to be installed in extralit-frontend
-  submodules: false
