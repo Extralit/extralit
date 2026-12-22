@@ -82,7 +82,7 @@
 </template>
 
 <script lang="ts">
-import { merge } from "lodash";
+import { isEqual, merge } from "lodash";
 import {
   CellComponent,
   ColumnComponent,
@@ -129,6 +129,16 @@ export default {
       type: Array as () => Array<Question>,
       default: () => [],
     },
+    // Fetch the validation schema named by the table's schema; off for tables that bring their own
+    fetchSchema: {
+      type: Boolean,
+      default: true,
+    },
+    // Tabulator options that override the defaults below
+    options: {
+      type: Object as () => Partial<Omit<Options, "columns">>,
+      default: () => ({}),
+    },
   },
 
   data() {
@@ -150,6 +160,10 @@ export default {
       immediate: false,
       handler(newTableJSON: TableData, oldTableJSON: TableData) {
         if (!this.editable) {
+          // A read-only table gets new rows or columns as a new tableJSON
+          if (newTableJSON !== oldTableJSON) {
+            this.loadTableJSON(oldTableJSON);
+          }
           return;
         }
         if (newTableJSON?.schema?.schemaName && newTableJSON?.validation?.name) {
@@ -474,6 +488,9 @@ export default {
       return config;
     },
     validateTable(options: { scrollToError?: boolean; saveData?: boolean } = {}): boolean {
+      if (!this.isLoaded) {
+        return true;
+      }
       var validErrors = this.tabulator.validate();
 
       const isValid = validErrors === true;
@@ -497,6 +514,20 @@ export default {
         this.updateTableJsonData();
       }
       return isValid;
+    },
+    async loadTableJSON(previous: TableData) {
+      if (!this.isLoaded) {
+        return;
+      } // tableBuilt loads the current tableJSON
+
+      if (!isEqual(this.tableJSON.schema?.fields, previous?.schema?.fields)) {
+        this.tabulator.setColumns(this.columnsConfig);
+      }
+      // Callers may re-parse the same table on every render
+      if (!isEqual(this.tableJSON.data, previous?.data)) {
+        await this.tabulator.replaceData(this.tableJSON.data); // setData would go back to page 1
+      }
+      this.validateTable(); // neither setColumns nor replaceData validates
     },
     toggleShowRefColumns() {
       this.showRefColumns = !this.showRefColumns;
@@ -870,9 +901,10 @@ export default {
   },
 
   mounted() {
-    if (!this.tableJSON?.data?.length || !this.tableJSON?.schema) {
+    if (!this.tableJSON?.schema) {
       return;
     }
+    const builtData = this.tableJSON.data || [];
 
     try {
       Tabulator.extendModule("keybindings", "bindings", null);
@@ -880,7 +912,7 @@ export default {
       this.tabulator = new Tabulator(
         this.$refs.tabulator as HTMLElement,
         {
-          data: this.tableJSON.data,
+          data: builtData,
           reactiveData: true,
           layout: this.columns.length <= 2 ? "fitData" : "fitDataTable",
           height: "auto",
@@ -895,7 +927,7 @@ export default {
             p.textContent = "No data available";
             div.append(p);
 
-            if (this.referenceValues) {
+            if (this.editable && this.referenceValues) {
               const button = document.createElement("button");
               button.textContent = "Generate empty rows for every reference";
               // button.style.display = 'inline';
@@ -979,6 +1011,8 @@ export default {
 
           validationMode: "highlight",
           history: this.editable,
+
+          ...this.options,
         } as unknown as Options
       );
 
@@ -1017,9 +1051,14 @@ export default {
         });
       }
 
-      this.tabulator.on("tableBuilt", () => {
+      this.tabulator.on("rowClick", (e: UIEvent, row: RowComponent) => this.$emit("row-click", e, row));
+
+      this.tabulator.on("tableBuilt", async () => {
         this.isLoaded = true;
         this.tabulator?.setColumns(this.columnsConfig);
+        if (!this.editable && this.tableJSON.data !== builtData) {
+          await this.tabulator.setData(this.tableJSON.data); // it changed while the table was building
+        }
         this.validateTable();
         this.$emit("table-built");
       });

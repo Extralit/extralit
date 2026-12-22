@@ -6,7 +6,7 @@ vi.mock("~/components/base/base-render-table/RenderTable.vue", () => ({
   default: {
     name: "RenderTable",
     template: '<div class="mock-render-table"></div>',
-    props: ["tableJSON", "editable", "hasValidValues", "questions"],
+    props: ["tableJSON", "editable", "hasValidValues", "questions", "fetchSchema", "options"],
     methods: {
       validateTable: vi.fn(() => true),
     },
@@ -176,6 +176,54 @@ describe("BaseSimpleTable", () => {
 
       const vm = wrapper.vm as any;
       expect(vm.computedTableJSON.validation).toEqual(validation);
+    });
+  });
+
+  describe("RenderTable props", () => {
+    const renderTableProps = (props = {}) =>
+      shallowMount(BaseSimpleTable, { props: { columns: mockColumns, data: mockData, ...props } })
+        .findComponent({ name: "RenderTable" })
+        .props();
+
+    it("does not fetch a schema", () => {
+      expect(renderTableProps().fetchSchema).toBe(false);
+    });
+
+    it("turns off row dragging, numbering and the edit menu when read-only", () => {
+      // rowContextMenu must be present, as undefined, to override RenderTable's menu
+      expect(renderTableProps({ options: { height: "300px" } }).options).toStrictEqual({
+        movableRows: false,
+        rowHeader: false,
+        rowContextMenu: undefined,
+        height: "300px",
+      });
+    });
+
+    it("passes options through unchanged when editable", () => {
+      expect(renderTableProps({ editable: true, options: { height: "300px" } }).options).toStrictEqual({
+        height: "300px",
+      });
+    });
+
+    it("escapes titles and cells unless the column has its own formatter", () => {
+      const formatter = () => "<b>ok</b>";
+      const columns = [
+        { field: "a", title: "<img src=x>" },
+        { field: "b", formatter },
+        { field: "c", formatter: undefined },
+      ];
+      const { fields } = renderTableProps({ columns }).tableJSON.schema;
+
+      expect(fields.map((field) => field.title)).toEqual(["&lt;img src=x&gt;", "b", "c"]);
+      expect(fields.map((field) => field.formatter)).toEqual(["plaintext", formatter, "plaintext"]);
+    });
+
+    it("gives each column its validators", () => {
+      const validators = { name: ["required"] };
+      const fields = renderTableProps({ validators }).tableJSON.schema.fields;
+
+      expect(fields.find((field) => field.name === "name").validator).toEqual(["required"]);
+      expect(fields.find((field) => field.name === "age").validator).toBeUndefined();
     });
   });
 

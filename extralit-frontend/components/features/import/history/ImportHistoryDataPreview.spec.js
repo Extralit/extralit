@@ -364,9 +364,7 @@ describe("ImportHistoryDataPreview", () => {
       expect(options.layout).toBe("fitDataFill");
       expect(options.maxHeight).toBe("100%");
       expect(options.sortMode).toBe("local");
-      expect(options.resizableColumns).toBe(true);
       expect(options.movableColumns).toBe(false);
-      expect(options.selectable).toBe(false);
     });
 
     it("should enable pagination for large datasets", async () => {

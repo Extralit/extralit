@@ -1,5 +1,5 @@
 import { isEqual } from "lodash";
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import type { Ref } from "vue";
 import { useResolve } from "ts-injecty";
 
@@ -14,7 +14,7 @@ import { waitForAsyncValue } from "~/v1/infrastructure/services/useWait";
 
 export interface SchemaTableViewModel {
   tableJSON: Ref<TableData>;
-  validation: Ref<ValidationSchema | null>;
+  validation: Readonly<Ref<ValidationSchema | null>>;
   indexColumns: Ref<Array<string>>;
   refColumns: Ref<Array<string>>;
   groupbyColumns: Ref<Array<string> | null>;
@@ -25,11 +25,16 @@ export const useSchemaTableViewModel = (props: {
   editable: boolean;
   hasValidValues: boolean;
   questions: Array<Question>;
+  fetchSchema: boolean;
 }) => {
   const getSchema = useResolve(GetExtractionSchemaUseCase);
   const { state: dataset } = useDataset();
 
-  const validation = ref<ValidationSchema | null>(null);
+  const fetchedValidation = ref<ValidationSchema | null>(null);
+  // A table that does not fetch its schema validates against the one it was given
+  const validation = computed(() =>
+    props.fetchSchema ? fetchedValidation.value : (props.tableJSON?.validation ?? null)
+  );
   const indexColumns = ref(props.tableJSON?.schema?.primaryKey || []);
   const refColumns = ref(
     props.tableJSON?.schema?.fields
@@ -45,6 +50,9 @@ export const useSchemaTableViewModel = (props: {
   const groupbyColumns = ref(refColumns.value || null);
 
   const fetchValidation = async () => {
+    if (!props.fetchSchema) {
+      return;
+    }
     var schemaName: string = props.tableJSON?.schema?.schemaName || props.tableJSON?.validation?.name;
     if (!schemaName) {
       return;
@@ -67,7 +75,7 @@ export const useSchemaTableViewModel = (props: {
     if (!isEqual(props.tableJSON?.schema, schemaMetadataUpdate)) {
       props.tableJSON.schema = schemaMetadataUpdate;
     }
-    validation.value = schema;
+    fetchedValidation.value = schema;
   };
 
   return {
