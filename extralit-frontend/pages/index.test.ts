@@ -80,3 +80,23 @@ describe("home tab navigation", () => {
     }
   });
 });
+
+describe("import details", () => {
+  it("is not shadowed by the view model, whose bindings win over page methods", () => {
+    const viewModel = readFileSync(resolve(process.cwd(), "pages/useHomeViewModel.ts"), "utf-8");
+
+    expect(viewModel).not.toContain("handleViewImportDetails");
+  });
+
+  it("opens the details modal for the import picked in the history list", () => {
+    const { context } = makeContext();
+    const details = { importId: "import-1", filename: "refs.bib" };
+
+    (
+      HomePage as unknown as { methods: { handleViewImportDetails: (details: object) => void } }
+    ).methods.handleViewImportDetails.call(context, details);
+
+    expect(context.selectedImportDetails).toEqual(details);
+    expect(context.isImportDetailsModalVisible).toBe(true);
+  });
+});

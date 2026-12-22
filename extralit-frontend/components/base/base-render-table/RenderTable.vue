@@ -524,9 +524,9 @@ export default {
         this.tabulator.setColumns(this.columnsConfig);
       }
       if (this.tableJSON.data !== previous?.data) {
-        await this.tabulator.setData(this.tableJSON.data);
+        await this.tabulator.replaceData(this.tableJSON.data); // setData would go back to page 1
       }
-      this.validateTable(); // neither setColumns nor setData validates
+      this.validateTable(); // neither setColumns nor replaceData validates
     },
     toggleShowRefColumns() {
       this.showRefColumns = !this.showRefColumns;

@@ -222,11 +222,6 @@ export default {
           formatter: () => {
             return '<button class="view-details-btn">View Details</button>';
           },
-          cellClick: (e: Event, cell: any) => {
-            e.preventDefault();
-            const rowData = cell.getRow().getData();
-            this.viewDetails(rowData);
-          },
         },
       ];
     },

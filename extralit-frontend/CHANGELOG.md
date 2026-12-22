@@ -35,7 +35,9 @@ These are the section headers that we use:
 - Import tables (`BaseSimpleTable`) work again after #171 ([#251](https://github.com/Extralit/extralit/issues/251)):
   - A table that mounts before its rows arrive is built, with its placeholder, instead of staying blank.
   - Rows update when the data changes, so the import preview's search and status filter apply.
-  - Clicking a row in Import History opens that import: `RenderTable` now emits `row-click`.
+  - Clicking a row in Import History opens that import's details: `RenderTable` now emits `row-click`, and the
+    home page no longer navigates to `/new/import/undefined`.
+  - Reloading rows keeps the current page, e.g. when changing a status on Import Analysis.
   - Tables no longer fetch a `simple-table` schema, which failed with an error toast.
   - Per-table `options` (height, layout, pagination, placeholder) and the `validators` prop apply.
   - Read-only tables lose the row drag handle, row numbers and the greyed-out edit menu.

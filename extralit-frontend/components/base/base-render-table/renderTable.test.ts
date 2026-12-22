@@ -14,6 +14,7 @@ vi.mock("tabulator-tables", async (importOriginal) => {
       options,
       on: vi.fn(),
       setData: vi.fn(),
+      replaceData: vi.fn(),
       setColumns: vi.fn(),
       validate: vi.fn(() => true),
       getColumns: vi.fn(() => []),
@@ -201,7 +202,8 @@ describe("RenderTable", () => {
       const rows = [{ col1: "b" }];
       await wrapper.setProps({ tableJSON: table(rows) });
 
-      expect(tabulatorOf().setData).toHaveBeenCalledWith(rows);
+      expect(tabulatorOf().replaceData).toHaveBeenCalledWith(rows);
+      expect(tabulatorOf().setData).not.toHaveBeenCalled(); // it goes back to page 1
       expect(tabulatorOf().setColumns).toHaveBeenCalledTimes(1); // only from tableBuilt: same fields
     });
 
@@ -213,8 +215,8 @@ describe("RenderTable", () => {
       await wrapper.setProps({ tableJSON: table([{ col1: "" }]) });
       await flushPromises();
 
-      const { setData, validate } = tabulatorOf();
-      expect(validate.mock.invocationCallOrder.at(-1)).toBeGreaterThan(setData.mock.invocationCallOrder[0]);
+      const { replaceData, validate } = tabulatorOf();
+      expect(validate.mock.invocationCallOrder.at(-1)).toBeGreaterThan(replaceData.mock.invocationCallOrder[0]);
       expect(wrapper.emitted("updateValidValues").at(-1)).toEqual([false]);
     });
 
