@@ -3,6 +3,8 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
+from redis.exceptions import ConnectionError as RedisConnectionError
+from rq.exceptions import NoSuchGroupError
 from rq.job import Job, JobStatus
 
 MODULE = "extralit_server.contexts.workflows"
@@ -69,5 +71,13 @@ class TestStopWorkflowJobs:
     def test_missing_group_is_not_an_error(self):
         from extralit_server.contexts.workflows import stop_workflow_jobs
 
-        with patch(f"{MODULE}.Group.fetch", side_effect=RuntimeError("expired")):
+        with patch(f"{MODULE}.Group.fetch", side_effect=NoSuchGroupError):
             assert stop_workflow_jobs("group-1") == []
+
+    def test_redis_outage_is_raised(self, group):
+        from extralit_server.contexts.workflows import stop_workflow_jobs
+
+        group.get_jobs.side_effect = RedisConnectionError("down")
+
+        with pytest.raises(RedisConnectionError):
+            stop_workflow_jobs("group-1")

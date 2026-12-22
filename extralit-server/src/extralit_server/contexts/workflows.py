@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 from rq import Queue, Retry
 from rq.command import send_stop_job_command
-from rq.exceptions import NoSuchJobError
+from rq.exceptions import NoSuchGroupError, NoSuchJobError
 from rq.group import Group
 from rq.job import Dependency, Job, JobStatus
 from sqlalchemy import select
@@ -32,66 +32,61 @@ async def get_jobs_for_document(db: AsyncSession, document_id: UUID) -> list[dic
     Returns:
         List of job dictionaries with status and metadata
     """
-    try:
-        # Get workflow record for the document
-        workflow = await DocumentWorkflow.get_by_document_id(db, document_id)
-        if not workflow:
-            _LOGGER.info(f"No workflow found for document {document_id}")
-            return []
+    # Get workflow record for the document
+    workflow = await DocumentWorkflow.get_by_document_id(db, document_id)
+    if not workflow:
+        _LOGGER.info(f"No workflow found for document {document_id}")
+        return []
 
-        # Handle group expiration and missing groups gracefully
+    # Handle group expiration and missing groups gracefully
+    try:
+        group = Group.fetch(name=workflow.group_id, connection=REDIS_CONNECTION)
+    except NoSuchGroupError as e:
+        _LOGGER.warning(f"Group {workflow.group_id} not found or expired for document {document_id}: {e}")
+        return [
+            {
+                "id": "group_expired",
+                "status": "expired",
+                "workflow_step": "unknown",
+                "document_id": document_id,
+                "error": f"Group not found or expired: {e}",
+            }
+        ]
+
+    jobs = group.get_jobs()
+
+    job_data_list = []
+    for job in jobs:
         try:
-            group = Group.fetch(name=workflow.group_id, connection=REDIS_CONNECTION)
+            job_data = {
+                "id": job.id,
+                "status": job.get_status(refresh=True),
+                "workflow_step": job.meta.get("workflow_step", "unknown") if job.meta else "unknown",
+                "document_id": document_id,
+                "group_id": workflow.group_id,
+                "created_at": job.created_at,
+                "started_at": job.started_at,
+                "ended_at": job.ended_at,
+                "meta": job.meta,
+                "result": job.result if job.is_finished else None,
+                "exc_info": job.exc_info if job.is_failed else None,
+            }
+            job_data_list.append(job_data)
         except Exception as e:
-            _LOGGER.warning(f"Group {workflow.group_id} not found or expired for document {document_id}: {e}")
-            return [
+            # Handle individual job errors gracefully
+            _LOGGER.warning(f"Error processing job {job.id} for document {document_id}: {e}")
+            job_data_list.append(
                 {
-                    "id": "group_expired",
-                    "status": "expired",
+                    "id": job.id,
+                    "status": "error",
                     "workflow_step": "unknown",
                     "document_id": document_id,
-                    "error": f"Group not found or expired: {e}",
-                }
-            ]
-
-        jobs = group.get_jobs()
-
-        job_data_list = []
-        for job in jobs:
-            try:
-                job_data = {
-                    "id": job.id,
-                    "status": job.get_status(refresh=True),
-                    "workflow_step": job.meta.get("workflow_step", "unknown") if job.meta else "unknown",
-                    "document_id": document_id,
                     "group_id": workflow.group_id,
-                    "created_at": job.created_at,
-                    "started_at": job.started_at,
-                    "ended_at": job.ended_at,
-                    "meta": job.meta,
-                    "result": job.result if job.is_finished else None,
-                    "exc_info": job.exc_info if job.is_failed else None,
+                    "error": f"Job processing error: {e}",
                 }
-                job_data_list.append(job_data)
-            except Exception as e:
-                # Handle individual job errors gracefully
-                _LOGGER.warning(f"Error processing job {job.id} for document {document_id}: {e}")
-                job_data_list.append(
-                    {
-                        "id": job.id,
-                        "status": "error",
-                        "workflow_step": "unknown",
-                        "document_id": document_id,
-                        "group_id": workflow.group_id,
-                        "error": f"Job processing error: {e}",
-                    }
-                )
+            )
 
-        return job_data_list
-
-    except Exception as e:
-        _LOGGER.error(f"Error getting jobs for document {document_id}: {e}")
-        return []
+    return job_data_list
 
 
 async def get_jobs_by_reference(
@@ -111,42 +106,37 @@ async def get_jobs_by_reference(
     Returns:
         List of job dictionaries with status and metadata
     """
-    try:
-        # Get all workflows with the reference
-        workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
+    # Get all workflows with the reference
+    workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
 
-        if not workflows:
-            _LOGGER.info(f"No workflows found for reference {reference}")
-            return []
-
-        all_jobs = []
-        for workflow in workflows:
-            try:
-                # Reuse get_jobs_for_document for each document in the reference
-                document_jobs = await get_jobs_for_document(db, workflow.document_id)
-                all_jobs.extend(document_jobs)
-            except Exception as workflow_error:
-                _LOGGER.error(
-                    f"Error getting jobs for document {workflow.document_id} in reference {reference}: {workflow_error}"
-                )
-                # Add placeholder job for workflow processing error
-                all_jobs.append(
-                    {
-                        "id": f"workflow_error_{workflow.id}",
-                        "status": "error",
-                        "workflow_step": "unknown",
-                        "document_id": workflow.document_id,
-                        "group_id": workflow.group_id,
-                        "reference": reference,
-                        "error": f"Workflow processing error: {workflow_error}",
-                    }
-                )
-
-        return all_jobs
-
-    except Exception as e:
-        _LOGGER.error(f"Error getting jobs for reference {reference}: {e}")
+    if not workflows:
+        _LOGGER.info(f"No workflows found for reference {reference}")
         return []
+
+    all_jobs = []
+    for workflow in workflows:
+        try:
+            # Reuse get_jobs_for_document for each document in the reference
+            document_jobs = await get_jobs_for_document(db, workflow.document_id)
+            all_jobs.extend(document_jobs)
+        except Exception as workflow_error:
+            _LOGGER.error(
+                f"Error getting jobs for document {workflow.document_id} in reference {reference}: {workflow_error}"
+            )
+            # Add placeholder job for workflow processing error
+            all_jobs.append(
+                {
+                    "id": f"workflow_error_{workflow.id}",
+                    "status": "error",
+                    "workflow_step": "unknown",
+                    "document_id": workflow.document_id,
+                    "group_id": workflow.group_id,
+                    "reference": reference,
+                    "error": f"Workflow processing error: {workflow_error}",
+                }
+            )
+
+    return all_jobs
 
 
 async def get_workflow_status(db: AsyncSession, document_id: UUID) -> dict[str, Any]:
@@ -334,102 +324,88 @@ def get_workflow_status_from_group(group_id: str) -> dict[str, Any]:
     Returns:
         Dictionary with workflow status and job information
     """
+    # Handle group expiration and missing groups gracefully
     try:
-        # Handle group expiration and missing groups gracefully
-        try:
-            group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
-        except Exception as e:
-            _LOGGER.warning(f"Group {group_id} not found or expired: {e}")
-            return {
-                "status": "expired",
-                "progress": 0.0,
-                "total_jobs": 0,
-                "completed_jobs": 0,
-                "failed_jobs": 0,
-                "running_jobs": 0,
-                "jobs": [],
-                "error": f"Group not found or expired: {e}",
-            }
-
-        jobs = group.get_jobs()
-
-        total_jobs = len(jobs)
-        if total_jobs == 0:
-            return {
-                "status": "pending",
-                "progress": 0.0,
-                "total_jobs": 0,
-                "completed_jobs": 0,
-                "failed_jobs": 0,
-                "running_jobs": 0,
-                "jobs": [],
-            }
-
-        completed_jobs = sum(1 for job in jobs if job.is_finished)
-        failed_jobs = sum(1 for job in jobs if job.is_failed)
-        running_jobs = sum(1 for job in jobs if job.is_started and not job.is_finished)
-
-        # Determine overall status
-        if failed_jobs > 0:
-            overall_status = "failed"
-        elif completed_jobs == total_jobs:
-            overall_status = "completed"
-        elif running_jobs > 0:
-            overall_status = "running"
-        else:
-            overall_status = "pending"
-
-        # Calculate progress (0.0 to 1.0)
-        progress = completed_jobs / total_jobs if total_jobs > 0 else 0.0
-
-        job_details = []
-        for job in jobs:
-            try:
-                job_details.append(
-                    {
-                        "id": job.id,
-                        "status": job.get_status(refresh=True),
-                        "created_at": job.created_at,
-                        "started_at": job.started_at,
-                        "ended_at": job.ended_at,
-                        "meta": job.meta,
-                        "result": job.result if job.is_finished else None,
-                        "exc_info": job.exc_info if job.is_failed else None,
-                    }
-                )
-            except Exception as job_error:
-                # Handle individual job errors gracefully
-                _LOGGER.warning(f"Error processing job {job.id}: {job_error}")
-                job_details.append(
-                    {
-                        "id": job.id,
-                        "status": "error",
-                        "error": f"Job processing error: {job_error}",
-                    }
-                )
-
+        group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
+    except NoSuchGroupError as e:
+        _LOGGER.warning(f"Group {group_id} not found or expired: {e}")
         return {
-            "status": overall_status,
-            "progress": progress,
-            "total_jobs": total_jobs,
-            "completed_jobs": completed_jobs,
-            "failed_jobs": failed_jobs,
-            "running_jobs": running_jobs,
-            "jobs": job_details,
-        }
-
-    except Exception as e:
-        _LOGGER.error(f"Error getting workflow status from group {group_id}: {e}")
-        return {
-            "status": "error",
+            "status": "expired",
             "progress": 0.0,
             "total_jobs": 0,
             "completed_jobs": 0,
             "failed_jobs": 0,
             "running_jobs": 0,
             "jobs": [],
-            "error": str(e),
+            "error": f"Group not found or expired: {e}",
         }
+
+    jobs = group.get_jobs()
+
+    total_jobs = len(jobs)
+    if total_jobs == 0:
+        return {
+            "status": "pending",
+            "progress": 0.0,
+            "total_jobs": 0,
+            "completed_jobs": 0,
+            "failed_jobs": 0,
+            "running_jobs": 0,
+            "jobs": [],
+        }
+
+    completed_jobs = sum(1 for job in jobs if job.is_finished)
+    failed_jobs = sum(1 for job in jobs if job.is_failed)
+    running_jobs = sum(1 for job in jobs if job.is_started and not job.is_finished)
+
+    # Determine overall status
+    if failed_jobs > 0:
+        overall_status = "failed"
+    elif completed_jobs == total_jobs:
+        overall_status = "completed"
+    elif running_jobs > 0:
+        overall_status = "running"
+    else:
+        overall_status = "pending"
+
+    # Calculate progress (0.0 to 1.0)
+    progress = completed_jobs / total_jobs if total_jobs > 0 else 0.0
+
+    job_details = []
+    for job in jobs:
+        try:
+            job_details.append(
+                {
+                    "id": job.id,
+                    "status": job.get_status(refresh=True),
+                    "created_at": job.created_at,
+                    "started_at": job.started_at,
+                    "ended_at": job.ended_at,
+                    "meta": job.meta,
+                    "result": job.result if job.is_finished else None,
+                    "exc_info": job.exc_info if job.is_failed else None,
+                }
+            )
+        except Exception as job_error:
+            # Handle individual job errors gracefully
+            _LOGGER.warning(f"Error processing job {job.id}: {job_error}")
+            job_details.append(
+                {
+                    "id": job.id,
+                    "status": "error",
+                    "error": f"Job processing error: {job_error}",
+                }
+            )
+
+    return {
+        "status": overall_status,
+        "progress": progress,
+        "total_jobs": total_jobs,
+        "completed_jobs": completed_jobs,
+        "failed_jobs": failed_jobs,
+        "running_jobs": running_jobs,
+        "jobs": job_details,
+    }
 
 
 def is_workflow_resumable(group_id: str) -> bool:
@@ -442,23 +418,18 @@ def is_workflow_resumable(group_id: str) -> bool:
     Returns:
         True if workflow has failed jobs that can be resumed
     """
+    # Handle group expiration and missing groups gracefully
     try:
-        # Handle group expiration and missing groups gracefully
-        try:
-            group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
-        except Exception as e:
-            _LOGGER.warning(f"Group {group_id} not found or expired, cannot resume: {e}")
-            return False
-
-        jobs = group.get_jobs()
-
-        # Check if there are any failed jobs
-        failed_jobs = [job for job in jobs if job.is_failed]
-        return len(failed_jobs) > 0
-
-    except Exception as e:
-        _LOGGER.error(f"Error checking if workflow {group_id} is resumable: {e}")
+        group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
+    except NoSuchGroupError as e:
+        _LOGGER.warning(f"Group {group_id} not found or expired, cannot resume: {e}")
         return False
+
+    jobs = group.get_jobs()
+
+    # Check if there are any failed jobs
+    failed_jobs = [job for job in jobs if job.is_failed]
+    return len(failed_jobs) > 0
 
 
 def get_failed_jobs_in_group(group_id: str) -> list[dict[str, Any]]:
@@ -471,50 +442,45 @@ def get_failed_jobs_in_group(group_id: str) -> list[dict[str, Any]]:
     Returns:
         List of failed job dictionaries with details
     """
+    # Handle group expiration and missing groups gracefully
     try:
-        # Handle group expiration and missing groups gracefully
-        try:
-            group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
-        except Exception as e:
-            _LOGGER.warning(f"Group {group_id} not found or expired: {e}")
-            return []
-
-        jobs = group.get_jobs()
-
-        # Filter failed jobs and return detailed information
-        failed_jobs = []
-        for job in jobs:
-            try:
-                if job.is_failed:
-                    failed_job_info = {
-                        "id": job.id,
-                        "status": job.get_status(refresh=True),
-                        "created_at": job.created_at,
-                        "started_at": job.started_at,
-                        "ended_at": job.ended_at,
-                        "meta": job.meta,
-                        "exc_info": job.exc_info,
-                        "failure_reason": str(job.exc_info) if job.exc_info else "Unknown failure",
-                        "workflow_step": job.meta.get("workflow_step", "unknown") if job.meta else "unknown",
-                    }
-                    failed_jobs.append(failed_job_info)
-            except Exception as job_error:
-                _LOGGER.warning(f"Error processing failed job {job.id}: {job_error}")
-                # Add basic info even if detailed processing fails
-                failed_jobs.append(
-                    {
-                        "id": job.id,
-                        "status": "failed",
-                        "error": f"Job processing error: {job_error}",
-                        "workflow_step": "unknown",
-                    }
-                )
-
-        return failed_jobs
-
-    except Exception as e:
-        _LOGGER.error(f"Error getting failed jobs for group {group_id}: {e}")
+        group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
+    except NoSuchGroupError as e:
+        _LOGGER.warning(f"Group {group_id} not found or expired: {e}")
         return []
+
+    jobs = group.get_jobs()
+
+    # Filter failed jobs and return detailed information
+    failed_jobs = []
+    for job in jobs:
+        try:
+            if job.is_failed:
+                failed_job_info = {
+                    "id": job.id,
+                    "status": job.get_status(refresh=True),
+                    "created_at": job.created_at,
+                    "started_at": job.started_at,
+                    "ended_at": job.ended_at,
+                    "meta": job.meta,
+                    "exc_info": job.exc_info,
+                    "failure_reason": str(job.exc_info) if job.exc_info else "Unknown failure",
+                    "workflow_step": job.meta.get("workflow_step", "unknown") if job.meta else "unknown",
+                }
+                failed_jobs.append(failed_job_info)
+        except Exception as job_error:
+            _LOGGER.warning(f"Error processing failed job {job.id}: {job_error}")
+            # Add basic info even if detailed processing fails
+            failed_jobs.append(
+                {
+                    "id": job.id,
+                    "status": "failed",
+                    "error": f"Job processing error: {job_error}",
+                    "workflow_step": "unknown",
+                }
+            )
+
+    return failed_jobs
 
 
 async def writer_skip_reason(db: AsyncSession, document_id: UUID, workflow_id: Optional[str]) -> Optional[str]:
@@ -543,9 +509,9 @@ def stop_workflow_jobs(group_id: str) -> list[str]:
     """
     Stop running jobs and cancel pending ones for a workflow group.
 
-    Best effort: a job that has already finished, expired or vanished is skipped, and one
-    failure never aborts the sweep. Used before a forced re-run so the previous run cannot
-    keep writing artifacts underneath the new one.
+    Best effort per job: a job that has already finished, expired or vanished is skipped, and one
+    failure never aborts the sweep. Failing to read the group itself is raised. Used before a
+    forced re-run so the previous run cannot keep writing artifacts underneath the new one.
 
     Args:
         group_id: RQ group name of the run to stop
@@ -556,7 +522,7 @@ def stop_workflow_jobs(group_id: str) -> list[str]:
     try:
         group = Group.fetch(name=group_id, connection=REDIS_CONNECTION)
         jobs = group.get_jobs()
-    except Exception as e:
+    except NoSuchGroupError as e:
         _LOGGER.warning(f"Group {group_id} not found or expired, nothing to stop: {e}")
         return []
 
@@ -847,78 +813,73 @@ async def get_workflow_statuses_by_reference(
     Returns:
         List of workflow status dictionaries
     """
-    try:
-        workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
+    workflows = await DocumentWorkflow.get_by_reference(db, reference, workspace_ids)
 
-        if not workflows:
-            _LOGGER.info(f"No workflows found for reference {reference}")
-            return []
-
-        workflow_statuses = []
-        for workflow in workflows:
-            try:
-                # Get workflow status using RQ Groups
-                workflow_status = get_workflow_status_from_group(workflow.group_id)
-
-                # Add workflow metadata
-                workflow_status.update(
-                    {
-                        "document_id": workflow.document_id,
-                        "workflow_id": workflow.id,
-                        "workflow_type": workflow.workflow_type,
-                        "group_id": workflow.group_id,
-                        "reference": reference,
-                        "workspace_id": workflow.workspace_id,
-                        "created_at": workflow.inserted_at,
-                        "updated_at": workflow.updated_at,
-                        "cached_status": workflow.status,
-                    }
-                )
-
-                workflow_statuses.append(workflow_status)
-
-                # Update cached status if needed
-                if workflow.status != workflow_status["status"] and workflow_status["status"] not in [
-                    "error",
-                    "expired",
-                ]:
-                    try:
-                        await update_workflow_status(db, workflow, workflow_status["status"])
-                    except Exception as update_error:
-                        _LOGGER.warning(
-                            f"Failed to update cached workflow status for workflow {workflow.id}: {update_error}"
-                        )
-
-            except Exception as workflow_error:
-                _LOGGER.error(f"Error processing workflow {workflow.id} for reference {reference}: {workflow_error}")
-                # Add error status for failed workflow processing
-                workflow_statuses.append(
-                    {
-                        "document_id": workflow.document_id,
-                        "workflow_id": workflow.id,
-                        "workflow_type": workflow.workflow_type,
-                        "group_id": workflow.group_id,
-                        "reference": reference,
-                        "workspace_id": workflow.workspace_id,
-                        "status": "error",
-                        "progress": 0.0,
-                        "total_jobs": 0,
-                        "completed_jobs": 0,
-                        "failed_jobs": 0,
-                        "running_jobs": 0,
-                        "jobs": [],
-                        "error": f"Workflow processing error: {workflow_error}",
-                        "created_at": workflow.inserted_at,
-                        "updated_at": workflow.updated_at,
-                        "cached_status": workflow.status,
-                    }
-                )
-
-        return workflow_statuses
-
-    except Exception as e:
-        _LOGGER.error(f"Error getting workflow statuses for reference {reference}: {e}")
+    if not workflows:
+        _LOGGER.info(f"No workflows found for reference {reference}")
         return []
+
+    workflow_statuses = []
+    for workflow in workflows:
+        try:
+            # Get workflow status using RQ Groups
+            workflow_status = get_workflow_status_from_group(workflow.group_id)
+
+            # Add workflow metadata
+            workflow_status.update(
+                {
+                    "document_id": workflow.document_id,
+                    "workflow_id": workflow.id,
+                    "workflow_type": workflow.workflow_type,
+                    "group_id": workflow.group_id,
+                    "reference": reference,
+                    "workspace_id": workflow.workspace_id,
+                    "created_at": workflow.inserted_at,
+                    "updated_at": workflow.updated_at,
+                    "cached_status": workflow.status,
+                }
+            )
+
+            workflow_statuses.append(workflow_status)
+
+            # Update cached status if needed
+            if workflow.status != workflow_status["status"] and workflow_status["status"] not in [
+                "error",
+                "expired",
+            ]:
+                try:
+                    await update_workflow_status(db, workflow, workflow_status["status"])
+                except Exception as update_error:
+                    _LOGGER.warning(
+                        f"Failed to update cached workflow status for workflow {workflow.id}: {update_error}"
+                    )
+
+        except Exception as workflow_error:
+            _LOGGER.error(f"Error processing workflow {workflow.id} for reference {reference}: {workflow_error}")
+            # Add error status for failed workflow processing
+            workflow_statuses.append(
+                {
+                    "document_id": workflow.document_id,
+                    "workflow_id": workflow.id,
+                    "workflow_type": workflow.workflow_type,
+                    "group_id": workflow.group_id,
+                    "reference": reference,
+                    "workspace_id": workflow.workspace_id,
+                    "status": "error",
+                    "progress": 0.0,
+                    "total_jobs": 0,
+                    "completed_jobs": 0,
+                    "failed_jobs": 0,
+                    "running_jobs": 0,
+                    "jobs": [],
+                    "error": f"Workflow processing error: {workflow_error}",
+                    "created_at": workflow.inserted_at,
+                    "updated_at": workflow.updated_at,
+                    "cached_status": workflow.status,
+                }
+            )
+
+    return workflow_statuses
 
 
 async def list_workflows(

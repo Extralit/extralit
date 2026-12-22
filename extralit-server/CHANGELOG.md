@@ -59,6 +59,7 @@ These are the section headers that we use:
 - Removed ARM-specific JVM options (`-XX:UseSVE=0`) from Elasticsearch configuration in docker-compose.yaml, fixing container startup failures on Windows and x86 systems.
 - `GET /documents` now names the filters that were used in its 404 message, instead of always saying `with reference None` when searching by `id`, `pmid` or `doi`.
 - `GET /documents/{document_id}/layout` now returns 500 when storage fails; it returned 404, as if the layout did not exist. A layout missing from storage is still a 404.
+- A Redis or database failure is no longer reported as "no jobs". `GET /jobs/?document_id=` and `?group_id=` return 500, `GET /jobs/?reference=` returns an entry with `status: error` per document (500 if the lookup itself fails), `GET /workflows/status` and `GET /workflows/` report `status: error` instead of `expired`, `POST /workflows/restart` returns 500 instead of 400, and `POST /workflows/start` with `force=true` returns 500 before starting a second run.
 
 ### Changed
 - Deduplicating document is based on any matching of id, pmid, doi, url, file_name within the same `workspace` and `reference`.
