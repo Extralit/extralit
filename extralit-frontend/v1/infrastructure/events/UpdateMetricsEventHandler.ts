@@ -11,6 +11,6 @@ export class UpdateMetricsEventHandler extends Handler<RecordResponseUpdatedEven
   protected handle(event: RecordResponseUpdatedEvent): void | Promise<any> {
     const getUserMetrics = useResolve(GetUserMetricsUseCase);
 
-    getUserMetrics.execute(event.record.datasetId);
+    void getUserMetrics.execute(event.record.datasetId);
   }
 }

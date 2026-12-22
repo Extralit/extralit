@@ -127,7 +127,7 @@
 </template>
 
 <script lang="ts">
-import { type DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
 import { useDatasetConfigurationForm } from "./useDatasetConfigurationForm";
 import { MetadataCreation } from "~/v1/domain/entities/hub/MetadataCreation";
 
@@ -215,7 +215,9 @@ export default {
     },
     onTypeIsChanged(questionIndex: number, type: any) {
       const question = this.dataset.selectedSubset.questions[questionIndex];
-      if (!question) return;
+      if (!question) {
+        return;
+      }
 
       const numberInName = question.name.split("_").pop();
       this.dataset.selectedSubset.removeQuestion(question.name);
@@ -228,11 +230,11 @@ export default {
         questionIndex
       );
     },
-    updateMetadataSelection(selectedFields: string[]) {
+    updateMetadataSelection(selectedFields: Array<string>) {
       this.selectedMetadataFields = selectedFields;
       this.updateDatasetMetadata(selectedFields);
     },
-    updateDatasetMetadata(selectedFields: string[]) {
+    updateDatasetMetadata(selectedFields: Array<string>) {
       // Clear existing metadata
       this.dataset.selectedSubset.metadata.length = 0;
 
@@ -247,9 +249,9 @@ export default {
   },
   mounted() {
     if (this.dataset.importHistoryId) {
-      const defaultMetadataFields = ["reference", "doi", "pmid"];
+      const defaultMetadataFields = new Set(["reference", "doi", "pmid"]);
       const availableDefaults = this.availableMetadataFields.filter((field: string) =>
-        defaultMetadataFields.includes(field)
+        defaultMetadataFields.has(field)
       );
       this.updateMetadataSelection(availableDefaults);
     }

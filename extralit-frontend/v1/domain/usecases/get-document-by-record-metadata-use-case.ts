@@ -1,6 +1,6 @@
-import { Segment } from "../entities/document/Document";
-import { type IDocumentStorage } from "../services/IDocumentStorage";
-import { DocumentRepository } from "@/v1/infrastructure/repositories/DocumentRepository";
+import type { Segment } from "../entities/document/Document";
+import type { IDocumentStorage } from "../services/IDocumentStorage";
+import type { DocumentRepository } from "@/v1/infrastructure/repositories/DocumentRepository";
 
 export class GetDocumentByRecordMetadataUseCase {
   constructor(
@@ -26,8 +26,12 @@ export class GetDocumentByRecordMetadataUseCase {
       reference?: string;
     } = { workspace_id: workspaceId };
 
-    if (metadata?.reference) params.reference = metadata.reference;
-    if (metadata?.doc_id) params.doc_id = metadata.doc_id;
+    if (metadata?.reference) {
+      params.reference = metadata.reference;
+    }
+    if (metadata?.doc_id) {
+      params.doc_id = metadata.doc_id;
+    }
 
     return params;
   }
@@ -54,7 +58,7 @@ export class GetDocumentByRecordMetadataUseCase {
     this.documentStorage.set(documents[0]);
   }
 
-  async setSegments(workspace: string, reference: string): Promise<Segment[]> {
+  async setSegments(workspace: string, reference: string): Promise<Array<Segment>> {
     const segments = await this.documentRepository.getDocumentSegments(workspace, reference);
     this.documentStorage.setSegments(segments, reference);
     return segments;

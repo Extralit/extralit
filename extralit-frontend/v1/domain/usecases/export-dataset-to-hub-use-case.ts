@@ -1,7 +1,7 @@
-import { Dataset } from "../entities/dataset/Dataset";
-import { type DatasetExportSettings } from "../entities/dataset/DatasetExport";
-import { type IDatasetRepository } from "../services/IDatasetRepository";
-import { type ILocalStorageService } from "../services/ILocalStorageService";
+import type { Dataset } from "../entities/dataset/Dataset";
+import type { DatasetExportSettings } from "../entities/dataset/DatasetExport";
+import type { IDatasetRepository } from "../services/IDatasetRepository";
+import type { ILocalStorageService } from "../services/ILocalStorageService";
 
 export class ExportDatasetToHubUseCase {
   constructor(

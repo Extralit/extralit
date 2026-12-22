@@ -232,7 +232,9 @@ export default {
   },
   methods: {
     keyboardHandler($event) {
-      if (this.timer) clearTimeout(this.timer);
+      if (this.timer) {
+        clearTimeout(this.timer);
+      }
 
       if (
         $event.key === "Tab" ||
@@ -245,12 +247,15 @@ export default {
         $event.shiftKey ||
         $event.ctrlKey ||
         $event.metaKey
-      )
+      ) {
         return;
+      }
 
       const isSearchActive = document.activeElement === this.$refs.searchComponentRef?.searchInputRef;
 
-      if (isSearchActive) return;
+      if (isSearchActive) {
+        return;
+      }
 
       if ($event.code == "Space") {
         $event.preventDefault();
@@ -296,7 +301,9 @@ export default {
       this.reset();
     },
     onSelect({ id, isSelected }) {
-      if (this.multiple) return;
+      if (this.multiple) {
+        return;
+      }
 
       this.modelValue.forEach((option) => {
         option.isSelected = option.id === id ? isSelected : false;
@@ -313,7 +320,9 @@ export default {
       this.$emit("on-focus");
     },
     expandLabelsOnTab(index) {
-      if (!this.showCollapseButton) return;
+      if (!this.showCollapseButton) {
+        return;
+      }
 
       if (index === this.maxVisibleOptions - 1) {
         this.isExpanded = true;

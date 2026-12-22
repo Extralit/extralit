@@ -77,7 +77,9 @@ export default {
       return ((value / this.progressMax) * 100).toFixed(2);
     },
     getTrianglePosition(range) {
-      if (!range) return;
+      if (!range) {
+        return;
+      }
 
       return this.getPercentage(range.value / 2 + this.getPreviousRangesPercent(range));
     },

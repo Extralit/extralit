@@ -1,5 +1,5 @@
-import { type IDatasetRepository } from "../services/IDatasetRepository";
-import { type ITeamProgressStorage } from "../services/ITeamProgressStorage";
+import type { IDatasetRepository } from "../services/IDatasetRepository";
+import type { ITeamProgressStorage } from "../services/ITeamProgressStorage";
 
 export class GetDatasetProgressUseCase {
   constructor(

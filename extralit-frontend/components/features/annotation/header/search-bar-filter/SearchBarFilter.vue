@@ -110,7 +110,9 @@ export default {
       }
     },
     applySearch() {
-      if (!this.isSearchActive) return;
+      if (!this.isSearchActive) {
+        return;
+      }
 
       this.value.value = {
         ...this.value.value,

@@ -8,28 +8,40 @@ export default defineNuxtRouteMiddleware((to) => {
   const { isRunningOnHuggingFace } = useRunningEnvironment();
 
   // By-pass unknown routes. This is needed to avoid errors with API calls.
-  if (to.name == null) return;
+  if (to.name == null) {
+    return;
+  }
 
   switch (to.name) {
     case "sign-in":
-      if ($auth.loggedIn) return navigateTo("/");
+      if ($auth.loggedIn) {
+        return navigateTo("/");
+      }
 
       // Query, not params: Vue Router 4 strips non-path `params` on name-based navigation,
       // so the welcome page passes omitCTA as a query param (see welcome-hf-sign-in.vue).
-      if (to.query.omitCTA) return;
+      if (to.query.omitCTA) {
+        return;
+      }
 
       if (isRunningOnHuggingFace()) {
         return navigateTo({ name: "welcome-hf-sign-in" });
       }
       break;
     case "oauth-provider-callback":
-      if (!Object.keys(to.query).length) return navigateTo("/");
+      if (!Object.keys(to.query).length) {
+        return navigateTo("/");
+      }
 
       break;
     case "welcome-hf-sign-in":
-      if ($auth.loggedIn) return navigateTo("/");
+      if ($auth.loggedIn) {
+        return navigateTo("/");
+      }
 
-      if (!isRunningOnHuggingFace()) return navigateTo("/");
+      if (!isRunningOnHuggingFace()) {
+        return navigateTo("/");
+      }
 
       break;
     default:

@@ -2,16 +2,16 @@
   <div :class="['tabulator-container', 'tabulator-container--simple', { 'tabulator-container--editable': editable }]">
     <RenderTable
       ref="renderTable"
-      :tableJSON="computedTableJSON"
+      :table-j-s-o-n="computedTableJSON"
       :editable="editable"
-      :hasValidValues="hasValidValues"
+      :has-valid-values="hasValidValues"
       :questions="questions"
       :fetch-schema="false"
       :options="tableOptions"
       @table-built="$emit('table-built')"
       @row-click="(e, row) => $emit('row-click', e, row)"
       @cell-edited="(cell) => $emit('cell-edited', cell)"
-      @updateValidValues="(value) => $emit('updateValidValues', value)"
+      @update-valid-values="(value) => $emit('updateValidValues', value)"
     />
   </div>
 </template>
@@ -22,7 +22,7 @@ import "tabulator-tables/dist/css/tabulator.min.css";
 import { TableData } from "@/v1/domain/entities/table/TableData";
 import { DataFrameSchema } from "@/v1/domain/entities/table/Schema";
 import { Question } from "@/v1/domain/entities/question/Question";
-import { type Validators } from "@/v1/domain/entities/table/Validation";
+import type { Validators } from "@/v1/domain/entities/table/Validation";
 
 export default {
   name: "BaseSimpleTable",
@@ -61,7 +61,7 @@ export default {
       default: false,
     },
     questions: {
-      type: Array as () => Question[],
+      type: Array as () => Array<Question>,
       default: () => [],
     },
   },
@@ -79,7 +79,7 @@ export default {
 
       const schema = new DataFrameSchema(fields, [], null, "simple-table");
 
-      const tableData = new TableData([...this.data] as any[], schema, null);
+      const tableData = new TableData([...this.data] as Array<any>, schema, null);
       if (this.validation) {
         tableData.validation = this.validation as typeof tableData.validation;
       }
@@ -105,7 +105,7 @@ export default {
       return tabulator ? tabulator.getData() : [];
     },
 
-    setData(data: any[]) {
+    setData(data: Array<any>) {
       const tabulator = this.getInternalTabulator();
       if (tabulator) {
         return tabulator.setData(data);

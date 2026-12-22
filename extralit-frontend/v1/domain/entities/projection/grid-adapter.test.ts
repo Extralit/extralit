@@ -7,7 +7,8 @@ import {
   REFERENCE_COLUMN,
   toPerspectiveData,
 } from "./grid-adapter";
-import { WorkspaceProjection, type ProjectionGridCell } from "./WorkspaceProjection";
+import { WorkspaceProjection } from "./WorkspaceProjection";
+import type { ProjectionGridCell } from "./WorkspaceProjection";
 
 const cell = (value: unknown): ProjectionGridCell => ({
   value,

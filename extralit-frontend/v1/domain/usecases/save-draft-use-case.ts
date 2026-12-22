@@ -1,7 +1,7 @@
-import { IEventDispatcher } from "@codescouts/events";
+import type { IEventDispatcher } from "@codescouts/events";
 import { RecordResponseUpdatedEvent } from "../events/RecordResponseUpdatedEvent";
-import { Record } from "../entities/record/Record";
-import { RecordRepository } from "@/v1/infrastructure/repositories";
+import type { Record } from "../entities/record/Record";
+import type { RecordRepository } from "@/v1/infrastructure/repositories";
 
 export class SaveDraftUseCase {
   constructor(

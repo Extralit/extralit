@@ -1,5 +1,6 @@
-import { Document, Segment } from "@/v1/domain/entities/document/Document";
-import { type IDocumentStorage } from "@/v1/domain/services/IDocumentStorage";
+import type { Segment } from "@/v1/domain/entities/document/Document";
+import { Document } from "@/v1/domain/entities/document/Document";
+import type { IDocumentStorage } from "@/v1/domain/services/IDocumentStorage";
 import { useStoreFor } from "@/v1/store/create";
 
 const useStoreForDocument = useStoreFor<Document, IDocumentStorage>(Document);
@@ -20,7 +21,7 @@ export const useDocument = () => {
     state.save(document);
   };
 
-  const setSegments = (segments: Segment[], reference?: string): void => {
+  const setSegments = (segments: Array<Segment>, reference?: string): void => {
     const document = get();
     if (document) {
       document.segments = segments;

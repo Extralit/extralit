@@ -1,5 +1,5 @@
-import { Question } from "../../entities/question/Question";
-import { QuestionRepository } from "~/v1/infrastructure/repositories";
+import type { Question } from "../../entities/question/Question";
+import type { QuestionRepository } from "~/v1/infrastructure/repositories";
 
 export class UpdateQuestionSettingUseCase {
   constructor(private readonly questionRepository: QuestionRepository) {}

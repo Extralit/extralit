@@ -13,7 +13,7 @@ test("FTS finds the seeded record; filters and empty results render gracefully",
   await expect(async () => {
     await searchBox.fill("control");
     await searchBox.press("Enter");
-    await expect(page.getByText(seed.reference)).toBeVisible({ timeout: 2_000 });
+    await expect(page.getByText(seed.reference)).toBeVisible({ timeout: 2000 });
   }).toPass({ timeout: 30_000 }); // eventual consistency window
 
   // Filtered search: the status filter travels through the :search body *and* is honoured.

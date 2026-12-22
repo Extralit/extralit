@@ -1,9 +1,9 @@
 import { ref } from "vue";
 import { DATASET_API_ERRORS } from "@/v1/infrastructure/repositories/DatasetRepository";
-import { Dataset } from "~/v1/domain/entities/dataset/Dataset";
+import type { Dataset } from "~/v1/domain/entities/dataset/Dataset";
 import { useTranslate } from "~/v1/infrastructure/services";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
-import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 
 export const useDatasetViewModel = () => {
   const isLoadingDataset = ref(false);
@@ -31,7 +31,7 @@ export const useDatasetViewModel = () => {
     });
   };
 
-  const createRootBreadCrumbs = (dataset: Dataset): BreadcrumbItem[] => {
+  const createRootBreadCrumbs = (dataset: Dataset): Array<BreadcrumbItem> => {
     return [
       { link: { name: "index" }, name: t("breadcrumbs.home") },
       {

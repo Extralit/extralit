@@ -1,7 +1,7 @@
 import { useResolve } from "ts-injecty";
 import { ref, watch } from "vue";
-import { Record } from "~/v1/domain/entities/record/Record";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Record } from "~/v1/domain/entities/record/Record";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { DiscardRecordUseCase } from "~/v1/domain/usecases/discard-record-use-case";
 import { SubmitRecordUseCase } from "~/v1/domain/usecases/submit-record-use-case";
 import { SaveDraftUseCase } from "~/v1/domain/usecases/save-draft-use-case";
@@ -23,7 +23,9 @@ export const useFocusAnnotationViewModel = (props: { datasetId: string; record: 
   watch(
     [() => document.segments, () => props.record],
     () => {
-      if (!document || !props.record) return;
+      if (!document || !props.record) {
+        return;
+      }
       const selections = document?.getSegmentSelections();
 
       props.record?.questions?.forEach((question: Question) => {
@@ -53,7 +55,9 @@ export const useFocusAnnotationViewModel = (props: { datasetId: string; record: 
   };
 
   const incrementDuration = (record: Record, durationWrapper: { value: number }): number => {
-    if (!durationWrapper || !record.hasAnyQuestionAnswered || !record.answer) return null;
+    if (!durationWrapper || !record.hasAnyQuestionAnswered || !record.answer) {
+      return null;
+    }
 
     let duration = record.answer?.duration || 0;
 

@@ -1,16 +1,10 @@
-import {
-  Filter,
-  FilterWithOption,
-  FilterWithScore,
-  type OptionForFilter,
-  type RangeValue,
-  type ValuesOption,
-} from "../common/Filter";
-import { Question } from "../question/Question";
+import { Filter, FilterWithOption, FilterWithScore } from "../common/Filter";
+import type { OptionForFilter, RangeValue, ValuesOption } from "../common/Filter";
+import type { Question } from "../question/Question";
 
 export interface ResponseSearch {
   name: string;
-  value: string[] | RangeValue | ValuesOption;
+  value: Array<string> | RangeValue | ValuesOption;
 }
 
 class FilterWithOptionAndOperator {
@@ -30,12 +24,13 @@ class FilterWithOptionAndOperator {
     );
   }
 
-  get value(): string[] | ValuesOption {
-    if (this.question.isMultiLabelType)
+  get value(): Array<string> | ValuesOption {
+    if (this.question.isMultiLabelType) {
       return {
         operator: this.operator,
         values: this.options.value,
       };
+    }
 
     return this.options.value;
   }
@@ -44,16 +39,16 @@ class FilterWithOptionAndOperator {
     return this.options.filterByText(text);
   }
 
-  get selectedOptions(): OptionForFilter[] {
+  get selectedOptions(): Array<OptionForFilter> {
     return this.options.selectedOptions;
   }
 
-  complete(value: string[] | ValuesOption) {
+  complete(value: Array<string> | ValuesOption) {
     if ("operator" in value) {
       this.operator = value.operator;
       this.options.complete(value.values);
     } else {
-      this.options.complete(value as string[]);
+      this.options.complete(value as Array<string>);
     }
   }
 
@@ -82,7 +77,7 @@ class ResponseFilter extends Filter {
       this.rangeValue = new FilterWithScore(
         question.name,
         question.settings.options[0].value,
-        question.settings.options[question.settings.options.length - 1].value,
+        question.settings.options.at(-1).value,
         true
       );
     }
@@ -100,7 +95,7 @@ class ResponseFilter extends Filter {
     return this.question.name;
   }
 
-  get value(): string[] | RangeValue | ValuesOption {
+  get value(): Array<string> | RangeValue | ValuesOption {
     if (this.isTerms) {
       return this.options.value;
     }
@@ -108,9 +103,9 @@ class ResponseFilter extends Filter {
     return this.rangeValue.value;
   }
 
-  complete(value: string[] | RangeValue | ValuesOption): void {
+  complete(value: Array<string> | RangeValue | ValuesOption): void {
     if (this.isTerms) {
-      this.options.complete(value as string[] | ValuesOption);
+      this.options.complete(value as Array<string> | ValuesOption);
     } else {
       this.rangeValue.complete(value as RangeValue);
     }
@@ -125,18 +120,20 @@ class ResponseFilter extends Filter {
   }
 
   get isAnswered(): boolean {
-    if (this.isTerms) return this.options.isAnswered;
+    if (this.isTerms) {
+      return this.options.isAnswered;
+    }
 
     return this.rangeValue.isAnswered;
   }
 }
 
 export class ResponseFilterList {
-  public readonly responses: ResponseFilter[];
-  private readonly filteredResponses: ResponseFilter[] = [];
-  private latestCommit: ResponseSearch[] = [];
+  public readonly responses: Array<ResponseFilter>;
+  private readonly filteredResponses: Array<ResponseFilter> = [];
+  private latestCommit: Array<ResponseSearch> = [];
 
-  constructor(questions: Question[]) {
+  constructor(questions: Array<Question>) {
     this.responses = questions.map((question) => new ResponseFilter(question));
   }
 
@@ -153,18 +150,22 @@ export class ResponseFilterList {
   }
 
   get hasChangesSinceLatestCommit() {
-    if (this.filteredResponses.length !== this.filtered.length) return true;
+    if (this.filteredResponses.length !== this.filtered.length) {
+      return true;
+    }
 
-    if (this.filtered.some((f) => !this.filteredResponses.includes(f))) return true;
+    if (this.filtered.some((f) => !this.filteredResponses.includes(f))) {
+      return true;
+    }
 
     return this.hasChangesSinceLatestCommitWith(this.createCommit());
   }
 
-  hasChangesSinceLatestCommitWith(compare: ResponseSearch[]) {
+  hasChangesSinceLatestCommitWith(compare: Array<ResponseSearch>) {
     return JSON.stringify(this.latestCommit) !== JSON.stringify(compare);
   }
 
-  commit(): ResponseSearch[] {
+  commit(): Array<ResponseSearch> {
     this.synchronizeFiltered();
 
     this.latestCommit = this.createCommit();
@@ -172,19 +173,25 @@ export class ResponseFilterList {
     return this.latestCommit;
   }
 
-  complete(params: ResponseSearch[]) {
-    if (!this.hasChangesSinceLatestCommitWith(params)) return;
+  complete(params: Array<ResponseSearch>) {
+    if (!this.hasChangesSinceLatestCommitWith(params)) {
+      return;
+    }
 
     this.responses.forEach((m) => m.clear());
 
-    if (!params.length) return;
+    if (!params.length) {
+      return;
+    }
 
     params.forEach(({ name, value }) => {
       const response = this.findByCategory(name);
       if (response) {
         response.complete(value);
 
-        if (this.filteredResponses.includes(response)) return;
+        if (this.filteredResponses.includes(response)) {
+          return;
+        }
 
         this.filteredResponses.push(response);
       }
@@ -211,7 +218,7 @@ export class ResponseFilterList {
     });
   }
 
-  private createCommit(): ResponseSearch[] {
+  private createCommit(): Array<ResponseSearch> {
     return this.filteredResponses.map((m) => {
       return {
         name: m.name,

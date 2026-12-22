@@ -28,8 +28,12 @@ const modules = import.meta.glob("~/static/icons/**/*.svg", {
 }) as Record<string, string>;
 
 const toCssSize = (value?: number | string): string | undefined => {
-  if (value == null) return undefined;
-  if (typeof value === "number") return `${value}px`;
+  if (value == null) {
+    return undefined;
+  }
+  if (typeof value === "number") {
+    return `${value}px`;
+  }
   return /^\d+(\.\d+)?$/.test(value) ? `${value}px` : value;
 };
 
@@ -40,7 +44,9 @@ const raw = computed(() => {
 
 const svg = computed(() => {
   let markup = raw.value;
-  if (!markup) return "";
+  if (!markup) {
+    return "";
+  }
 
   const width = toCssSize(props.width);
   const height = toCssSize(props.height);
@@ -48,15 +54,21 @@ const svg = computed(() => {
   // Strip the intrinsic width/height off the root <svg> so ours win (viewBox
   // keeps the aspect ratio), then inject the requested dimensions.
   markup = markup.replace(/(<svg\b[^>]*?)\swidth="[^"]*"/i, "$1").replace(/(<svg\b[^>]*?)\sheight="[^"]*"/i, "$1");
-  const sized: string[] = [];
-  if (width) sized.push(`width="${width}"`);
-  if (height) sized.push(`height="${height}"`);
-  if (sized.length) markup = markup.replace(/<svg\b/i, `<svg ${sized.join(" ")}`);
+  const sized: Array<string> = [];
+  if (width) {
+    sized.push(`width="${width}"`);
+  }
+  if (height) {
+    sized.push(`height="${height}"`);
+  }
+  if (sized.length) {
+    markup = markup.replace(/<svg\b/i, `<svg ${sized.join(" ")}`);
+  }
 
   // vue-svgicon's `color` prop recolored the icon; mirror that for the common
   // monochrome icons (black fills) when a color is supplied.
   if (props.color) {
-    markup = markup.replace(/fill="(?:black|#000|#000000)"/gi, `fill="${props.color}"`);
+    markup = markup.replaceAll(/fill="(?:black|#000|#000000)"/gi, `fill="${props.color}"`);
   }
 
   return markup;

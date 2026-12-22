@@ -186,7 +186,7 @@ class TestDocumentResourceCRUD:
 
     def test_document_from_file_local(self, mock_client, sample_workspace_id):
         """Test Document.from_file() with local file."""
-        client, documents_api = mock_client
+        client, _documents_api = mock_client
 
         # Create a temporary file
         with tempfile.NamedTemporaryFile(mode="w", delete=False, suffix=".pdf") as tmp_file:
@@ -210,7 +210,7 @@ class TestDocumentResourceCRUD:
 
     def test_document_from_file_url(self, mock_client, sample_workspace_id):
         """Test Document.from_file() with URL."""
-        client, documents_api = mock_client
+        client, _documents_api = mock_client
 
         with patch("extralit.documents._resource.Extralit._get_default", return_value=client):
             # Test from_file with URL

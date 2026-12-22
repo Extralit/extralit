@@ -5,7 +5,7 @@ import { ResponseCriteria } from "../response/ResponseCriteria";
 import { SuggestionCriteria } from "../suggestion/SuggestionCriteria";
 import { PageCriteria } from "../page/PageCriteria";
 import { SearchTextCriteria } from "../search/SearchTextCriteria";
-import { type RecordStatus } from "./RecordAnswer";
+import type { RecordStatus } from "./RecordAnswer";
 
 interface IRecordCriteria {
   readonly page: PageCriteria;
@@ -259,19 +259,41 @@ export class RecordCriteria implements IRecordCriteria {
   }
 
   private areDifferent(previous: IRecordCriteria, actual: IRecordCriteria) {
-    if (!previous) return false;
-    if (!actual) return false;
+    if (!previous) {
+      return false;
+    }
+    if (!actual) {
+      return false;
+    }
 
-    if (actual.status !== previous.status) return true;
+    if (actual.status !== previous.status) {
+      return true;
+    }
 
-    if (!previous.searchText.isEqual(actual.searchText)) return true;
-    if (!previous.page.isEqual(actual.page)) return true;
-    if (!previous.searchText.isEqual(actual.searchText)) return true;
-    if (!previous.metadata.isEqual(actual.metadata)) return true;
-    if (!previous.sortBy.isEqual(actual.sortBy)) return true;
-    if (!previous.response.isEqual(actual.response)) return true;
-    if (!previous.suggestion.isEqual(actual.suggestion)) return true;
-    if (!previous.similaritySearch.isEqual(actual.similaritySearch)) return true;
+    if (!previous.searchText.isEqual(actual.searchText)) {
+      return true;
+    }
+    if (!previous.page.isEqual(actual.page)) {
+      return true;
+    }
+    if (!previous.searchText.isEqual(actual.searchText)) {
+      return true;
+    }
+    if (!previous.metadata.isEqual(actual.metadata)) {
+      return true;
+    }
+    if (!previous.sortBy.isEqual(actual.sortBy)) {
+      return true;
+    }
+    if (!previous.response.isEqual(actual.response)) {
+      return true;
+    }
+    if (!previous.suggestion.isEqual(actual.suggestion)) {
+      return true;
+    }
+    if (!previous.similaritySearch.isEqual(actual.similaritySearch)) {
+      return true;
+    }
 
     return false;
   }

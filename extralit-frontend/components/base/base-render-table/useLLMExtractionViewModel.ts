@@ -1,16 +1,17 @@
 import { useResolve } from "ts-injecty";
 
-import { Question } from "@/v1/domain/entities/question/Question";
+import type { Question } from "@/v1/domain/entities/question/Question";
 import { GetLLMExtractionUseCase } from "@/v1/domain/usecases/get-extraction-completion-use-case";
 import { useDataset } from "@/v1/infrastructure/storage/DatasetStorage";
 import { useDocument } from "@/v1/infrastructure/storage/DocumentStorage";
-import { type Data, type ReferenceValues, TableData } from "@/v1/domain/entities/table/TableData";
+import type { TableData } from "@/v1/domain/entities/table/TableData";
+import type { Data, ReferenceValues } from "@/v1/domain/entities/table/TableData";
 
 export const useLLMExtractionViewModel = (props: {
   tableJSON: TableData;
   editable: boolean;
   hasValidValues: boolean;
-  questions: Question[];
+  questions: Array<Question>;
 }) => {
   const getExtraction = useResolve(GetLLMExtractionUseCase);
   const { state: dataset } = useDataset();

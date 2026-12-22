@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import { useResolve } from "ts-injecty";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { UpdateQuestionSettingUseCase } from "~/v1/domain/usecases/dataset-setting/update-question-setting-use-case";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
 
@@ -16,14 +16,16 @@ export const useSettingsQuestionsViewModel = () => {
   const update = async (question: Question) => {
     try {
       await updateQuestionSettingsUseCase.execute(question);
-    } catch (error) {
+    } catch {
       // TODO
     }
   };
 
   const addOption = (question: Question) => {
     const text = newLabelText.value[question.id]?.trim();
-    if (!text) return;
+    if (!text) {
+      return;
+    }
 
     const existingOption = question.settings.options.find(
       (option) => option.value.toLowerCase() === text.toLowerCase() || option.text.toLowerCase() === text.toLowerCase()
@@ -38,7 +40,7 @@ export const useSettingsQuestionsViewModel = () => {
     }
 
     question.settings.options.push({
-      value: text.toLowerCase().replace(/\s+/g, "_"),
+      value: text.toLowerCase().replaceAll(/\s+/g, "_"),
       text,
     });
 

@@ -1,7 +1,7 @@
 import { useSchemaTableViewModel } from "./useSchemaTableViewModel";
 import { TableData } from "~/v1/domain/entities/table/TableData";
 import { DataFrameSchema } from "~/v1/domain/entities/table/Schema";
-import { type ValidationSchema } from "~/v1/domain/entities/table/Validation";
+import type { ValidationSchema } from "~/v1/domain/entities/table/Validation";
 
 const getSchema = vi.hoisted(() => ({ fetch: vi.fn() }));
 

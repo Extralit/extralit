@@ -4,7 +4,9 @@ const cacheControlHeader = "cache-control";
 const cacheRevalidateHeader = "must-revalidate";
 
 export const getCacheKey = (config) => {
-  if (!config.params) return `${config.method}-${config.url}`;
+  if (!config.params) {
+    return `${config.method}-${config.url}`;
+  }
 
   return `${config.method}-${config.url}-${JSON.stringify(config.params)}`;
 };
@@ -12,7 +14,9 @@ export const getCacheKey = (config) => {
 export const revalidateCache = (key: string) => {
   const internalKey = `get-${key}`;
 
-  if (!cache.has(internalKey)) return;
+  if (!cache.has(internalKey)) {
+    return;
+  }
 
   cache.delete(internalKey);
 };
@@ -20,7 +24,9 @@ export const revalidateCache = (key: string) => {
 const getCachedSeconds = (response: any) => {
   const getSeconds = (secondsFromMaxAge: string) => secondsFromMaxAge.replace("max-age", "").replace("=", "");
 
-  if (response.config.headers[cacheRevalidateHeader]) return getSeconds(response.config.headers[cacheRevalidateHeader]);
+  if (response.config.headers[cacheRevalidateHeader]) {
+    return getSeconds(response.config.headers[cacheRevalidateHeader]);
+  }
 
   return getSeconds(response.config.headers[cacheControlHeader]);
 };
@@ -38,12 +44,16 @@ const cache: Cache = {
     return !!this.items[key];
   },
   get(key) {
-    if (!this.has(key)) return;
+    if (!this.has(key)) {
+      return;
+    }
 
     return this.items[key];
   },
   set(key, value, secondsDefined) {
-    if (this.has(key)) return;
+    if (this.has(key)) {
+      return;
+    }
 
     this.items[key] = value;
 
@@ -91,7 +101,9 @@ export const loadCache = (axios) => {
 
   axios.interceptors.response.use((response) => {
     if (response.config.method === "get") {
-      if (!response.config.headers[cacheControlHeader]) return response;
+      if (!response.config.headers[cacheControlHeader]) {
+        return response;
+      }
 
       const seconds = getCachedSeconds(response);
       const key = getCacheKey(response.config);

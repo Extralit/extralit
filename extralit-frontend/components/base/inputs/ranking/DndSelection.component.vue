@@ -146,8 +146,12 @@ export default {
       );
     },
     rankWithKeyboard(event, questionToMove) {
-      if (this.timer) clearTimeout(this.timer);
-      if (this.isGlobalShortcut(event)) return;
+      if (this.timer) {
+        clearTimeout(this.timer);
+      }
+      if (this.isGlobalShortcut(event)) {
+        return;
+      }
 
       event.stopPropagation();
 

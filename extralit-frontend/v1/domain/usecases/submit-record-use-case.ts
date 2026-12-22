@@ -1,7 +1,7 @@
-import { IEventDispatcher } from "@codescouts/events";
-import { Record } from "../entities/record/Record";
+import type { IEventDispatcher } from "@codescouts/events";
+import type { Record } from "../entities/record/Record";
 import { RecordResponseUpdatedEvent } from "../events/RecordResponseUpdatedEvent";
-import { RecordRepository } from "@/v1/infrastructure/repositories";
+import type { RecordRepository } from "@/v1/infrastructure/repositories";
 
 export class SubmitRecordUseCase {
   constructor(

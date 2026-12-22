@@ -1,6 +1,7 @@
-import { type ComputedRef, computed } from "vue";
+import { computed } from "vue";
+import type { ComputedRef } from "vue";
 import { useUser } from "./useUser";
-import { type RoleService } from "~/v1/domain/services/RoleService";
+import type { RoleService } from "~/v1/domain/services/RoleService";
 
 export const useRole = (): RoleService & {
   isAdminOrOwnerRole: ComputedRef<boolean>;

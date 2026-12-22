@@ -3,7 +3,7 @@
  */
 
 import type { AxiosInstance } from "axios";
-import { TableData } from "../entities/table/TableData";
+import type { TableData } from "../entities/table/TableData";
 import type {
   ImportHistoryResponse,
   DocumentImportAnalysis,
@@ -14,9 +14,9 @@ import type {
 export interface ImportHistoryDetailItem {
   reference: string;
   status: ImportStatus;
-  associated_files: string[];
+  associated_files: Array<string>;
   error_message?: string;
-  validation_errors?: string[];
+  validation_errors?: Array<string>;
   // Dynamic fields from original dataframe (title, authors, year, journal, etc.)
   [key: string]: any;
 }
@@ -41,8 +41,8 @@ export class GetImportHistoryDetailsUseCase {
   /**
    * Process the import history response into detail items
    */
-  processDetailItems(details: ImportHistoryDetailsResponse): ImportHistoryDetailItem[] {
-    const items: ImportHistoryDetailItem[] = [];
+  processDetailItems(details: ImportHistoryDetailsResponse): Array<ImportHistoryDetailItem> {
+    const items: Array<ImportHistoryDetailItem> = [];
 
     // Process each data row from the dataframe
     details.data.data.forEach((row: Record<string, any>) => {
@@ -113,8 +113,10 @@ export class GetImportHistoryDetailsUseCase {
     return summary;
   }
 
-  private formatAuthors(authors: string | string[] | undefined): string {
-    if (!authors) return "Unknown Authors";
+  private formatAuthors(authors: string | Array<string> | undefined): string {
+    if (!authors) {
+      return "Unknown Authors";
+    }
     if (Array.isArray(authors)) {
       return authors.slice(0, 3).join(", ") + (authors.length > 3 ? " et al." : "");
     }

@@ -18,7 +18,7 @@ export default defineNuxtPlugin((nuxtApp) => {
     });
 
     const mountPoint = document.createElement("div");
-    document.body.appendChild(mountPoint);
+    document.body.append(mountPoint);
     app.mount(mountPoint);
 
     instances.set(element, { app, mountPoint });
@@ -26,7 +26,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   const destroy = (element: HTMLElement) => {
     const instance = instances.get(element);
-    if (!instance) return;
+    if (!instance) {
+      return;
+    }
     instance.app.unmount();
     instance.mountPoint.remove();
     instances.delete(element);

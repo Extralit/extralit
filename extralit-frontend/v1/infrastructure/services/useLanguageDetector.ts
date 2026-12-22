@@ -5,7 +5,7 @@ type Locale = { code: string };
 type Context = {
   app: {
     i18n: {
-      locales: Locale[];
+      locales: Array<Locale>;
       setLocale: (locale: string) => void | Promise<void>;
     };
   };
@@ -52,7 +52,7 @@ export const useLanguageChanger = (context: Context) => {
   const { set } = useLocalStorage();
 
   const change = (language: string) => {
-    i18n.setLocale(language);
+    void i18n.setLocale(language);
     document.documentElement.lang = language;
 
     set("language", language);

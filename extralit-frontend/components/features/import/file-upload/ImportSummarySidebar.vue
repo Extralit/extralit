@@ -39,8 +39,8 @@ interface BibliographyData {
 }
 
 interface PdfData {
-  matchedFiles: any[];
-  unmatchedFiles: any[];
+  matchedFiles: Array<any>;
+  unmatchedFiles: Array<any>;
   totalFiles: number;
 }
 

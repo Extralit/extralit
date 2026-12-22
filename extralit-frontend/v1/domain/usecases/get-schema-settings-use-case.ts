@@ -1,16 +1,16 @@
-import { Schema } from "../entities/schema/Schema";
-import { SchemaVersion } from "../entities/schema/SchemaVersion";
-import { SchemaQuestion } from "../entities/schema/SchemaQuestion";
-import { ColumnMeta } from "../entities/schema/ColumnMeta";
-import { SchemaRepository } from "~/v1/infrastructure/repositories/SchemaRepository";
+import type { Schema } from "../entities/schema/Schema";
+import type { SchemaVersion } from "../entities/schema/SchemaVersion";
+import type { SchemaQuestion } from "../entities/schema/SchemaQuestion";
+import type { ColumnMeta } from "../entities/schema/ColumnMeta";
+import type { SchemaRepository } from "~/v1/infrastructure/repositories/SchemaRepository";
 
 export interface SchemaSettings {
   schema: Schema;
-  versions: SchemaVersion[];
-  questions: SchemaQuestion[];
+  versions: Array<SchemaVersion>;
+  questions: Array<SchemaQuestion>;
   // The current version's column manifest — sourced separately from `Field` rows since the
   // v1 fold moved it off `SchemaVersion` (see SchemaRepository.getColumns).
-  columns: ColumnMeta[];
+  columns: Array<ColumnMeta>;
 }
 
 export class GetSchemaSettingsUseCase {

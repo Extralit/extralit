@@ -7,7 +7,9 @@ export const useResizable = ({ id }: { id: string }) => {
   const getPosition = () => {
     const layout = get("layout");
 
-    if (!layout) return;
+    if (!layout) {
+      return;
+    }
 
     return layout[id];
   };

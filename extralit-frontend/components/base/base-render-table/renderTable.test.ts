@@ -1,12 +1,13 @@
 // @ts-nocheck
-import { flushPromises, shallowMount, Wrapper } from "@vue/test-utils";
+import type { Wrapper } from "@vue/test-utils";
+import { flushPromises, shallowMount } from "@vue/test-utils";
 import RenderTable from "./RenderTable.vue";
 import { TableData } from "~/v1/domain/entities/table/TableData";
 import { DataFrameSchema } from "~/v1/domain/entities/table/Schema";
-import { TabulatorFull as Tabulator, ColumnComponent } from "tabulator-tables";
+import { TabulatorFull as Tabulator } from "tabulator-tables";
 
 // Mock Tabulator, keeping each instance it builds
-const tabulators = vi.hoisted(() => [] as any[]);
+const tabulators = vi.hoisted(() => [] as Array<any>);
 vi.mock("tabulator-tables", async (importOriginal) => {
   const TabulatorFull = vi.fn(function (_element, options) {
     const tabulator = {
@@ -27,12 +28,12 @@ vi.mock("tabulator-tables", async (importOriginal) => {
 interface RenderTableInstance extends Vue {
   tabulator: Tabulator;
   tableJSON: TableData;
-  columns: string[];
+  columns: Array<string>;
   validateTable: (data: any) => boolean;
   clearTable: () => void;
   columnTitleChanged: (column: any) => Promise<void>;
-  columnContextMenu: () => any[];
-  rowContextMenu: () => any[];
+  columnContextMenu: () => Array<any>;
+  rowContextMenu: () => Array<any>;
   addRow: (position: any, data: any) => Promise<any>;
 }
 
@@ -177,7 +178,7 @@ describe("RenderTable", () => {
   });
 
   describe("Read-only tables", () => {
-    const table = (data: any[], fields = [{ name: "col1", type: "string" }]) =>
+    const table = (data: Array<any>, fields = [{ name: "col1", type: "string" }]) =>
       new TableData(data, new DataFrameSchema(fields, [], null, "simple-table"));
     const createReadOnly = (tableJSON: TableData, props = {}) =>
       createWrapper({ tableJSON, editable: false, ...props });

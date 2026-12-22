@@ -11,19 +11,24 @@ export interface FileMetadata {
 }
 
 export class DataFrameSchema {
-  primaryKey: string[];
-  fields: DataFrameField[];
+  primaryKey: Array<string>;
+  fields: Array<DataFrameField>;
   metadata?: FileMetadata;
   schemaName?: string;
 
-  constructor(fields: DataFrameField[] = [], primaryKey: string[] = [], metadata?: FileMetadata, schemaName?: string) {
+  constructor(
+    fields: Array<DataFrameField> = [],
+    primaryKey: Array<string> = [],
+    metadata?: FileMetadata,
+    schemaName?: string
+  ) {
     this.fields = fields;
     this.primaryKey = primaryKey;
     this.metadata = metadata;
     this.schemaName = schemaName;
   }
 
-  get fieldNames(): string[] {
+  get fieldNames(): Array<string> {
     return this.fields.map((f) => f.name);
   }
 

@@ -105,7 +105,9 @@ export default {
   },
   methods: {
     newFiltersChanged() {
-      if (!this.recordCriteria.hasChanges) return;
+      if (!this.recordCriteria.hasChanges) {
+        return;
+      }
       if (!this.recordCriteria.isChangingAutomatically) {
         this.recordCriteria.page.goToFirst();
       }

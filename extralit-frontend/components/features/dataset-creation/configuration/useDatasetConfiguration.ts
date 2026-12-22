@@ -1,9 +1,9 @@
 import { useResolve } from "ts-injecty";
 import { ref } from "vue";
 import { GetFirstRecordFromHub } from "~/v1/domain/usecases/get-first-record-from-hub";
-import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
+import type { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 import { ImportHistoryDatasetBuilder } from "~/v1/domain/entities/import/ImportHistoryDatasetBuilder";
-import { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
 import { MetadataCreation } from "~/v1/domain/entities/hub/MetadataCreation";
 import { FieldType } from "~/v1/domain/entities/field/FieldType";
 
@@ -53,7 +53,7 @@ export const useDatasetConfiguration = () => {
   const createDatasetFromImportHistory = (importData: ImportHistoryDetails | any): DatasetCreation => {
     // Handle both ImportHistoryDetails instance and raw data
     let rawData;
-    let fieldNames: string[] = [];
+    let fieldNames: Array<string> = [];
 
     if (importData.getRawData && typeof importData.getRawData === "function") {
       // It's an ImportHistoryDetails instance
@@ -104,7 +104,7 @@ export const useDatasetConfiguration = () => {
   ) => {
     // Handle both ImportHistoryDetails instance and raw data
     let rawData;
-    let fieldNames: string[] = [];
+    let fieldNames: Array<string> = [];
 
     if (importData.getRawData && typeof importData.getRawData === "function") {
       // It's an ImportHistoryDetails instance
@@ -147,7 +147,7 @@ export const useDatasetConfiguration = () => {
   const getSuggestedFieldMappings = (importData: ImportHistoryDetails | any) => {
     // Handle both ImportHistoryDetails instance and raw data
     let rawData;
-    let fieldNames: string[] = [];
+    let fieldNames: Array<string> = [];
 
     if (importData.getRawData && typeof importData.getRawData === "function") {
       // It's an ImportHistoryDetails instance

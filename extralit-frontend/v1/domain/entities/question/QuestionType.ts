@@ -1,4 +1,4 @@
-const availableQuestionTypes = [
+const availableQuestionTypes = new Set([
   "label_selection",
   "multi_label_selection",
   "ranking",
@@ -6,7 +6,7 @@ const availableQuestionTypes = [
   "span",
   "table",
   "rating",
-];
+]);
 
 export type QuestionTypes =
   | "label_selection"
@@ -27,7 +27,7 @@ export class QuestionType extends String {
   }
 
   public static from(value: string): QuestionType | null {
-    if (availableQuestionTypes.includes(value)) {
+    if (availableQuestionTypes.has(value)) {
       return new QuestionType(value);
     }
 

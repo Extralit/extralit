@@ -4,7 +4,7 @@ import { useDatasetViewModel } from "./useDatasetViewModel";
 import { GetDatasetSettingsUseCase } from "~/v1/domain/usecases/dataset-setting/get-dataset-settings-use-case";
 import { useDatasetSetting } from "~/v1/infrastructure/storage/DatasetSettingStorage";
 import { useBeforeUnload, useRole, useRoutes, useTranslate } from "@/v1/infrastructure/services";
-import { DatasetSetting } from "~/v1/domain/entities/dataset/DatasetSetting";
+import type { DatasetSetting } from "~/v1/domain/entities/dataset/DatasetSetting";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
 
 interface Tab {
@@ -25,24 +25,26 @@ export const useDatasetSettingViewModel = () => {
 
   const getDatasetSetting = useResolve(GetDatasetSettingsUseCase);
 
-  const tabs = ref<Tab[]>([]);
+  const tabs = ref<Array<Tab>>([]);
 
   const configureTabs = (datasetSettings: DatasetSetting) => {
-    tabs.value.push({
-      id: "general",
-      name: t("general"),
-      component: "SettingsInfo",
-    });
-    tabs.value.push({
-      id: "fields",
-      name: t("fields"),
-      component: "SettingsFields",
-    });
-    tabs.value.push({
-      id: "questions",
-      name: t("questions"),
-      component: "SettingsQuestions",
-    });
+    tabs.value.push(
+      {
+        id: "general",
+        name: t("general"),
+        component: "SettingsInfo",
+      },
+      {
+        id: "fields",
+        name: t("fields"),
+        component: "SettingsFields",
+      },
+      {
+        id: "questions",
+        name: t("questions"),
+        component: "SettingsQuestions",
+      }
+    );
 
     if (datasetSettings.hasMetadataProperties) {
       tabs.value.push({
@@ -105,11 +107,21 @@ export const useDatasetSettingViewModel = () => {
   };
 
   const goToTabWithModification = () => {
-    if (datasetSetting.isDatasetModified) return goToTab("general");
-    if (datasetSetting.isFieldsModified) return goToTab("fields");
-    if (datasetSetting.isQuestionsModified) return goToTab("questions");
-    if (datasetSetting.isMetadataPropertiesModified) return goToTab("metadata");
-    if (datasetSetting.isVectorsModified) return goToTab("vector");
+    if (datasetSetting.isDatasetModified) {
+      return goToTab("general");
+    }
+    if (datasetSetting.isFieldsModified) {
+      return goToTab("fields");
+    }
+    if (datasetSetting.isQuestionsModified) {
+      return goToTab("questions");
+    }
+    if (datasetSetting.isMetadataPropertiesModified) {
+      return goToTab("metadata");
+    }
+    if (datasetSetting.isVectorsModified) {
+      return goToTab("vector");
+    }
   };
 
   const goToOutside = (next) => {
@@ -132,7 +144,7 @@ export const useDatasetSettingViewModel = () => {
   };
 
   onBeforeMount(() => {
-    loadDatasetSetting();
+    void loadDatasetSetting();
   });
 
   onBeforeUnmount(() => {
@@ -142,7 +154,9 @@ export const useDatasetSettingViewModel = () => {
   watch(
     () => datasetSetting.isModified,
     (isModified) => {
-      if (isModified) return beforeUnload.confirm();
+      if (isModified) {
+        return beforeUnload.confirm();
+      }
 
       beforeUnload.destroy();
     }

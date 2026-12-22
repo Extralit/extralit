@@ -1,6 +1,6 @@
-import { Workspace } from "../entities/workspace/Workspace";
+import type { Workspace } from "../entities/workspace/Workspace";
 
 export interface IWorkspaceStorage {
-  saveWorkspaces(workspaces: Workspace[]): void;
+  saveWorkspaces(workspaces: Array<Workspace>): void;
   saveSelectedWorkspace(workspace: Workspace | null): void;
 }

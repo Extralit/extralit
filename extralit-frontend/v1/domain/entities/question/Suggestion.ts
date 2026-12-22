@@ -1,11 +1,5 @@
-import {
-  type Answer,
-  type AnswerCombinations,
-  type RankingAnswer,
-  type SpanAnswer,
-  type TableAnswer,
-} from "../IAnswer";
-import { QuestionType } from "./QuestionType";
+import type { Answer, AnswerCombinations, RankingAnswer, SpanAnswer, TableAnswer } from "../IAnswer";
+import type { QuestionType } from "./QuestionType";
 
 type AnswerValue = string | number | RankingAnswer | SpanAnswer | TableAnswer;
 
@@ -41,7 +35,7 @@ export class Suggestion implements Answer {
     public readonly questionId: string,
     private readonly questionType: QuestionType,
     private readonly suggestedAnswer: AnswerCombinations,
-    private readonly score: number | number[],
+    private readonly score: number | Array<number>,
     private readonly agent: string,
     public readonly type?: string,
     public readonly insertedAt?: Date,
@@ -69,7 +63,7 @@ export class Suggestion implements Answer {
     }
 
     if (this.questionType.isMultiLabelType) {
-      const multiLabel = this.value as string[];
+      const multiLabel = this.value as Array<string>;
       const answerValue = answer as string;
 
       if (multiLabel.includes(answerValue)) {
@@ -81,7 +75,7 @@ export class Suggestion implements Answer {
 
     if (this.questionType.isSpanType) {
       const span = answer as SpanAnswer;
-      const suggestions = this.value as SpanAnswer[];
+      const suggestions = this.value as Array<SpanAnswer>;
 
       const spanSuggested = suggestions.find(
         (s) => s.label === span.label && s.start === span.start && s.end === span.end
@@ -95,7 +89,7 @@ export class Suggestion implements Answer {
     }
 
     if (this.questionType.isRankingType) {
-      const suggestedRanking = this.value as RankingAnswer[];
+      const suggestedRanking = this.value as Array<RankingAnswer>;
       const ranking = answer as RankingAnswer;
 
       const rankingSuggested = suggestedRanking.find((s) => s.value === ranking.value);

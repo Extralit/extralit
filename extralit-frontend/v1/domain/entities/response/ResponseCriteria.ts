@@ -1,12 +1,14 @@
 import { Criteria } from "../common/Criteria";
-import { type RangeValue, type ValuesOption } from "../common/Filter";
-import { type ResponseSearch } from "./ResponseFilter";
+import type { RangeValue, ValuesOption } from "../common/Filter";
+import type { ResponseSearch } from "./ResponseFilter";
 
 export class ResponseCriteria extends Criteria {
-  public value: ResponseSearch[] = [];
+  public value: Array<ResponseSearch> = [];
 
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     urlParams.split("~").forEach((response) => {
       const [name, ...rest] = response.split(".");
@@ -67,7 +69,9 @@ export class ResponseCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     return this.value
       .map((response) => {
@@ -83,7 +87,7 @@ export class ResponseCriteria extends Criteria {
           return `${response.name}.operator.${valuesOption.operator}.values.${valuesOption.values.join(".")}`;
         }
 
-        const values = response.value as string[];
+        const values = response.value as Array<string>;
 
         return `${response.name}.${values.join(".")}`;
       })
@@ -91,7 +95,9 @@ export class ResponseCriteria extends Criteria {
   }
 
   get or() {
-    if (!this.isCompleted) return [];
+    if (!this.isCompleted) {
+      return [];
+    }
 
     const orResponses = this.value.filter((s) => {
       const { operator } = s.value as ValuesOption;
@@ -117,7 +123,9 @@ export class ResponseCriteria extends Criteria {
   }
 
   get and() {
-    if (!this.isCompleted) return [];
+    if (!this.isCompleted) {
+      return [];
+    }
 
     const andResponses = this.value.filter((s) => {
       const { operator } = s.value as ValuesOption;

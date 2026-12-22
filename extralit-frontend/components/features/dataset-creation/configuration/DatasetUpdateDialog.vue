@@ -194,7 +194,9 @@ export default {
       }
     },
     async loadCompatibleDatasetsForWorkspace() {
-      if (!this.selectedWorkspace || !this.columnNames || !this.columnNames.length) return;
+      if (!this.selectedWorkspace || !this.columnNames || !this.columnNames.length) {
+        return;
+      }
 
       await this.loadCompatibleDatasets(this.columnNames, this.selectedWorkspace.id);
     },

@@ -93,10 +93,10 @@
 </template>
 
 <script lang="ts">
-import { type PropType } from "vue";
+import type { PropType } from "vue";
 import { useDatasetConfiguration } from "./useDatasetConfiguration";
 import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
-import { type DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
+import type { DatasetCreation } from "~/v1/domain/entities/hub/DatasetCreation";
 
 export default {
   props: {

@@ -1,6 +1,6 @@
-import { Schema } from "../entities/schema/Schema";
-import { SchemaRepository } from "~/v1/infrastructure/repositories/SchemaRepository";
-import { type useSchemas } from "~/v1/infrastructure/storage/SchemasStorage";
+import type { Schema } from "../entities/schema/Schema";
+import type { SchemaRepository } from "~/v1/infrastructure/repositories/SchemaRepository";
+import type { useSchemas } from "~/v1/infrastructure/storage/SchemasStorage";
 
 export class GetSchemasUseCase {
   constructor(
@@ -10,7 +10,7 @@ export class GetSchemasUseCase {
     private readonly schemasStorage: ReturnType<typeof useSchemas>
   ) {}
 
-  async execute(workspaceId: string): Promise<Schema[]> {
+  async execute(workspaceId: string): Promise<Array<Schema>> {
     const schemas = await this.schemaRepository.getSchemas(workspaceId);
     this.schemasStorage.saveSchemas(schemas);
     return schemas;

@@ -1,6 +1,6 @@
 import { useResolve } from "ts-injecty";
 import { onBeforeMount, ref } from "vue";
-import { Question } from "~/v1/domain/entities/question/Question";
+import type { Question } from "~/v1/domain/entities/question/Question";
 import { SuggestionFilterList } from "~/v1/domain/entities/suggestion/SuggestionFilter";
 import { GetDatasetSuggestionsAgentsUseCase } from "~/v1/domain/usecases/get-dataset-suggestions-agents-use-case";
 import { useDebounce } from "~/v1/infrastructure/services";
@@ -9,7 +9,7 @@ export const useSuggestionFilterViewModel = ({
   datasetQuestions,
   datasetId,
 }: {
-  datasetQuestions: Question[];
+  datasetQuestions: Array<Question>;
   datasetId: string;
 }) => {
   const debounce = useDebounce(500);
@@ -18,7 +18,7 @@ export const useSuggestionFilterViewModel = ({
   const suggestionFilters = ref<SuggestionFilterList>(new SuggestionFilterList(datasetQuestions));
 
   const loadFilterInformation = () => {
-    getAgentsUseCase.execute(datasetId).then((agents) => {
+    void getAgentsUseCase.execute(datasetId).then((agents) => {
       suggestionFilters.value.addAgents(agents);
     });
   };

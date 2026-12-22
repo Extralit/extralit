@@ -1,5 +1,5 @@
 const removeElement = (el) => {
-  if (typeof el.remove !== "undefined") {
+  if (el.remove !== undefined) {
     el.remove();
   } else {
     el.parentNode.removeChild(el);

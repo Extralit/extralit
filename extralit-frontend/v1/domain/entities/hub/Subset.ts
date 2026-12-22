@@ -1,26 +1,27 @@
-import { type QuestionPrototype } from "../question/QuestionSetting";
-import { type Feature } from "./DatasetCreationBuilder";
+import type { QuestionPrototype } from "../question/QuestionSetting";
+import type { Feature } from "./DatasetCreationBuilder";
 import { FieldCreation } from "./FieldCreation";
-import { type MetadataTypes, MetadataCreation } from "./MetadataCreation";
+import { MetadataCreation } from "./MetadataCreation";
+import type { MetadataTypes } from "./MetadataCreation";
 import { QuestionCreation } from "./QuestionCreation";
 
 type Structure = {
   name: string;
-  options?: string[];
+  options?: Array<string>;
   role?: string;
   content?: string;
-  structure?: Structure[];
+  structure?: Array<Structure>;
   kindObject?: "Value" | "Image" | "ClassLabel" | "Sequence";
   type?: "string" | "boolean" | "float32" | MetadataTypes;
   feature?: Feature;
 };
 
 export class Subset {
-  public readonly fields: FieldCreation[] = [];
-  public readonly questions: QuestionCreation[] = [];
-  public readonly metadata: MetadataCreation[] = [];
-  private readonly structures: Structure[] = [];
-  private readonly splits: any[];
+  public readonly fields: Array<FieldCreation> = [];
+  public readonly questions: Array<QuestionCreation> = [];
+  public readonly metadata: Array<MetadataCreation> = [];
+  private readonly structures: Array<Structure> = [];
+  private readonly splits: Array<any>;
   public selectedSplit: any;
 
   constructor(
@@ -71,11 +72,17 @@ export class Subset {
     }
 
     for (const structure of this.structures) {
-      if (this.tryToCreateFields(structure)) continue;
+      if (this.tryToCreateFields(structure)) {
+        continue;
+      }
 
-      if (this.tryToCreateQuestion(structure)) continue;
+      if (this.tryToCreateQuestion(structure)) {
+        continue;
+      }
 
-      if (this.tryToCreateMetadata(structure)) continue;
+      if (this.tryToCreateMetadata(structure)) {
+        continue;
+      }
 
       this.createNoMappedFields(structure);
     }
@@ -144,11 +151,16 @@ export class Subset {
 
   private tryToCreateFields(structure: Structure) {
     const getFieldType = (structure: Structure) => {
-      if (structure.kindObject === "Value" && structure.type === "string") return "text";
+      if (structure.kindObject === "Value" && structure.type === "string") {
+        return "text";
+      }
 
-      if (structure.kindObject === "Image") return "image";
-      if (structure.structure?.length > 0 && structure.structure[0].content && structure.structure[0].role)
+      if (structure.kindObject === "Image") {
+        return "image";
+      }
+      if (structure.structure?.length > 0 && structure.structure[0].content && structure.structure[0].role) {
         return "chat";
+      }
     };
 
     const field = FieldCreation.from(structure.name, getFieldType(structure), structure.type);

@@ -1,6 +1,6 @@
 import { Workspace } from "../entities/workspace/Workspace";
-import { type IWorkspaceStorage } from "../services/IWorkspaceStorage";
-import { WorkspaceRepository } from "~/v1/infrastructure/repositories/WorkspaceRepository";
+import type { IWorkspaceStorage } from "../services/IWorkspaceStorage";
+import type { WorkspaceRepository } from "~/v1/infrastructure/repositories/WorkspaceRepository";
 
 export class GetWorkspacesUseCase {
   constructor(
@@ -8,7 +8,7 @@ export class GetWorkspacesUseCase {
     private workspaceStorage: IWorkspaceStorage
   ) {}
 
-  async execute(): Promise<Workspace[]> {
+  async execute(): Promise<Array<Workspace>> {
     try {
       const backendWorkspaces = await this.workspaceRepository.getWorkspaces();
       const workspaces = backendWorkspaces.map((w) => new Workspace(w.id, w.name));
@@ -37,11 +37,11 @@ export class GetWorkspacesUseCase {
       }
 
       // Re-throw error if no cached data is available
-      throw new Error("Failed to fetch workspaces and no cached data available");
+      throw new Error("Failed to fetch workspaces and no cached data available", { cause: error });
     }
   }
 
-  async executeWithRetry(maxRetries = 3, retryDelay = 1000): Promise<Workspace[]> {
+  async executeWithRetry(maxRetries = 3, retryDelay = 1000): Promise<Array<Workspace>> {
     try {
       const backendWorkspaces = await this.workspaceRepository.getWorkspacesWithRetry(maxRetries, retryDelay);
       const workspaces = backendWorkspaces.map((w) => new Workspace(w.id, w.name));
@@ -70,7 +70,7 @@ export class GetWorkspacesUseCase {
       }
 
       // Re-throw error if no cached data is available
-      throw new Error("Failed to fetch workspaces with retry and no cached data available");
+      throw new Error("Failed to fetch workspaces with retry and no cached data available", { cause: error });
     }
   }
 }

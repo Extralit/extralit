@@ -39,8 +39,8 @@ export default {
       return this.categories.filter((cat) => cat.title.toLowerCase().includes(this.searchText.toLowerCase()));
     },
     filteredGroups() {
-      const groups = this.categoriesFilteredBySearchText.map((cat) => cat.group);
-      return this.groups.filter((group) => groups.includes(group));
+      const groups = new Set(this.categoriesFilteredBySearchText.map((cat) => cat.group));
+      return this.groups.filter((group) => groups.has(group));
     },
   },
   methods: {

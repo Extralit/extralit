@@ -90,8 +90,8 @@ import {
   RangeComponent,
   RowComponent,
   TabulatorFull as Tabulator,
-  type Options,
 } from "tabulator-tables";
+import type { Options } from "tabulator-tables";
 import "tabulator-tables/dist/css/tabulator.min.css";
 import {
   cellTooltip,
@@ -105,9 +105,10 @@ import { getColumnValidators } from "./validatorUtils";
 import { useReferenceTablesViewModel } from "./useReferenceTablesViewModel";
 import { useSchemaTableViewModel } from "./useSchemaTableViewModel";
 import { useLLMExtractionViewModel } from "./useLLMExtractionViewModel";
-import { type Data, type ReferenceValues, TableData } from "@/v1/domain/entities/table/TableData";
-import { type DataFrameField } from "@/v1/domain/entities/table/Schema";
-import { type Validators } from "@/v1/domain/entities/table/Validation";
+import { TableData } from "@/v1/domain/entities/table/TableData";
+import type { Data, ReferenceValues } from "@/v1/domain/entities/table/TableData";
+import type { DataFrameField } from "@/v1/domain/entities/table/Schema";
+import type { Validators } from "@/v1/domain/entities/table/Validation";
 import { Question } from "@/v1/domain/entities/question/Question";
 
 export default {
@@ -125,7 +126,7 @@ export default {
       default: false,
     },
     questions: {
-      type: Array as () => Question[],
+      type: Array as () => Array<Question>,
       default: () => [],
     },
     // Fetch the validation schema named by the table's schema; off for tables that bring their own
@@ -160,7 +161,9 @@ export default {
       handler(newTableJSON: TableData, oldTableJSON: TableData) {
         if (!this.editable) {
           // A read-only table gets new rows or columns as a new tableJSON
-          if (newTableJSON !== oldTableJSON) this.loadTableJSON(oldTableJSON);
+          if (newTableJSON !== oldTableJSON) {
+            this.loadTableJSON(oldTableJSON);
+          }
           return;
         }
         if (newTableJSON?.schema?.schemaName && newTableJSON?.validation?.name) {
@@ -182,7 +185,9 @@ export default {
     validation: {
       handler(newValidation, oldValidation) {
         if (this.isLoaded) {
-          if (this.editable) console.warn("Changes validation", this.tableJSON.schema.schemaName);
+          if (this.editable) {
+            console.warn("Changes validation", this.tableJSON.schema.schemaName);
+          }
           this.tabulator?.setColumns(this.columnsConfig);
           this.validateTable();
         }
@@ -222,7 +227,9 @@ export default {
       );
     },
     columnsConfig() {
-      if (!this.tableJSON?.schema) return [];
+      if (!this.tableJSON?.schema) {
+        return [];
+      }
 
       var configs = this.tableJSON.schema.fields.map((column: DataFrameField) => {
         const commonConfig = this.generateColumnConfig(column.name);
@@ -265,7 +272,7 @@ export default {
       return {
         groupBy: this.groupbyColumns,
         groupToggleElement: "arrow",
-        groupHeader: (...args: any[]) =>
+        groupHeader: (...args: Array<any>) =>
           // @ts-ignore tabulator groupHeader is loosely typed; spread precedes positional args (TS2556)
           groupHeader(...args, this.referenceValues, [...this.refColumns, ...this.indexColumns]),
         groupUpdateOnCellEdit: true,
@@ -327,10 +334,14 @@ export default {
     referenceValues() {
       // First get the metadata.reference from the current table by checking the first row's _ref columns,
       // then use refValues to find the matching tables from other records and get the dict of reference values to rows
-      if (!this.refColumns) return null;
+      if (!this.refColumns) {
+        return null;
+      }
 
       const reference = this.tableJSON?.reference;
-      if (!reference) return null;
+      if (!reference) {
+        return null;
+      }
       let recordTables = this.getTableDataFromRecords((record: any) => record?.metadata?.reference == reference);
       const refToRowDict = this.findMatchingRefValues(this.refColumns, recordTables);
 
@@ -430,7 +441,7 @@ export default {
       const hide = !this.showRefColumns && this.isIndexRefColumn(field);
       const commonConfig = {
         title: field,
-        field: field,
+        field,
         visible: !hide,
         width: this.isIndexRefColumn(field) ? 50 : undefined,
         validator: this.columnValidators[field],
@@ -450,7 +461,9 @@ export default {
       return commonConfig;
     },
     generateColumnEditableConfig(field: string) {
-      if (!this.editable) return {};
+      if (!this.editable) {
+        return {};
+      }
 
       // Default editable config for a column
       let config = {
@@ -475,7 +488,9 @@ export default {
       return config;
     },
     validateTable(options: { scrollToError?: boolean; saveData?: boolean } = {}): boolean {
-      if (!this.isLoaded) return true;
+      if (!this.isLoaded) {
+        return true;
+      }
       var validErrors = this.tabulator.validate();
 
       const isValid = validErrors === true;
@@ -501,7 +516,9 @@ export default {
       return isValid;
     },
     async loadTableJSON(previous: TableData) {
-      if (!this.isLoaded) return; // tableBuilt loads the current tableJSON
+      if (!this.isLoaded) {
+        return;
+      } // tableBuilt loads the current tableJSON
 
       if (!isEqual(this.tableJSON.schema?.fields, previous?.schema?.fields)) {
         this.tabulator.setColumns(this.columnsConfig);
@@ -515,7 +532,7 @@ export default {
       this.showRefColumns = !this.showRefColumns;
       this.tabulator?.setColumns(this.columnsConfig);
     },
-    columnMoved(column: ColumnComponent, columns: ColumnComponent[]) {
+    columnMoved(column: ColumnComponent, columns: Array<ColumnComponent>) {
       this.tableJSON.schema.fields.sort((a, b) => {
         const aIndex = columns.findIndex((col) => col.getField() === a.name);
         const bIndex = columns.findIndex((col) => col.getField() === b.name);
@@ -549,7 +566,9 @@ export default {
       const addedRow: RowComponent = await this.tabulator.addRow(rowData, false, selectedRow);
       this.updateTableJsonData();
       this.validateTable();
-      if (!this.showRefColumns) this.toggleShowRefColumns();
+      if (!this.showRefColumns) {
+        this.toggleShowRefColumns();
+      }
       return addedRow;
       // const rowPos: number | boolean = selectedRow.getPosition()
       // if (typeof rowPos != 'number' || rowPos < 0 || rowPos > this.tableJSON.data.length) return
@@ -609,7 +628,9 @@ export default {
     columnTitleChanged(column: ColumnComponent) {
       const newFieldName = column.getDefinition().title.replace(".", " ");
       const oldFieldName = column.getDefinition().field;
-      if (!newFieldName?.length || newFieldName == oldFieldName) return;
+      if (!newFieldName?.length || newFieldName == oldFieldName) {
+        return;
+      }
       if (this.columns.includes(newFieldName)) {
         setTimeout(() => {
           this.$notification.notify({
@@ -680,7 +701,9 @@ export default {
       const selectedIndices = Object.keys(rangeData);
 
       selectedIndices.forEach((index: string, i: number) => {
-        if (!updateRowsData || !updateRowsData[i]) return;
+        if (!updateRowsData || !updateRowsData[i]) {
+          return;
+        }
         const predictedRow = updateRowsData[i];
 
         const dataUpdate: Record<string, any> = Object.keys(predictedRow)
@@ -703,7 +726,7 @@ export default {
           }, {});
 
         if (dataUpdate) {
-          this.tabulator.updateData([{ _id: index, ...dataUpdate }]).catch(function (error) {
+          this.tabulator.updateData([{ _id: index, ...dataUpdate }]).catch((error) => {
             throw new Error(
               `Failed to update data: ${error.message} \n${JSON.stringify({ _id: index, ...dataUpdate })}`
             );
@@ -717,7 +740,7 @@ export default {
     columnContextMenu() {
       let menu = [
         {
-          label: function (column: ColumnComponent) {
+          label(column: ColumnComponent) {
             return !column.getDefinition().frozen ? "Freeze column" : "Unfreeze column";
           },
           action: (e, column) => {
@@ -748,20 +771,24 @@ export default {
         {
           label: "Rename column",
           disabled: !this.editable,
-          action: function (e, column: ColumnComponent) {
-            if (column.getDefinition().frozen) return;
+          action(e, column: ColumnComponent) {
+            if (column.getDefinition().frozen) {
+              return;
+            }
 
             // @ts-ignore
             column.updateDefinition({
               editableTitle: !column.getDefinition().editableTitle,
               // @ts-ignore
-              headerMenu: function (e, column: ColumnComponent) {
+              headerMenu(e, column: ColumnComponent) {
                 return column.getDefinition().editableTitle
                   ? [
                       {
                         label: "Accept",
                         action: (e, column: ColumnComponent) => {
-                          if (column.getDefinition().frozen) return;
+                          if (column.getDefinition().frozen) {
+                            return;
+                          }
                           // @ts-ignore
                           column.updateDefinition({
                             editableTitle: !column.getDefinition().editableTitle,
@@ -827,10 +854,10 @@ export default {
           label: "Duplicate row(s)",
           disabled: !this.editable,
           action: (e, row: RowComponent) => {
-            const duplicateRows: RowComponent[] = this.tabulator.getRanges()[0]?.getRows();
+            const duplicateRows: Array<RowComponent> = this.tabulator.getRanges()[0]?.getRows();
             if (duplicateRows?.length > 0) {
               // A range of rows is selected
-              var lastRowInSelection = duplicateRows[duplicateRows.length - 1];
+              var lastRowInSelection = duplicateRows.at(-1);
 
               duplicateRows.reverse().forEach((row: RowComponent) => {
                 const newRowData = { ...row.getData() };
@@ -873,7 +900,9 @@ export default {
   },
 
   mounted() {
-    if (!this.tableJSON?.schema) return;
+    if (!this.tableJSON?.schema) {
+      return;
+    }
     const builtData = this.tableJSON.data || [];
 
     try {
@@ -895,14 +924,14 @@ export default {
 
             const p = document.createElement("p");
             p.textContent = "No data available";
-            div.appendChild(p);
+            div.append(p);
 
             if (this.referenceValues) {
               const button = document.createElement("button");
               button.textContent = "Generate empty rows for every reference";
               // button.style.display = 'inline';
               button.addEventListener("click", this.addEmptyReferenceRows);
-              div.appendChild(button);
+              div.append(button);
             }
 
             return div;
@@ -937,7 +966,7 @@ export default {
             maxInitialWidth: 350,
             tooltip: cellTooltip,
             // @ts-ignore
-            headerTooltip: (...args: any[]) => headerTooltip(...args, this.validation, this.columnValidators),
+            headerTooltip: (...args: Array<any>) => headerTooltip(...args, this.validation, this.columnValidators),
             headerWordWrap: true,
             headerContextMenu: this.columnContextMenu,
             editorEmptyValue: "NA",
@@ -1014,7 +1043,7 @@ export default {
           this.validateTable();
         });
 
-        this.tabulator.on("validationFailed", function (cell: CellComponent, value, validators: Validators) {
+        this.tabulator.on("validationFailed", (cell: CellComponent, value, validators: Validators) => {
           if (value === "NA") {
             cell.clearValidation();
           }
@@ -1035,7 +1064,7 @@ export default {
     } catch (error) {
       const message = `Failed to load table: ${error}`;
       this.$notification.notify({
-        message: message,
+        message,
         type: "danger",
         onClick: () => {
           this.$notification.clear();

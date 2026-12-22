@@ -1,7 +1,9 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
 
-import { type BackendExtractionRequest, type BackendExtractionResponse } from "~/v1/domain/entities/table/Extraction";
-import { type Data, TableData, type ReferenceValues } from "../entities/table/TableData";
+import type { BackendExtractionRequest, BackendExtractionResponse } from "~/v1/domain/entities/table/Extraction";
+import type { TableData } from "../entities/table/TableData";
+import type { Data, ReferenceValues } from "../entities/table/TableData";
 
 const LLM_EXTRACTION_API_ERRORS = {
   ERROR_FETCHING_LLM_EXTRACTION: "ERROR_FETCHING_LLM_EXTRACTION",
@@ -34,7 +36,7 @@ export class GetLLMExtractionUseCase {
       );
       const params = { workspace: workspaceName };
 
-      const { data } = await this.axios.post<TableData>(`/v1/models/extraction`, json, { params: params });
+      const { data } = await this.axios.post<TableData>(`/v1/models/extraction`, json, { params });
 
       return data;
     } catch (error) {
@@ -50,10 +52,10 @@ export class GetLLMExtractionUseCase {
         errorMessage = error.response;
       }
 
-      throw {
-        response: LLM_EXTRACTION_API_ERRORS.ERROR_FETCHING_LLM_EXTRACTION,
+      throw new ApiError(LLM_EXTRACTION_API_ERRORS.ERROR_FETCHING_LLM_EXTRACTION, {
         message: errorMessage,
-      };
+        cause: error,
+      });
     }
   }
 

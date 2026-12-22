@@ -17,21 +17,21 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
  * returns a promise, or vice versa) fails typecheck here rather than only in production.
  */
 
-const initServerSpy = vi.fn<(...args: unknown[]) => void>();
-const initClientSpy = vi.fn<(...args: unknown[]) => Promise<void>>();
+const initServerSpy = vi.fn<(...args: Array<unknown>) => void>();
+const initClientSpy = vi.fn<(...args: Array<unknown>) => Promise<void>>();
 const workerSpy = vi.fn();
 
 vi.mock("@perspective-dev/client", () => {
   const mod = {
-    init_server: (...args: unknown[]) => initServerSpy(...args),
-    worker: (...args: unknown[]) => workerSpy(...args),
+    init_server: (...args: Array<unknown>) => initServerSpy(...args),
+    worker: (...args: Array<unknown>) => workerSpy(...args),
   } satisfies Partial<typeof import("@perspective-dev/client")>;
   return { default: mod };
 });
 
 vi.mock("@perspective-dev/viewer", () => {
   const mod = {
-    init_client: (...args: unknown[]) => initClientSpy(...args),
+    init_client: (...args: Array<unknown>) => initClientSpy(...args),
   } satisfies Partial<typeof import("@perspective-dev/viewer")>;
   return { default: mod };
 });
