@@ -1,11 +1,6 @@
 import warnings
-from typing import Optional, Union
+from typing import Optional, Self, Union
 from uuid import UUID, uuid4
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
 
 from extralit._api import DatasetsAPI
 from extralit._exceptions import ForbiddenError, NotFoundError, SettingsError

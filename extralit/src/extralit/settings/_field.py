@@ -1,6 +1,6 @@
 import os
 from abc import ABC
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Optional, Self, Union
 
 import requests
 
@@ -17,11 +17,6 @@ from extralit._models import (
     TextFieldSettings,
 )
 from extralit.settings._common import SettingsPropertyBase
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
 
 if TYPE_CHECKING:
     from extralit.datasets import Dataset
