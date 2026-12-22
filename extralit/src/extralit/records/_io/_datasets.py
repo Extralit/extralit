@@ -113,8 +113,6 @@ def _uncast_uris_as_images(hf_dataset: "HFDataset", columns: list[str]) -> "HFDa
         HFDataset: The Hugging Face dataset with image features cast as PIL images.
     """
 
-    casted_hf_dataset = hf_dataset
-
     for column in columns:
         features = hf_dataset.features.copy()
         features[column] = datasets.Image()  # type: ignore
@@ -133,9 +131,10 @@ def _uncast_uris_as_images(hf_dataset: "HFDataset", columns: list[str]) -> "HFDa
                 f"Image file not found for column {column}. Image will be persisted as string (URL, path, or base64).",
                 stacklevel=2,
             )
-            casted_hf_dataset = hf_dataset
+            continue
+        hf_dataset = casted_hf_dataset
 
-    return casted_hf_dataset
+    return hf_dataset
 
 
 def _uncast_label_questions_as_classlabels(hf_dataset: "HFDataset", columns: list[str]) -> "HFDataset":

@@ -1,10 +1,19 @@
 from uuid import uuid4
 
-from datasets import Features, Sequence, Value, load_dataset
+import pytest
+from datasets import Dataset, Features, Image, Sequence, Value, load_dataset
+from PIL import Image as PILImage
 
 import extralit as ex
-from extralit.records._io import HFDatasetsIO
+from extralit.records._io import HFDatasetsIO, _datasets
 from extralit.records._mapping import IngestedRecordMapper
+
+
+@pytest.fixture
+def image_path(tmp_path) -> str:
+    path = tmp_path / "image.png"
+    PILImage.new("RGB", (2, 2)).save(path)
+    return str(path)
 
 
 class TestHFDatasetsIO:
@@ -130,3 +139,25 @@ class TestHFDatasetsIO:
                 "id": "ed0bdzj",
             },
         ]
+
+    def test_uncast_images_casts_every_image_column(self, image_path: str):
+        columns = ["a", "b", "c"]
+
+        ds = _datasets._uncast_uris_as_images(Dataset.from_dict({c: [image_path] for c in columns}), columns)
+
+        assert all(isinstance(feature, Image) for feature in ds.features.values())
+        assert [ds[0][column].size for column in columns] == [(2, 2)] * 3
+
+    @pytest.mark.parametrize("missing", ["a", "b", "c"])
+    def test_uncast_images_keeps_only_the_column_with_a_missing_file_as_string(
+        self, monkeypatch, image_path: str, missing: str
+    ):
+        # Leaves paths to `datasets`, as already happens for URLs, so a missing one fails without network access.
+        monkeypatch.setattr(_datasets, "uncast_image", lambda path: path)
+        values = {column: ["missing.png" if column == missing else image_path] for column in ("a", "b", "c")}
+
+        with pytest.warns(UserWarning, match=f"Image file not found for column {missing}"):
+            ds = _datasets._uncast_uris_as_images(Dataset.from_dict(values), list(values))
+
+        assert {name for name, feature in ds.features.items() if not isinstance(feature, Image)} == {missing}
+        assert ds[0][missing] == "missing.png"

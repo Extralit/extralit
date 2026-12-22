@@ -22,6 +22,7 @@ These are the section headers that we use:
 ### Fixed
 - Fixed single document uploads via CLI (`extralit documents add`) to start PDF workflow.
 - Fixed `extralit workspaces add-user`, which always failed with an `ImportError`. Its `--role` option is removed: a role belongs to the user, not to a workspace.
+- Fixed exporting records with two or more image fields to a Hugging Face dataset: only the last field was cast to `Image`, and a missing file in it left every field as a string.
 
 ### Removed
 - Dropped support for Python 3.9, 3.10 and 3.11.0–3.11.4; the SDK now requires Python 3.11.5 or later.
