@@ -1,7 +1,7 @@
 <template>
   <div class="badge">
-    <p v-if="!clickable" v-html="text" />
-    <BaseButton @click="onClick" v-else class="--clickable">{{ text }}</BaseButton>
+    <p v-if="!clickable" v-text="text" />
+    <BaseButton v-else class="--clickable" @click="onClick">{{ text }}</BaseButton>
   </div>
 </template>
 

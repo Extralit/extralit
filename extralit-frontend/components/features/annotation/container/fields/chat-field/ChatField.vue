@@ -1,5 +1,5 @@
 <template>
-  <div class="chat" :key="title">
+  <div :key="title" class="chat">
     <span class="chat__title" v-text="title" />
     <div
       :id="`fields-content-${id}`"
@@ -14,12 +14,12 @@
           ]"
         >
           <span
-            class="chat__role"
             v-if="role !== content[index - 1]?.role"
-            v-text="role"
+            class="chat__role"
             :style="{
               color: getColorForRole(role),
             }"
+            v-text="role"
           />
 
           <div
@@ -29,7 +29,7 @@
             }"
           >
             <MarkdownRenderer v-if="useMarkdown" :markdown="text" />
-            <span v-else v-html="text" />
+            <span v-else v-text="text" />
           </div>
         </span>
       </div>
@@ -64,6 +64,9 @@ export default {
       default: false,
     },
   },
+  setup(props) {
+    return useChatFieldViewModel(props);
+  },
   computed: {
     getAllUniqueRolesNames() {
       return this.content.map((item) => item.role).filter((role, index, self) => self.indexOf(role) === index);
@@ -82,9 +85,6 @@ export default {
     getColorForRole(role) {
       return this.colorForRole[this.getAllUniqueRolesNames.indexOf(role)];
     },
-  },
-  setup(props) {
-    return useChatFieldViewModel(props);
   },
 };
 </script>

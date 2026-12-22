@@ -1,5 +1,5 @@
 <template>
-  <div class="tooltip" v-if="title || text" ref="tooltipWrapper" @mouseenter="show" @mouseleave="hide">
+  <div v-if="title || text" ref="tooltipWrapper" class="tooltip" @mouseenter="show" @mouseleave="hide">
     <slot></slot>
 
     <div
@@ -15,10 +15,10 @@
         left: tooltipPosition.left + 'px',
       }"
     >
-      <span class="tooltip__title" v-if="title" v-html="title" /><span
-        class="tooltip__text"
+      <span v-if="title" class="tooltip__title" v-text="title" /><span
         v-if="text"
-        v-html="text"
+        class="tooltip__text"
+        v-text="text"
       />
     </div>
   </div>
@@ -30,15 +30,6 @@
 
 <script>
 export default {
-  data() {
-    return {
-      showTooltip: false,
-      tooltipPosition: {
-        top: 0,
-        left: 0,
-      },
-    };
-  },
   props: {
     title: {
       type: String,
@@ -57,6 +48,20 @@ export default {
     minimalist: {
       type: Boolean,
       default: true,
+    },
+  },
+  data() {
+    return {
+      showTooltip: false,
+      tooltipPosition: {
+        top: 0,
+        left: 0,
+      },
+    };
+  },
+  computed: {
+    positionClass() {
+      return `position-${this.position}`;
     },
   },
   methods: {
@@ -101,11 +106,6 @@ export default {
         default:
           break;
       }
-    },
-  },
-  computed: {
-    positionClass() {
-      return `position-${this.position}`;
     },
   },
 };
