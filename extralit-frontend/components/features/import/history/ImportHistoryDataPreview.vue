@@ -49,6 +49,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 
 interface ColumnComponent {
@@ -290,7 +291,7 @@ export default {
 
     // Cell formatters
     referenceFormatter(cell: any): string {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="reference-cell">${value}</span>`;
     },
 
@@ -313,7 +314,11 @@ export default {
       if (!value || typeof value !== "string") {
         return "-";
       }
-      return `<a href="${value}" target="_blank" class="url-link">${value}</a>`;
+      const text = escapeHtml(value);
+      if (!/^https?:\/\//i.test(value)) {
+        return text;
+      }
+      return `<a href="${text}" target="_blank" rel="noopener noreferrer" class="url-link">${text}</a>`;
     },
 
     handleRowClick(_event: any, row: any): void {

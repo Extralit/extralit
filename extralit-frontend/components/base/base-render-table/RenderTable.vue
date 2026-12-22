@@ -136,7 +136,7 @@ export default {
     },
     // Tabulator options that override the defaults below
     options: {
-      type: Object as () => Partial<Options>,
+      type: Object as () => Partial<Omit<Options, "columns">>,
       default: () => ({}),
     },
   },
@@ -523,7 +523,8 @@ export default {
       if (!isEqual(this.tableJSON.schema?.fields, previous?.schema?.fields)) {
         this.tabulator.setColumns(this.columnsConfig);
       }
-      if (this.tableJSON.data !== previous?.data) {
+      // Callers may re-parse the same table on every render
+      if (!isEqual(this.tableJSON.data, previous?.data)) {
         await this.tabulator.replaceData(this.tableJSON.data); // setData would go back to page 1
       }
       this.validateTable(); // neither setColumns nor replaceData validates
@@ -926,7 +927,7 @@ export default {
             p.textContent = "No data available";
             div.append(p);
 
-            if (this.referenceValues) {
+            if (this.editable && this.referenceValues) {
               const button = document.createElement("button");
               button.textContent = "Generate empty rows for every reference";
               // button.style.display = 'inline';

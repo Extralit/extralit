@@ -136,6 +136,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import type { ImportResultSummary, TableColumn } from "./types";
 
 interface FailedImportRow {
@@ -226,7 +227,7 @@ export default {
           minWidth: 250,
           sortable: true,
           formatter: (cell: any) => {
-            const value = cell.getValue();
+            const value = escapeHtml(cell.getValue());
             return `<span class="error-message" title="${value}">${value}</span>`;
           },
         },

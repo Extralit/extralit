@@ -77,6 +77,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import type {
   ImportAnalysisResponse,
   ImportStatus,
@@ -114,6 +115,10 @@ export default {
   },
 
   emits: ["update", "analysis-complete"],
+
+  setup(props) {
+    return useImportAnalysisTableViewModel(props);
+  },
 
   data() {
     return {
@@ -427,7 +432,7 @@ export default {
               rest.length > 0
                 ? ` <span style="color:var(--fg-secondary);white-space:nowrap">+${rest.length}</span>`
                 : "";
-            return `<span title="${files.join(", ")}" style="display:flex;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${first}</span>${suffix}</span>`;
+            return `<span title="${escapeHtml(files.join(", "))}" style="display:flex;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(first)}</span>${suffix}</span>`;
           },
         },
       ];
@@ -472,17 +477,17 @@ export default {
   methods: {
     // Formatters for table cells
     referenceFormatter(cell: CellComponent) {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="reference-cell">${value}</span>`;
     },
 
     titleFormatter(cell: CellComponent) {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="title-cell">${value}</span>`;
     },
 
     authorsFormatter(cell: CellComponent) {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="authors-cell">${value}</span>`;
     },
 
@@ -492,7 +497,7 @@ export default {
         return `<span class="files-cell no-files">${files}</span>`;
       }
       const fileCount = files.split(", ").filter((f: string) => f.trim().length > 0).length;
-      return `<span class="files-cell" title="${files}">${fileCount} file${fileCount !== 1 ? "s" : ""}</span>`;
+      return `<span class="files-cell" title="${escapeHtml(files)}">${fileCount} file${fileCount !== 1 ? "s" : ""}</span>`;
     },
 
     statusFormatter(cell: CellComponent) {
@@ -817,10 +822,6 @@ export default {
 
       return null;
     },
-  },
-
-  setup(props) {
-    return useImportAnalysisTableViewModel(props);
   },
 };
 </script>

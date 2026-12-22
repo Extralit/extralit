@@ -205,6 +205,19 @@ describe("BaseSimpleTable", () => {
       });
     });
 
+    it("escapes titles and cells unless the column has its own formatter", () => {
+      const formatter = () => "<b>ok</b>";
+      const columns = [
+        { field: "a", title: "<img src=x>" },
+        { field: "b", formatter },
+        { field: "c", formatter: undefined },
+      ];
+      const { fields } = renderTableProps({ columns }).tableJSON.schema;
+
+      expect(fields.map((field) => field.title)).toEqual(["&lt;img src=x&gt;", "b", "c"]);
+      expect(fields.map((field) => field.formatter)).toEqual(["plaintext", formatter, "plaintext"]);
+    });
+
     it("gives each column its validators", () => {
       const validators = { name: ["required"] };
       const fields = renderTableProps({ validators }).tableJSON.schema.fields;

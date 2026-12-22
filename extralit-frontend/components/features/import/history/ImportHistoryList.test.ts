@@ -25,5 +25,8 @@ describe("ImportHistoryList", () => {
     ]);
     // Tabulator also fires rowClick for a click on a cell, so a cellClick would open it twice
     expect(table.props("columns").some((column) => column.cellClick)).toBe(false);
+
+    const { formatter } = table.props("columns").find((column) => column.field === "filename");
+    expect(formatter({ getValue: () => '"><img src=x onerror=alert(1)>' })).not.toContain("<img");
   });
 });

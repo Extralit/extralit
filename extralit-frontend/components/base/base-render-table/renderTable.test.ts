@@ -207,6 +207,25 @@ describe("RenderTable", () => {
       expect(tabulatorOf().setColumns).toHaveBeenCalledTimes(1); // only from tableBuilt: same fields
     });
 
+    it("does not reload when the parent re-parses the same table", async () => {
+      const wrapper = createReadOnly(table([{ col1: "a" }]));
+      await handlerOf("tableBuilt")();
+
+      await wrapper.setProps({ tableJSON: table([{ col1: "a" }]) });
+
+      expect(tabulatorOf().replaceData).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [false, 0],
+      [true, 1],
+    ])("offers to generate reference rows only when editable (%s)", (editable, buttons) => {
+      createReadOnly(table([]), { editable });
+      const { placeholder } = tabulatorOf().options;
+
+      expect(placeholder().querySelectorAll("button")).toHaveLength(buttons);
+    });
+
     it("revalidates once the new rows are loaded", async () => {
       const wrapper = createReadOnly(table([{ col1: "a" }]));
       await handlerOf("tableBuilt")();

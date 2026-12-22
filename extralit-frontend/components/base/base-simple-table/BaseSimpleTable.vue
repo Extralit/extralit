@@ -17,6 +17,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import RenderTable from "~/components/base/base-render-table/RenderTable.vue";
 import "tabulator-tables/dist/css/tabulator.min.css";
 import { TableData } from "@/v1/domain/entities/table/TableData";
@@ -74,6 +75,9 @@ export default {
         name: col.field,
         type: col.type || "string",
         ...col,
+        // Tabulator renders titles and formatter output as HTML; "plaintext" escapes the value
+        title: escapeHtml(col.title ?? col.field),
+        formatter: col.formatter ?? "plaintext",
         ...(this.validators?.[col.field] && { validator: this.validators[col.field] }),
       }));
 

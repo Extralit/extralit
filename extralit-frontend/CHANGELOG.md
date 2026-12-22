@@ -37,6 +37,7 @@ These are the section headers that we use:
   - Rows update when the data changes, so the import preview's search and status filter apply.
   - Clicking a row in Import History opens that import's details: `RenderTable` now emits `row-click`, and the
     home page no longer navigates to `/new/import/undefined`.
+  - File names, references and other imported values are escaped instead of being rendered as HTML.
   - Reloading rows keeps the current page, e.g. when changing a status on Import Analysis.
   - Tables no longer fetch a `simple-table` schema, which failed with an error toast.
   - Per-table `options` (height, layout, pagination, placeholder) and the `validators` prop apply.

@@ -71,6 +71,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import type { TableColumn } from "../types";
 import type {
   ImportHistoryListItem,
@@ -142,7 +143,7 @@ export default {
           sortable: true,
           frozen: true,
           formatter: (cell: any) => {
-            const value = cell.getValue();
+            const value = escapeHtml(cell.getValue());
             return `<span class="filename" title="${value}">${value}</span>`;
           },
         },
