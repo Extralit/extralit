@@ -32,6 +32,17 @@ These are the section headers that we use:
   `here is the page content` placeholder copy. These were dev-scaffolding slot fallbacks, and any
   page that fills only some of the three slots (e.g. `/extractions`, which supplies `header` and
   `page-content` but no `page-header`) showed the unfilled slot's placeholder as real page copy.
+- Import tables (`BaseSimpleTable`) work again after #171 ([#251](https://github.com/Extralit/extralit/issues/251)):
+  - A table that mounts before its rows arrive is built, with its placeholder, instead of staying blank.
+  - Rows update when the data changes, so the import preview's search and status filter apply.
+  - Clicking a row in Import History opens that import's details: `RenderTable` now emits `row-click`, and the
+    home page no longer navigates to `/new/import/undefined`.
+  - File names, references and other imported values are escaped instead of being rendered as HTML.
+  - Reloading rows keeps the current page, e.g. when changing a status on Import Analysis.
+  - Tables no longer fetch a `simple-table` schema, which failed with an error toast.
+  - Per-table `options` (height, layout, pagination, placeholder) and the `validators` prop apply.
+  - Read-only tables lose the row drag handle, row numbers and the greyed-out edit menu.
+  - The component's styles apply: they were unscoped, so every `:deep()` rule was dropped.
 
 ## [Extralit] [v0.6.1](https://github.com/extralit/extralit/compare/v0.5.0...v0.6.1)
 

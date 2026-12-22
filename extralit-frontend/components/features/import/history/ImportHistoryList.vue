@@ -71,6 +71,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import type { TableColumn } from "../types";
 import type {
   ImportHistoryListItem,
@@ -142,7 +143,7 @@ export default {
           sortable: true,
           frozen: true,
           formatter: (cell: any) => {
-            const value = cell.getValue();
+            const value = escapeHtml(cell.getValue());
             return `<span class="filename" title="${value}">${value}</span>`;
           },
         },
@@ -222,11 +223,6 @@ export default {
           formatter: () => {
             return '<button class="view-details-btn">View Details</button>';
           },
-          cellClick: (e: Event, cell: any) => {
-            e.preventDefault();
-            const rowData = cell.getRow().getData();
-            this.viewDetails(rowData);
-          },
         },
       ];
     },
@@ -237,8 +233,6 @@ export default {
         pagination: false, // We handle pagination manually
         movableColumns: false,
         resizableRows: false,
-        selectable: false,
-        tooltips: true,
         layout: "fitColumns",
         placeholder: "No import history found",
       };

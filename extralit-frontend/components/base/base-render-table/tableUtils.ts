@@ -1,3 +1,4 @@
+import { escape as escapeHtml } from "lodash";
 import type { CellComponent, ColumnComponent, GroupComponent, RangeComponent, RowComponent } from "tabulator-tables";
 import type { ReferenceValues } from "@/v1/domain/entities/table/TableData";
 import type { SuggestionCheck, ValidationSchema, Validator, Validators } from "@/v1/domain/entities/table/Validation";
@@ -22,7 +23,7 @@ export function cellTooltip(e, cell: CellComponent, onRendered): string {
   let errors = (cell as any)._cell?.modules?.validate?.invalid;
 
   if (cell.getValue()?.length > 100) {
-    message = cell.getValue() + "\n\n";
+    message = escapeHtml(cell.getValue()) + "\n\n"; // Tabulator renders tooltips as HTML
   }
 
   if (errors?.length > 0) {

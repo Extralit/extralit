@@ -204,11 +204,6 @@ export const useHomeViewModel = () => {
     goToImportConfiguration(importRecord.id);
   };
 
-  const handleViewImportDetails = (importRecord: ImportHistoryListItem) => {
-    closeImportHistoryModal();
-    goToImportConfiguration(importRecord.id);
-  };
-
   const handleImportCompleted = async (recentImportsRef?: any) => {
     // Refresh datasets and workspaces after import completion
     await onLoadDatasets();
@@ -243,7 +238,6 @@ export const useHomeViewModel = () => {
     openImportHistoryModal,
     closeImportHistoryModal,
     handleImportSelected,
-    handleViewImportDetails,
     handleImportCompleted,
   };
 };
