@@ -24,6 +24,8 @@ These are the section headers that we use:
 
 - Linting uses the `@cloudflare/oxlint-config` preset, and lint errors now block commits. Developing the
   frontend requires Node.js 22.18+ on 22.x, or 24+.
+- Text such as `<LOD` or `<br />` appears literally in text and chat fields without Markdown, badges, tooltips and
+  dataset names in the settings.
 
 ### Fixed
 

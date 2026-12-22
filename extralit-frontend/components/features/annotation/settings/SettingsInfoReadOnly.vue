@@ -4,7 +4,7 @@
     <div class="settings__area">
       <div class="settings__row">
         <div class="settings__item">
-          <p class="setting__dataset-name --body1" v-html="settings.dataset.name" />
+          <p class="setting__dataset-name --body1" v-text="settings.dataset.name" />
         </div>
         <BaseActionTooltip :tooltip="$t('copied')">
           <base-button
@@ -29,7 +29,7 @@
       </div>
     </div>
     <div class="settings__area">
-      <DatasetDescriptionReadOnly :guidelines="guidelines" :isColorLight="!guidelines" />
+      <DatasetDescriptionReadOnly :guidelines="guidelines" :is-color-light="!guidelines" />
     </div>
   </div>
 </template>
