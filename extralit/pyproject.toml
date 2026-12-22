@@ -22,11 +22,11 @@ dependencies = [
     "datasets>=5.2.0,<6",
     "pillow>=9.5.0",
     "standardwebhooks>=1.4.2",
-    "typer>=0.29.1",
+    "typer>=0.29.5",
     "lazy-loader>=0.4",
     "bibtexparser>=2.0.0,<3",
     "pandera[io]>=0.37.1,<0.38.0",
-    "polars>=1.20",
+    "polars>=2.2.0",
 ]
 nlp = [
     "textdescriptives",
@@ -136,17 +136,17 @@ ignore = [
 
 [dependency-groups]
 dev = [
-    "ipython>=8.12.3",
+    "ipython>=9.19.1",
     "pytest>=9.2.0",
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=1.5.0",
-    "flake8>=5.0.4",
+    "flake8>=7.5.0",
     "ruff>=0.17.6",
     "pytest-mock>=3.12.0",
     "pytest-httpx>=0.36.0",
     "build>=1.0.3",
     "pre-commit>=3.5.0",
-    "mkdocs-material >= 9.5.17",
+    "mkdocs-material>=9.8.3",
     "mkdocstrings[python] >= 0.24.0",
     "mkdocs-literate-nav >= 0.6.1",
     "mkdocs-section-index >= 0.3.8",
