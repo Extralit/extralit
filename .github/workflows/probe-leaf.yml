@@ -1,8 +1,0 @@
-name: Probe leaf
-on:
-  workflow_call:
-jobs:
-  leaf:
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo ran
