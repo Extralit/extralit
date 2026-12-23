@@ -1,9 +1,5 @@
 name: CI
 
-# Entry point for the package workflows. PRs and `main` run the packages they change. `release`
-# and manual runs always run all three: the push that creates `release` carries no diff. Tags run
-# the two packages they publish. Lint runs only when a PR is opened or marked ready for review.
-
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
@@ -67,7 +63,6 @@ jobs:
               - extralit-frontend/**
               - .github/workflows/extralit-frontend.yml
 
-      # The frontend hooks need node_modules, so extralit-frontend.yml runs them.
       - name: Run pre-commit on changed files
         if: contains(fromJSON('["opened", "ready_for_review"]'), github.event.action)
         env:

@@ -144,7 +144,6 @@ jobs:
     # else — their preview images are built by extralit-frontend.build-push-dev.yml on
     # `ready_for_review`. Tags only publish to PyPI; the image was already built from `release`.
     if: github.ref_type == 'branch' && github.event_name != 'pull_request'
-    # One at a time per branch: overlapping `main` builds would race for the same dev tags.
     concurrency:
       group: server-image-${{ github.ref }}
     needs:

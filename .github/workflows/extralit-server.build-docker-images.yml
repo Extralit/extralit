@@ -46,7 +46,6 @@ jobs:
           echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> $GITHUB_OUTPUT
           echo "$PACKAGE_NAME==$PACKAGE_VERSION"
 
-      # `version` is the branch name made safe for a tag. Downstream uses only that and `labels`.
       - name: Extract OCI image metadata
         id: meta
         uses: docker/metadata-action@v6
