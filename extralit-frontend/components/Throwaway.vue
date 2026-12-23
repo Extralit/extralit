@@ -1,5 +1,5 @@
 <template>
-  <div :class="a" v-if="b">{{ b }}</div>
+  <div v-if="b" :class="a">{{ b }}</div>
 </template>
 
 <script setup lang="ts">
