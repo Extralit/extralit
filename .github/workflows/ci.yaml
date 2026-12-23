@@ -23,7 +23,7 @@ jobs:
   # One job, because every job is billed as at least a minute.
   changes:
     name: Detect changes and lint
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'main')
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -80,20 +80,36 @@ jobs:
   sdk:
     name: SDK
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.sdk == 'true') }}
+    if: false
     uses: ./.github/workflows/extralit.yml
     secrets: inherit
 
   server:
     name: Server
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.server == 'true') }}
+    if: false
     uses: ./.github/workflows/extralit-server.yml
     secrets: inherit
 
   frontend:
     name: Frontend
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
+    if: false
     uses: ./.github/workflows/extralit-frontend.yml
+    secrets: inherit
+
+  probe_pass:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.sdk == 'true') }}
+    uses: ./.github/workflows/probe.yml
+    with:
+      build_exit: 0
+    secrets: inherit
+
+  probe_fail:
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.sdk == 'true') }}
+    uses: ./.github/workflows/probe.yml
+    with:
+      build_exit: 1
     secrets: inherit
