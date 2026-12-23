@@ -1,0 +1,55 @@
+name: Publish a package to PyPI
+
+on:
+  workflow_call:
+    inputs:
+      package:
+        description: "Package name; also its directory and the artifact that holds its dist"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to PyPI
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.package }}
+    steps:
+      - name: Checkout Code 🛎
+        uses: actions/checkout@v7
+
+      - name: Download python package
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.package }}
+          path: ${{ inputs.package }}/dist
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          pyproject-file: ${{ inputs.package }}/pyproject.toml
+          python-version: "3.12"
+
+      - name: Read package info
+        run: |
+          PACKAGE_VERSION=$(python3 "$GITHUB_WORKSPACE/scripts/bump_version.py" check)
+          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> "$GITHUB_ENV"
+          echo "${{ inputs.package }}==$PACKAGE_VERSION"
+
+      - name: Publish Package to PyPI test environment 🥪
+        continue-on-error: true
+        run: |
+          uv publish --index-url https://test.pypi.org/legacy/ --token ${{ secrets.AR_TEST_PYPI_API_TOKEN }} dist/*
+
+      - name: Test Installing 🍿
+        continue-on-error: true
+        run: |
+          pip install --index-url https://test.pypi.org/simple --no-deps ${{ inputs.package }}==$PACKAGE_VERSION
+
+      - name: Publish Package to PyPI 🥩
+        run: |
+          uv publish --token ${{ secrets.AR_PYPI_API_TOKEN }} dist/*

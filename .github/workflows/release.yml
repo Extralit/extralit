@@ -175,9 +175,9 @@ jobs:
 
       # Skipped once the release has converged: `cut` is already a no-op, so `base_sha` is a
       # commit this run will never use. Asserting on it turns the idempotent re-run — the
-      # property that makes recovery safe — into a red run whenever trunk has moved on to
-      # commits no paths-filtered workflow matches. That is not hypothetical: re-running
-      # v0.7.0 right after the cut failed here, on the release fix commit itself.
+      # property that makes recovery safe — into a red run whenever trunk has moved on to a
+      # commit whose CI is not green yet. That is not hypothetical: re-running v0.7.0 right
+      # after the cut failed here, on the release fix commit itself.
       - name: Assert CI is green on the base commit
         if: ${{ !inputs.skip_ci_check && steps.converged.outputs.already_done != 'true' }}
         env:
@@ -330,19 +330,15 @@ jobs:
             "HEAD:refs/heads/release" \
             "refs/tags/$TAG"
 
-      # Do not rely on the `release` push event to start the production build. GitHub evaluates
-      # a workflow's `paths:` filter against the diff a push carries, and on the *first* release
-      # `refs/heads/release` is created at a commit that already exists on `main` — so that push
-      # carries no changed files, matches no path filter, and silently starts nothing. That is
-      # exactly what happened cutting v0.7.0: main and the tag both built, `release` built nothing.
+      # Do not rely on the `release` push event to start the production build. On the *first*
+      # release `refs/heads/release` is created at a commit that already exists on `main`, so that
+      # push carries no changed files. Under the old per-package `paths:` filters it started
+      # nothing: cutting v0.7.0, main and the tag both built and `release` built nothing. ci.yaml
+      # has no `paths:` filter, but the production image should not depend on push semantics.
       #
-      # Dispatching is unconditional rather than first-release-only. Later releases do push the
-      # stamp commit (which touches all three subtrees) and would trigger on their own, but that
-      # is an accident of what bump_version.py edits, not a guarantee — a release whose diff
-      # missed `extralit-server/**` would ship no production image. The duplicate collapses on
-      # its own: both runs share the `${{ github.workflow }}-${{ github.ref }}` concurrency group
-      # with cancel-in-progress, so the push-triggered run is cancelled seconds in and exactly
-      # one build survives.
+      # The duplicate collapses on its own: on `release` both runs share ci.yaml's per-ref
+      # concurrency group with cancel-in-progress, so the push-triggered run is cancelled seconds
+      # in and exactly one build survives.
       #
       # GITHUB_TOKEN is enough here — workflow_dispatch and repository_dispatch are the two
       # documented exceptions to the rule that GITHUB_TOKEN-triggered events start no new run.
@@ -351,7 +347,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh workflow run extralit-server.yml --ref release
+          gh workflow run ci.yaml --ref release
 
       - name: What happens next
         env:

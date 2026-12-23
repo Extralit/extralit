@@ -1,6 +1,6 @@
 name: Download prebuilt frontend statics
 description: >-
-  Download the latest successful extralit-frontend.yml SPA build into
+  Download the latest SPA build uploaded by a push to `main` into
   extralit-frontend/.output/public, so a server build can bake it into the wheel
   (and the HF Space built FROM it) as the bundled fallback UI instead of running
   npm. The SPA is env-agnostic (relative /api), so the same artifact works
@@ -21,9 +21,14 @@ runs:
   steps:
     - uses: dawidd6/action-download-artifact@v21
       with:
-        workflow: extralit-frontend.yml
+        # Most `main` runs carry no SPA, so look for the newest one that does. The upload is the
+        # frontend job's last step, so it exists only if that job passed; the rest of the run
+        # may have failed. `event: push` keeps out a fork PR whose branch is called `main`.
+        workflow_search: true
+        search_artifacts: true
+        event: push
         branch: ${{ inputs.branch }}
         name: extralit-frontend
         path: extralit-frontend/.output/public
-        workflow_conclusion: success
+        workflow_conclusion: completed
         if_no_artifact_found: fail

@@ -37,7 +37,7 @@ Once `dry_run=false` succeeds, one commit stamping the version lands on `main`, 
 
 The GitHub Release step waits until PyPI actually serves both packages before publishing, so a release is never announced before it's installable.
 
-The production build is the one row above that is *not* driven by the atomic push. `release.yml` dispatches it explicitly, because GitHub matches a workflow's `paths:` filter against the diff a push carries — and when `release` is created at a commit that already exists on `main`, that push carries no changed files and starts nothing. Cutting `v0.7.0` hit exactly that: `main` and the tag both built, `release` built nothing, and the production image had to be triggered by hand.
+The production build is the one row above that is *not* driven by the atomic push. `release.yml` dispatches `ci.yaml` on `release` explicitly, so the production image never depends on what the push carries. Cutting `v0.7.0` showed why: creating `release` at a commit that already existed on `main` carried no changed files, the path filters of the time matched nothing, and the image had to be triggered by hand. The push starts `ci.yaml` too; the two runs share a concurrency group, so one is cancelled and one build survives.
 
 ## Verify
 

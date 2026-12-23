@@ -1,26 +1,7 @@
 name: Build Extralit frontend package
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 on:
   workflow_call:
-
-  push:
-    branches:
-      - main
-      - release
-    paths:
-      - "extralit-frontend/**"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit-frontend.yml"
-
-  pull_request:
-    paths:
-      - "extralit-frontend/**"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit-frontend.yml"
 
 permissions:
   contents: read
@@ -36,15 +17,20 @@ jobs:
     steps:
       - name: Checkout Code 🛎
         uses: actions/checkout@v7
+        with:
+          # pre-commit compares the checkout with its parent.
+          fetch-depth: 2
 
       - name: Setup Node.js ⚙️
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: "npm"
+          cache-dependency-path: extralit-frontend/package-lock.json
 
       - name: Install dependencies 📦
         run: |
-          npm install
+          npm ci
 
       - name: Check generated API types are current 🔗
         run: |
@@ -64,6 +50,11 @@ jobs:
       - name: Run eslint 🧹
         run: |
           npm run lint:eslint
+
+      # Stricter than the checks above: warnings that --fix can repair fail here too.
+      - name: Run the frontend pre-commit hooks on changed files
+        if: github.event_name == 'pull_request' || github.ref_name == 'main'
+        run: pipx run pre-commit==4.7.0 run frontend --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure --color always
 
       - name: Run tests with coverage 🧪
         id: run-tests

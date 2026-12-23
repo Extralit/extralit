@@ -1,34 +1,7 @@
 name: Build Extralit Package & Publish
 
-concurrency:
-  # Keyed on the ref, not the sha: a release pushes `main`, `release` and the tag at the same
-  # commit, so a sha-keyed group would make those runs cancel each other at random.
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 on:
-  workflow_dispatch:
-
-  push:
-    branches:
-      - main
-      - release
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
-    paths:
-      - "extralit/**"
-      - "!extralit/docs/**"
-      - "!extralit/mkdocs.yml"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit.yml"
-
-  pull_request:
-    paths:
-      - "extralit/**"
-      - "!extralit/docs/**"
-      - "!extralit/mkdocs.yml"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit.yml"
+  workflow_call:
 
 permissions:
   contents: read
@@ -46,22 +19,19 @@ jobs:
           USERNAME: extralit
           PASSWORD: 12345678
           API_KEY: extralit.apikey
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: extralit
-    strategy:
-      fail-fast: true
-      matrix:
-        python-version: ["3.12"]
     steps:
       - uses: actions/checkout@v7
       - name: Install uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           pyproject-file: "extralit/pyproject.toml"
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.12"
           enable-cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
           cache-local-path: ~/.cache/uv
           ignore-nothing-to-cache: true
           cache-dependency-glob: "extralit/uv.lock"
@@ -87,21 +57,13 @@ jobs:
           echo "HF_TOKEN_EXTRALIT_INTERNAL_TESTING=${{ secrets.HF_TOKEN_EXTRALIT_INTERNAL_TESTING }}" >> "$GITHUB_ENV"
           echo "Enable HF access token"
       - name: Run unit tests
-        id: tests-unit
-        continue-on-error: true
         env:
           EXTRALIT_API_URL: http://localhost:6900
           EXTRALIT_API_KEY: extralit.apikey
         run: |
           uv run pytest tests/unit --disable-warnings --cov=extralit --cov-report=term --cov-report=xml
 
-      - name: Check test status
-        if: steps.tests-unit.outcome == 'failure'
-        run: exit 1
-
       - name: Run integration tests
-        id: tests-integration
-        continue-on-error: true
         env:
           EXTRALIT_API_URL: http://localhost:6900
           EXTRALIT_API_KEY: extralit.apikey
@@ -124,76 +86,21 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
 
-      - name: Check test status
-        if: steps.tests-integration.outcome == 'failure'
-        run: exit 1
-
       - name: Build package
         run: |
           uv build
       - name: Upload artifact
         uses: actions/upload-artifact@v7
-        # Upload the package to be used in the next jobs only once
-        if: ${{ matrix.python-version == '3.12' }}
         with:
           name: extralit
           path: extralit/dist
 
-  # This job will publish extralit package into PyPI repository
   publish_release:
-    name: Publish Release
-    runs-on: ubuntu-latest
     # Tags are the only thing that publishes. release.yml creates them; never push one by hand.
     if: startsWith(github.ref, 'refs/tags/v')
-
-    permissions:
-      # This permission is needed for private repositories.
-      # contents: read
-      # IMPORTANT: this permission is mandatory for trusted publishing on PyPI
-      id-token: write
-
     needs:
       - build
-
-    defaults:
-      run:
-        shell: bash -l {0}
-        working-directory: extralit
-
-    steps:
-      - name: Checkout Code 🛎
-        uses: actions/checkout@v7
-
-      - name: Download python package
-        uses: actions/download-artifact@v8
-        with:
-          name: extralit
-          path: extralit/dist
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          pyproject-file: "extralit/pyproject.toml"
-          python-version: "3.12"
-
-      - name: Read package info
-        run: |
-          PACKAGE_VERSION=$(python3 "$GITHUB_WORKSPACE/scripts/bump_version.py" check)
-          PACKAGE_NAME="extralit"
-          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> $GITHUB_ENV
-          echo "PACKAGE_NAME=$PACKAGE_NAME" >> $GITHUB_ENV
-          echo "$PACKAGE_NAME==$PACKAGE_VERSION"
-
-      - name: Publish Package to PyPI test environment 🥪
-        continue-on-error: true
-        run: |
-          uv publish --index-url https://test.pypi.org/legacy/ --token ${{ secrets.AR_TEST_PYPI_API_TOKEN }} dist/*
-
-      - name: Test Installing 🍿
-        continue-on-error: true
-        run: |
-          pip3 install --index-url https://test.pypi.org/simple --no-deps  $PACKAGE_NAME==$PACKAGE_VERSION
-
-      - name: Publish Package to PyPI 🥩
-        run: |
-          uv publish --token ${{ secrets.AR_PYPI_API_TOKEN }} dist/*
+    uses: ./.github/workflows/publish-pypi.yml
+    with:
+      package: extralit
+    secrets: inherit

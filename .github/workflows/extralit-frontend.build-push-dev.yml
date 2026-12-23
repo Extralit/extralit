@@ -3,10 +3,10 @@ name: Deploy PR preview HF Space
 # Builds a dev-tagged extralit-server image (pr-<n>) and dispatches the HF Space repo to
 # deploy an ephemeral Space at https://huggingface.co/spaces/extralit-dev/pr-<n>.
 #
-# Deliberately decoupled from extralit-server.yml so it does NOT run on every push:
+# Deliberately decoupled from ci.yaml so it does NOT run on every push:
 #   - auto:   only when a PR (touching the server or frontend) is marked "ready for review"
 #   - manual: workflow_dispatch with a PR number, to (re)deploy a preview on demand
-# main/release deploys keep flowing through extralit-server.yml as before.
+# main/release deploys keep flowing through ci.yaml.
 
 on:
   # Note: `ready_for_review` only fires on a draft→ready transition. A PR opened
@@ -61,6 +61,7 @@ jobs:
         with:
           pyproject-file: "extralit-server/pyproject.toml"
           enable-cache: true
+          save-cache: false
           cache-local-path: ~/.cache/uv
           cache-dependency-glob: "extralit-server/uv.lock"
 

@@ -78,6 +78,7 @@ repos:
       # "$@" drops it); `${@#extralit-frontend/}` strips the prefix so paths resolve after
       # the cd. `npx --no` fails instead of downloading when node_modules is missing.
       - id: frontend-oxlint
+        alias: frontend
         name: "Lint and fix extralit-frontend files with oxlint"
         entry: bash -c 'cd extralit-frontend && npx --no -- oxlint --quiet --fix --no-error-on-unmatched-pattern "${@#extralit-frontend/}"' --
         language: system
@@ -85,6 +86,7 @@ repos:
         require_serial: true
 
       - id: frontend-eslint
+        alias: frontend
         name: "Lint and fix extralit-frontend Vue templates and i18n with eslint"
         entry: bash -c 'cd extralit-frontend && npx --no -- eslint --fix --cache --cache-location node_modules/.cache/eslint/ --no-warn-ignored "${@#extralit-frontend/}"' --
         language: system
@@ -92,6 +94,7 @@ repos:
         require_serial: true
 
       - id: frontend-format
+        alias: frontend
         name: "Format extralit-frontend files with oxfmt"
         entry: bash -c 'cd extralit-frontend && npx oxfmt --no-error-on-unmatched-pattern "${@#extralit-frontend/}"' --
         language: system

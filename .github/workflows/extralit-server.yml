@@ -1,33 +1,10 @@
 name: Build Extralit server package
 
-concurrency:
-  # Keyed on the ref, not the sha: a release pushes `main`, `release` and the tag at the same
-  # commit, so a sha-keyed group would make those runs cancel each other at random.
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 on:
-  workflow_dispatch:
-
-  push:
-    branches:
-      - main
-      - release
-    tags:
-      - "v[0-9]+.[0-9]+.[0-9]+"
-    paths:
-      - "extralit-server/**"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit-server.yml"
-
-  pull_request:
-    paths:
-      - "extralit-server/**"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit-server.yml"
+  workflow_call:
 
 permissions:
-  id-token: write
+  contents: read
 
 jobs:
   build:
@@ -100,6 +77,7 @@ jobs:
           pyproject-file: "extralit-server/pyproject.toml"
           python-version: "3.12"
           enable-cache: true
+          save-cache: ${{ github.ref == 'refs/heads/main' }}
           cache-local-path: ~/.cache/uv
           cache-dependency-glob: "extralit-server/uv.lock"
 
@@ -115,8 +93,6 @@ jobs:
         run: aws --endpoint-url http://localhost:9000 s3 mb s3://extralit
 
       - name: Run tests 📈
-        id: run-tests
-        continue-on-error: true
         env:
           HF_TOKEN_EXTRALIT_INTERNAL_TESTING: ${{ secrets.HF_TOKEN_EXTRALIT_INTERNAL_TESTING }}
           EXTRALIT_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/extralit
@@ -132,10 +108,6 @@ jobs:
           files: coverage.xml
           flags: extralit-server
           token: ${{ secrets.CODECOV_TOKEN }}
-
-      - name: Check test status
-        if: steps.run-tests.outcome == 'failure'
-        run: exit 1
 
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
@@ -179,61 +151,12 @@ jobs:
       publish_latest: ${{ github.ref_name == 'release' }}
     secrets: inherit
 
-  # This job will publish extralit-server python package into PyPI repository
   publish_release:
-    name: Publish Release
-    runs-on: ubuntu-latest
     # Tags are the only thing that publishes. release.yml creates them; never push one by hand.
     if: startsWith(github.ref, 'refs/tags/v')
-
     needs:
       - build
-
-    defaults:
-      run:
-        shell: bash -l {0}
-        working-directory: extralit-server
-
-    permissions:
-      # This permission is needed for private repositories.
-      # contents: read
-      # IMPORTANT: this permission is mandatory for trusted publishing on PyPI
-      id-token: write
-
-    steps:
-      - name: Checkout Code 🛎
-        uses: actions/checkout@v7
-
-      - name: Download python package
-        uses: actions/download-artifact@v8
-        with:
-          name: extralit-server
-          path: extralit-server/dist
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-        with:
-          pyproject-file: "extralit-server/pyproject.toml"
-          python-version: "3.12"
-
-      - name: Read package info
-        run: |
-          PACKAGE_VERSION=$(python3 "$GITHUB_WORKSPACE/scripts/bump_version.py" check)
-          PACKAGE_NAME="extralit-server"
-          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> $GITHUB_ENV
-          echo "PACKAGE_NAME=$PACKAGE_NAME" >> $GITHUB_ENV
-          echo "$PACKAGE_NAME==$PACKAGE_VERSION"
-
-      - name: Publish Package to PyPI test environment 🥪
-        continue-on-error: true
-        run: |
-          uv publish --index-url https://test.pypi.org/legacy/ --token ${{ secrets.AR_TEST_PYPI_API_TOKEN }} dist/*
-
-      - name: Test Installing 🍿
-        continue-on-error: true
-        run: |
-          pip install --index-url https://test.pypi.org/simple --no-deps  $PACKAGE_NAME==$PACKAGE_VERSION
-
-      - name: Publish Package to PyPI 🥩
-        run: |
-          uv publish --token ${{ secrets.AR_PYPI_API_TOKEN }} dist/*
+    uses: ./.github/workflows/publish-pypi.yml
+    with:
+      package: extralit-server
+    secrets: inherit
