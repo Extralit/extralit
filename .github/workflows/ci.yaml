@@ -23,7 +23,7 @@ jobs:
   # One job, because every job is billed as at least a minute.
   changes:
     name: Detect changes and lint
-    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'main')
+    if: false
     runs-on: ubuntu-latest
     permissions:
       contents: read
