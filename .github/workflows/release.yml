@@ -337,8 +337,8 @@ jobs:
       # has no `paths:` filter, but the production image should not depend on push semantics.
       #
       # The duplicate collapses on its own: on `release` both runs share ci.yaml's per-ref
-      # concurrency group with cancel-in-progress, so the push-triggered run is cancelled seconds
-      # in and exactly one build survives.
+      # concurrency group with cancel-in-progress, so whichever starts second cancels the other
+      # and exactly one build survives.
       #
       # GITHUB_TOKEN is enough here — workflow_dispatch and repository_dispatch are the two
       # documented exceptions to the rule that GITHUB_TOKEN-triggered events start no new run.
