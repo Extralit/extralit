@@ -37,7 +37,7 @@ jobs:
           --health-cmd pg_isready
           --health-interval 2s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 15
         ports:
           - 5432:5432
 
@@ -47,7 +47,7 @@ jobs:
           --health-cmd "redis-cli ping"
           --health-interval 2s
           --health-timeout 5s
-          --health-retries 5
+          --health-retries 15
         ports:
           - 6379:6379
 
@@ -58,7 +58,7 @@ jobs:
         env:
           MINIO_ACCESS_KEY: minioadmin
           MINIO_SECRET_KEY: minioadmin
-        options: --name=minio --health-cmd "curl http://localhost:9000/minio/health/live" --health-interval 2s
+        options: --name=minio --health-cmd "curl http://localhost:9000/minio/health/live" --health-interval 2s --health-retries 15
         ports:
           - 9000:9000
 
