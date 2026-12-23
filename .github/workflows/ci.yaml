@@ -38,10 +38,13 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
+          token: ''
+          base: ${{ github.event.pull_request.head.sha }}^
           predicate-quantifier: some-with-excludes
           filters: |
             shared: &shared
