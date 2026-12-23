@@ -16,6 +16,7 @@ jobs:
         shell: bash -l {0}
         working-directory: extralit-server
 
+    # The runner waits for every health check, and Docker's default interval is 30s.
     services:
       elasticsearch:
         image: docker.elastic.co/elasticsearch/elasticsearch:8.17.0
@@ -34,7 +35,7 @@ jobs:
           POSTGRES_DB: extralit
         options: >-
           --health-cmd pg_isready
-          --health-interval 10s
+          --health-interval 2s
           --health-timeout 5s
           --health-retries 5
         ports:
@@ -44,7 +45,7 @@ jobs:
         image: redis
         options: >-
           --health-cmd "redis-cli ping"
-          --health-interval 10s
+          --health-interval 2s
           --health-timeout 5s
           --health-retries 5
         ports:
@@ -57,7 +58,7 @@ jobs:
         env:
           MINIO_ACCESS_KEY: minioadmin
           MINIO_SECRET_KEY: minioadmin
-        options: --name=minio --health-cmd "curl http://localhost:9000/minio/health/live"
+        options: --name=minio --health-cmd "curl http://localhost:9000/minio/health/live" --health-interval 2s
         ports:
           - 9000:9000
 
@@ -144,6 +145,9 @@ jobs:
     # else — their preview images are built by extralit-frontend.build-push-dev.yml on
     # `ready_for_review`. Tags only publish to PyPI; the image was already built from `release`.
     if: github.ref_type == 'branch' && github.event_name != 'pull_request'
+    # One at a time per branch: overlapping `main` builds would race for the same dev tags.
+    concurrency:
+      group: server-image-${{ github.ref }}
     needs:
       - build
     with:

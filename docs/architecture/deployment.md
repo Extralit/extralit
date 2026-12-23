@@ -193,10 +193,11 @@ push carries. Both start `ci.yaml` on `release`, where the concurrency group is 
 so the later run cancels the earlier one and one build survives.
 
 On `main` each commit has its own concurrency group, so a frontend-only push can't cancel
-a server image build. The cost: when two server changes land close together, both build,
-and whichever **finishes** last owns dev `:main`/`:latest`. That is normally the newer
-commit. If the older one finishes last, dev stays on it until the next server build;
-dispatch `ci.yaml` on `main` to correct it.
+a server image build. When two server changes land close together, their image builds run
+one at a time, so the later one owns dev `:main`/`:latest`. If a third arrives, it replaces
+the one still waiting. The order is the order in which their tests finish: should the
+older commit's tests finish last, dev stays on it until the next server build. Dispatch
+`ci.yaml` on `main` to correct that.
 
 | Input                  | `is_release` (`release` branch) | dev (`main` / PR)               |
 | ---------------------- | ------------------------------- | ------------------------------- |

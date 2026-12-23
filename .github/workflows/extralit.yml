@@ -39,6 +39,18 @@ jobs:
         run: |
           uv sync
           uv cache prune --ci
+      - name: Set huggingface hub credentials
+        run: |
+          echo "HF_TOKEN_EXTRALIT_INTERNAL_TESTING=${{ secrets.HF_TOKEN_EXTRALIT_INTERNAL_TESTING }}" >> "$GITHUB_ENV"
+          echo "Enable HF access token"
+      # These mock the API, so they run while the server container boots.
+      - name: Run unit tests
+        env:
+          EXTRALIT_API_URL: http://localhost:6900
+          EXTRALIT_API_KEY: extralit.apikey
+        run: |
+          uv run pytest tests/unit --disable-warnings --cov=extralit --cov-report=term --cov-report=xml
+
       - name: Wait for extralit-container to start
         timeout-minutes: 3
         run: |
@@ -47,21 +59,10 @@ jobs:
           docker logs -f ${{ job.services.extralit-container.id }} &
           LOGS_PID=$!
           # Wait for the service to be ready
-          while ! curl -s -o /dev/null -XGET http://localhost:6900/api/v1/status; do sleep 10; done
+          while ! curl -s -o /dev/null -XGET http://localhost:6900/api/v1/status; do sleep 2; done
           echo "✅ Services are ready!"
           # Stop log streaming
           kill $LOGS_PID || true
-
-      - name: Set huggingface hub credentials
-        run: |
-          echo "HF_TOKEN_EXTRALIT_INTERNAL_TESTING=${{ secrets.HF_TOKEN_EXTRALIT_INTERNAL_TESTING }}" >> "$GITHUB_ENV"
-          echo "Enable HF access token"
-      - name: Run unit tests
-        env:
-          EXTRALIT_API_URL: http://localhost:6900
-          EXTRALIT_API_KEY: extralit.apikey
-        run: |
-          uv run pytest tests/unit --disable-warnings --cov=extralit --cov-report=term --cov-report=xml
 
       - name: Run integration tests
         env:
