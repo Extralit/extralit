@@ -5,6 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from redis.exceptions import ConnectionError as RedisConnectionError
+from rq.exceptions import NoSuchGroupError
 from rq.group import Group
 from rq.job import Job
 
@@ -106,7 +108,7 @@ class TestRQGroupsIntegration:
 
         with (
             patch.object(DocumentWorkflow, "get_by_document_id", return_value=mock_document_workflow),
-            patch("extralit_server.contexts.workflows.Group.fetch", side_effect=Exception("Group not found")),
+            patch("extralit_server.contexts.workflows.Group.fetch", side_effect=NoSuchGroupError),
         ):
             jobs = await get_jobs_for_document(db_mock, document_id)
 
@@ -237,7 +239,7 @@ class TestRQGroupsIntegration:
 
     def test_get_workflow_status_from_group_expired(self):
         """Test workflow status when group is expired or missing."""
-        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=Exception("Group expired")):
+        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=NoSuchGroupError):
             status = get_workflow_status_from_group("expired_group")
 
             assert status["status"] == "expired"
@@ -321,7 +323,7 @@ class TestRQGroupsIntegration:
 
     def test_is_workflow_resumable_group_expired(self):
         """Test workflow resumability when group is expired."""
-        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=Exception("Group expired")):
+        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=NoSuchGroupError):
             resumable = is_workflow_resumable("expired_group")
 
             assert resumable is False
@@ -369,10 +371,17 @@ class TestRQGroupsIntegration:
 
     def test_get_failed_jobs_in_group_expired(self):
         """Test failed job retrieval when group is expired."""
-        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=Exception("Group expired")):
+        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=NoSuchGroupError):
             failed_jobs = get_failed_jobs_in_group("expired_group")
 
             assert failed_jobs == []
+
+    def test_get_failed_jobs_in_group_raises_when_redis_is_down(self):
+        with (
+            patch("extralit_server.contexts.workflows.Group.fetch", side_effect=RedisConnectionError("down")),
+            pytest.raises(RedisConnectionError),
+        ):
+            get_failed_jobs_in_group("test_group_123")
 
     @pytest.mark.asyncio
     async def test_restart_failed_jobs_in_workflow_success(self, mock_document_workflow, mock_rq_group):

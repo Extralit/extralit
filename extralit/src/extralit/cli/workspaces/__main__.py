@@ -125,7 +125,6 @@ def list_workspaces() -> None:
 def add_user(
     ctx: typer.Context,
     username: str = typer.Argument(..., help="The username of the user to be added to the workspace"),
-    role: str = typer.Option("annotator", help="The role of the user in the workspace (annotator, owner)"),
 ) -> None:
     """Adds a user to a workspace."""
     workspace = ctx.obj
@@ -134,6 +133,8 @@ def add_user(
         client = init_callback()
 
         user = client.users(username)
+        if not user:
+            raise ValueError(f"User with username={username} not found.")
 
         if user.role == Role.owner:
             panel = get_themed_panel(
@@ -150,13 +151,7 @@ def add_user(
         if not workspace_obj:
             raise ValueError(f"Workspace with name={workspace.name} not found.")
 
-        user_obj = client.users(username=username)
-        if not user_obj:
-            raise ValueError(f"User with username={username} not found.")
-
-        from extralit._api._workspaces import WorkspaceUserRole
-
-        workspace_obj.add_user(user=user_obj, role=WorkspaceUserRole(role))
+        workspace_obj.add_user(user=user)
 
         # Display success message
         panel = get_themed_panel(

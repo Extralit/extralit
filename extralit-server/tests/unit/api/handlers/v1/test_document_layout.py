@@ -7,6 +7,7 @@ import pytest
 from docling_core.types.doc import BoundingBox, CoordOrigin, DocItemLabel, Size
 from docling_core.types.doc.document import CURRENT_VERSION
 from httpx import AsyncClient
+from obstore.exceptions import PermissionDeniedError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from extralit_server.constants import API_KEY_HEADER_NAME
@@ -174,16 +175,28 @@ class TestGetDocumentLayout:
         assert response.status_code == 404
         assert "No layout" in response.json()["detail"]
 
-    async def test_unreadable_stored_layout_is_404(self, async_client: AsyncClient, db, owner_auth_header):
+    async def test_layout_missing_from_storage_is_404(self, async_client: AsyncClient, db, owner_auth_header):
         document = await make_document(db, LAYOUT_METADATA)
 
         with patch(
             "extralit_server.api.handlers.v1.documents.layout_storage.load_layout",
-            new=AsyncMock(side_effect=RuntimeError("object missing")),
+            new=AsyncMock(side_effect=FileNotFoundError("object missing")),
         ):
             response = await async_client.get(f"/api/v1/documents/{document.id}/layout", headers=owner_auth_header)
 
         assert response.status_code == 404
+
+    async def test_storage_failure_is_500(self, async_client: AsyncClient, db, owner_auth_header):
+        document = await make_document(db, LAYOUT_METADATA)
+
+        with patch(
+            "extralit_server.api.handlers.v1.documents.layout_storage.load_layout",
+            new=AsyncMock(side_effect=PermissionDeniedError("access denied")),
+        ):
+            response = await async_client.get(f"/api/v1/documents/{document.id}/layout", headers=owner_auth_header)
+
+        assert response.status_code == 500
+        assert response.json() == {"detail": f"Layout for document `{document.id}` could not be loaded"}
 
     async def test_layout_from_a_newer_docling_is_409(self, async_client: AsyncClient, db, owner_auth_header):
         from pydantic import ValidationError
