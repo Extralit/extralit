@@ -69,7 +69,7 @@ jobs:
 
       # The frontend hooks need node_modules, so extralit-frontend.yml runs them.
       - name: Run pre-commit on changed files
-        if: contains(fromJSON('["synchronize"]'), github.event.action)
+        if: contains(fromJSON('["opened", "ready_for_review"]'), github.event.action)
         env:
           SKIP: frontend
         run: pipx run pre-commit==4.7.0 run --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure --color always
