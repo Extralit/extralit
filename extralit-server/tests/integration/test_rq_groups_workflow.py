@@ -6,6 +6,7 @@ from uuid import uuid4
 
 import pytest
 from httpx import AsyncClient
+from rq.exceptions import NoSuchGroupError
 from rq.group import Group
 from rq.job import Job
 
@@ -340,7 +341,7 @@ class TestRQGroupsWorkflowIntegration:
         await db.commit()
 
         # Mock expired group
-        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=Exception("Group expired")):
+        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=NoSuchGroupError):
             jobs = await get_jobs_for_document(db, test_document.id)
 
             assert len(jobs) == 1

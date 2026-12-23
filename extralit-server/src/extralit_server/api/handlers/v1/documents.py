@@ -305,10 +305,15 @@ async def get_document_layout(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Stored layout is not readable by docling-core {CURRENT_VERSION}: {e}",
         ) from e
+    except FileNotFoundError as e:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Layout for document `{document_id}` not found",
+        ) from e
     except Exception as e:
         _LOGGER.error(f"Error loading layout for document {document_id}: {e}", exc_info=True)
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail=f"Layout for document `{document_id}` could not be loaded",
         ) from e
 
