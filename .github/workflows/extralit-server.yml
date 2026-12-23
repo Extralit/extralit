@@ -64,8 +64,6 @@ jobs:
 
     env:
       HF_HUB_DISABLE_TELEMETRY: 1
-      # Traces with much less overhead than coverage's default core.
-      COVERAGE_CORE: sysmon
       EXTRALIT_STORAGE_URL: http://localhost:9000/extralit
       EXTRALIT_S3_ACCESS_KEY: minioadmin
       EXTRALIT_S3_SECRET_KEY: minioadmin

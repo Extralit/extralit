@@ -20,9 +20,6 @@ jobs:
           PASSWORD: 12345678
           API_KEY: extralit.apikey
     runs-on: ubuntu-latest
-    env:
-      # Traces with much less overhead than coverage's default core.
-      COVERAGE_CORE: sysmon
     defaults:
       run:
         working-directory: extralit
