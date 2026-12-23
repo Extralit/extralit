@@ -23,7 +23,7 @@ jobs:
   # One job, because every job is billed as at least a minute.
   changes:
     name: Detect changes and lint
-    if: false
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'main')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -38,15 +38,10 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-          ref: ${{ github.event.pull_request.head.sha }}
-
-      - run: echo "PARENT=$(git rev-parse HEAD^)" >> "$GITHUB_ENV"
 
       - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
-          token: ''
-          base: ${{ env.PARENT }}
           predicate-quantifier: some-with-excludes
           filters: |
             shared: &shared

@@ -20,7 +20,6 @@ jobs:
         with:
           # pre-commit compares the checkout with its parent.
           fetch-depth: 2
-          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Setup Node.js ⚙️
         uses: actions/setup-node@v7
