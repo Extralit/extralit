@@ -53,7 +53,7 @@ jobs:
 
       # Stricter than the checks above: warnings that --fix can repair fail here too.
       - name: Run the frontend pre-commit hooks on changed files
-        if: contains(fromJSON('["opened", "ready_for_review"]'), github.event.action)
+        if: contains(fromJSON('["synchronize"]'), github.event.action)
         run: pipx run pre-commit==4.7.0 run frontend --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure --color always
 
       - name: Run tests with coverage 🧪
