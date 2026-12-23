@@ -101,16 +101,17 @@ preview too). Both hand off to the same `build-docker-images.yml` +
 
 ## 2. Module → workflow routing
 
-[`ci.yaml`](../../.github/workflows/ci.yaml) is the entry point. Its first job lints the
-changed files and works out which modules changed; it then calls each changed module's
-workflow. The three module workflows have no triggers of their own.
+[`ci.yaml`](../../.github/workflows/ci.yaml) is the entry point. Its first job works out
+which modules changed, and it then calls each changed module's workflow. The pre-commit hooks
+run on the changed files only when a PR is opened or marked ready for review, so a green
+later push does not mean they passed. The three module workflows have no triggers of their own.
 
 | Event | Lint | Modules run | Publishes |
 | --- | --- | --- | --- |
-| `pull_request` | yes | changed ones | nothing |
-| push to `main` | yes | changed ones | dev server image, if the server changed |
+| `pull_request` | when opened or marked ready | changed ones | nothing |
+| push to `main` | no | changed ones | dev server image, if the server changed |
 | push to `release`, or manual dispatch | no | all three | server image |
-| `vX.Y.Z` tag | no | all three | both PyPI packages |
+| `vX.Y.Z` tag | no | SDK and server | both PyPI packages |
 
 `openapi/v1.json` and `ci.yaml` count as a change to all three modules. A module's own
 workflow file, and any local workflow or action it uses, counts as a change to that module.

@@ -1,10 +1,12 @@
 name: CI
 
-# Entry point for the package workflows. PRs and `main` run the packages they change. `release`,
-# tags and manual runs always run all three: the push that creates `release` carries no diff.
+# Entry point for the package workflows. PRs and `main` run the packages they change. `release`
+# and manual runs always run all three: the push that creates `release` carries no diff. Tags run
+# the two packages they publish. Lint runs only when a PR is opened or marked ready for review.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main, release]
     tags: ["v[0-9]+.[0-9]+.[0-9]+"]
@@ -65,13 +67,9 @@ jobs:
               - extralit-frontend/**
               - .github/workflows/extralit-frontend.yml
 
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-${{ runner.os }}-${{ hashFiles('.pre-commit-config.yaml') }}
-
       # The frontend hooks need node_modules, so extralit-frontend.yml runs them.
       - name: Run pre-commit on changed files
+        if: contains(fromJSON('["opened", "ready_for_review"]'), github.event.action)
         env:
           SKIP: frontend
         run: pipx run pre-commit==4.7.0 run --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure --color always
@@ -94,6 +92,6 @@ jobs:
   frontend:
     name: Frontend
     needs: changes
-    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
+    if: ${{ !cancelled() && github.ref_type != 'tag' && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
     uses: ./.github/workflows/extralit-frontend.yml
     secrets: inherit
