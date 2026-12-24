@@ -21,7 +21,7 @@ branches.
 | `main` | trunk, default branch; every merged PR | `extralitdev/*:main` + `:latest`, amd64 | `extralit-dev/develop` |
 | `release` | long-lived production pointer | `extralit/*:vX.Y.Z` + `:latest`, amd64+arm64 | `extralit/public-demo` |
 | `vX.Y.Z` tag | the release itself | — | PyPI, versioned docs, GitHub Release |
-| PR (`N/merge`) | preview | `extralitdev/*:pr-N`, amd64 | ephemeral `extralit-dev/pr-N` |
+| PR (`N/merge`) | preview | `extralitdev/*:pr-N`, amd64 | `extralit-dev/pr-201`, shared by all PRs |
 
 `release` is always a tagged point on `main`'s history: the release workflow
 pushes one version-stamp commit to `main`, `release`, and the tag **atomically**,
@@ -68,7 +68,7 @@ flowchart TD
     subgraph hf["Hugging Face"]
         demo["Space: extralit-public-demo.hf.space"]
         dev["Space: extralit-dev-develop.hf.space"]
-        prspace["PR preview Space: extralit-dev/pr-N"]
+        prspace["Shared preview Space: extralit-dev-pr-201.hf.space"]
     end
 
     rel -->|"atomic push: main + release + tag"| push
@@ -85,14 +85,14 @@ flowchart TD
     bhs -->|FROM server image + ES/Redis/OCR| spaceimg
     bhs -->|"commit digest pin (is_release=true)"| demo
     bhs -->|"commit digest pin (branch=main)"| dev
-    bhs -->|duplicate + retarget| prspace
+    bhs -->|"commit digest pin (any other branch)"| prspace
 ```
 
 **Key insight:** the HF Space image is built **`FROM` the `extralit-server`
 image**, and the server image bundles a **prebuilt frontend SPA** as its fallback
 UI. So the demo is rebuilt by whichever workflow rebuilds that server image: the
 **`extralit-server`** workflow drives `main` and `release`, and
-**`extralit-frontend.build-push-dev.yml`** drives per-PR ephemeral Spaces (it
+**`extralit-frontend.build-push-dev.yml`** drives the shared PR preview Space (it
 rebuilds the same server image — SPA baked in — so frontend-only PRs get a
 preview too). Both hand off to the same `build-docker-images.yml` +
 `repository_dispatch`. See [§6 Gotchas](#6-gotchas--operational-notes).
@@ -120,7 +120,7 @@ workflow file, and any local workflow or action it uses, counts as a change to t
 | ------------------- | --------------------------------- | --------------------------------------------- | --------------------------------------------------- | ----------------- |
 | `extralit-server/`  | `extralit-server.yml`             | `extralit-server/**`                          | `extralit-server` Docker image + PyPI wheel         | **Yes** (`main` → dev Space; `release` → public demo) |
 | `extralit-frontend/`| `extralit-frontend.yml`           | `extralit-frontend/**`                        | Prerendered SPA artifact (plus tests/lint)          | Indirect¹         |
-| *(server **or** frontend PR)* | `extralit-frontend.build-push-dev.yml` | **Non-fork** PR `ready_for_review` on `extralit-server/**` **or** `extralit-frontend/**`; or manual `pr_number` (works for forks too) | `extralitdev/extralit-server:pr-N` image → ephemeral Space | **Yes** (`extralit-dev/pr-N`) |
+| *(server **or** frontend PR)* | `extralit-frontend.build-push-dev.yml` | **Non-fork** PR `ready_for_review` on `extralit-server/**` **or** `extralit-frontend/**`; or manual `pr_number` (works for forks too) | `extralitdev/extralit-server:pr-N` image → shared preview Space | **Yes** (`extralit-dev/pr-201`) |
 | `extralit/` (SDK)   | `extralit.yml`                    | `extralit/**` (excl. `docs/`, `mkdocs.yml`)   | `extralit` PyPI wheel                               | No²               |
 | `extralit/docs/`    | `extralit.docs.yml`               | `extralit/docs/**`, `mkdocs.yml`              | Versioned docs via `mike` → `gh-pages`              | No                |
 | *(whole repo)*      | `release.yml`                     | manual dispatch only                          | version stamp on `main` + `release` + `vX.Y.Z` tag  | **Yes** (indirectly) |
@@ -132,7 +132,7 @@ artifact; the **live** UI is deployed separately by Vercel's native Git
 integration (configured in `extralit-frontend/vercel.ts`, not by any workflow).
 The SPA the *server* ships is downloaded from this workflow's artifact (see §3).
 A frontend-only change does not redeploy the public demo on its own — that needs
-a release — but a frontend-only **PR** *does* get an ephemeral preview (see §3a).
+a release — but a frontend-only **PR** *does* get a preview (see §3a).
 
 ² The SDK is published to PyPI and is *consumed by* the demo's CI for
 integration tests (it spins up `extralitdev/extralit-hf-space:latest` as a
@@ -186,7 +186,7 @@ tests and nothing else here;** their preview images come from
 `extralit-frontend.build-push-dev.yml` (§3a), which is the only caller that
 passes `pr_number`. Tag pushes are excluded too: the image is already built from
 `release` at the same SHA, and a tag-triggered build would dispatch
-`branch=vX.Y.Z`, which `resolve-env` would turn into a junk preview Space.
+`branch=vX.Y.Z`, which `resolve-env` would deploy over the shared preview Space.
 
 The `release` build is started by an explicit `workflow_dispatch` from
 `release.yml` as well as by the `release` push event, so it never depends on what the
@@ -205,7 +205,7 @@ older commit's tests finish last, dev stays on it until the next server build. D
 | Docker org             | `extralit/extralit-server`      | `extralitdev/extralit-server`   |
 | Platforms              | `linux/amd64,linux/arm64`       | `linux/amd64`                   |
 | Image tag              | `v<package_version>`            | branch name (cleaned) or `pr-N` |
-| Publish `:latest`      | only on `release`               | dev `:latest`, except PR previews (`pr_number` set) |
+| Publish `:latest`      | only on `release`               | dev `:latest`, only on `main` and never for a PR preview |
 
 The version comes from
 [`scripts/bump_version.py check`](../../scripts/bump_version.py), the single
@@ -227,8 +227,8 @@ cross-repo trigger:
 
 This hands off control — with `tag`, `is_release`, and `branch` — to the HF Space
 repo. `DISPATCH_BRANCH` is `github.ref_name` normally, or `<n>/merge` when the
-reusable build is called with the optional `pr_number` input (manual PR preview),
-so `resolve-env` routes to `pr_space_slug=pr-N`.
+reusable build is called with the optional `pr_number` input (PR preview),
+so `resolve-env` routes to the shared preview Space.
 
 > The `publish_release` job calls [`publish-pypi.yml`](../../.github/workflows/publish-pypi.yml),
 > shared with the SDK, to publish the `extralit-server` wheel to (Test)PyPI,
@@ -244,7 +244,7 @@ File: [`.github/workflows/extralit-frontend.build-push-dev.yml`](../../.github/w
 (its `name:` is **"Deploy PR preview HF Space"**)
 
 A single-purpose workflow that gives a server- **or** frontend-touching PR from a
-branch **in this repository** an ephemeral Space, deliberately decoupled from
+branch **in this repository** a deployed preview, deliberately decoupled from
 `ci.yaml` so it does **not** run on every push:
 
 - **Auto:** `pull_request: types: [ready_for_review]` on `extralit-server/**` or
@@ -255,9 +255,14 @@ branch **in this repository** an ephemeral Space, deliberately decoupled from
 - **Manual:** `workflow_dispatch` with a `pr_number` input — (re)deploy a chosen PR
   on demand, resolving `refs/pull/<n>/merge` so the run is self-contained.
 
+All PRs share one Space, `extralit-dev/pr-201`, because Hugging Face no longer lets an
+organization without a Team plan create Docker Spaces. The newest preview replaces the
+previous one, and the workflow has one concurrency group, so a newer preview also cancels
+an older one still building. Redeploy a replaced preview with the manual path.
+
 > **Fork PRs get no automatic preview.** Both guarded jobs carry
-> `github.event.pull_request.head.repo.fork == false` (`build` at :43,
-> `point-preview-at-pr-space` at :110; `build_docker_images` is skipped
+> `github.event.pull_request.head.repo.fork == false` (`build` and
+> `point-preview-at-pr-space`; `build_docker_images` is skipped
 > transitively via `needs`), because a fork PR receives no repository secrets —
 > the Docker login and cross-repo dispatch would fail. A maintainer *can* still
 > produce one: the **manual** path resolves `refs/pull/<n>/merge`, which exists for
@@ -268,12 +273,13 @@ Its `build` job downloads the prebuilt SPA and builds the wheel (no pytest), the
 calls the same [`build-docker-images.yml`](../../.github/workflows/extralit-server.build-docker-images.yml)
 with `is_release: false` and `pr_number`. Result: `extralitdev/extralit-server:pr-N`
 is pushed and the dispatch (`branch=<n>/merge`) drives the HF Space repo's
-`deploy-pr-space` job → **`extralit-dev/pr-N`** (`extralit-dev-pr-N.hf.space`).
+`deploy-space` job → **`extralit-dev/pr-201`** (`extralit-dev-pr-201.hf.space`).
 `main`/`release` deploys are untouched and still flow through §3.
 
 A third job, `point-preview-at-pr-space`, best-effort points the PR's **Vercel**
-preview at that PR's own Space by setting a branch-scoped `API_BASE_URL` preview
-env var and redeploying. It never blocks the pipeline.
+preview at the shared Space by setting a branch-scoped `API_BASE_URL` preview
+env var and redeploying. It never blocks the pipeline. The variable stays after another PR
+takes the Space, so an older PR's Vercel preview then talks to the newer PR's server.
 
 ---
 
@@ -284,29 +290,26 @@ File: [`extralit-hf-space/.github/workflows/build-hf-space.yml`](../../extralit-
 Entry points:
 - **`repository_dispatch` / `build-hf-space`** — the automated path from Stage A.
 - **`workflow_dispatch`** — manual rebuild of the current ref. Carries no
-  payload, so it always resolves to `staging`; a manual run **cannot** reach
+  payload, so it resolves to `staging` from `main` and `preview` from any other
+  branch; a manual run **cannot** reach
   production.
 
 ### Job `resolve-env`
 Pure-bash step that maps the dispatch payload to build parameters. It branches on
 `is_release` **first**; branch names only distinguish trunk from preview:
 
-| Payload                               | `env_name`   | `image_tag`          | `tag_latest` | `platforms`   | `pr_space_slug` |
-| ------------------------------------- | ------------ | -------------------- | ------------ | ------------- | --------------- |
-| `is_release=true`                     | `production` | payload `tag` (`v…`) | `true`       | `amd64,arm64` | — (empty)       |
-| `branch=main` (or `develop`†)         | `staging`    | payload `tag`        | `true`       | `amd64`       | — (empty)       |
-| any other branch (PR merge ref)       | `staging`    | payload `tag`        | `false`      | `amd64`       | `pr-N` / slug   |
-| `workflow_dispatch`                   | `staging`    | `latest`             | per ref      | `amd64`       | per ref         |
+| Payload                               | `env_name`   | `image_tag`          | `tag_latest` | `platforms`   |
+| ------------------------------------- | ------------ | -------------------- | ------------ | ------------- |
+| `is_release=true`                     | `production` | payload `tag` (`v…`) | `true`       | `amd64,arm64` |
+| `branch=main`                         | `staging`    | payload `tag`        | `true`       | `amd64`       |
+| any other branch (PR merge ref)       | `preview`    | payload `tag`        | `false`      | `amd64`       |
+| `workflow_dispatch` from `main`       | `staging`    | `main`               | `true`       | `amd64`       |
+| `workflow_dispatch`, other branch     | `preview`    | branch name          | `false`      | `amd64`       |
 
-† `develop` is a **migration alias** kept so dispatches still in flight from the
-pre-trunk monorepo land on staging instead of spinning up a stray preview Space.
-Remove it once the trunk flip has been verified.
-
-`env_name` selects the GitHub **Environment** (`production` vs `staging`), which
+`env_name` selects the GitHub **Environment** (`production`, `staging` or `preview`), which
 is how per-environment secrets/vars are scoped: `DOCKER_REPO`,
 `EXTRALIT_SERVER_IMAGE`, `HF_SPACE_ID`,
-`DOCKER_USERNAME`/`DOCKER_PASSWORD` (plus `HF_TOKEN` on `staging`, which only
-`deploy-pr-space` still uses — see §4).
+`DOCKER_USERNAME`/`DOCKER_PASSWORD`.
 
 Note the environments carry **no protection rules and no branch policy**, so
 `environment:` here is a scoping mechanism, not an approval gate. What actually
@@ -326,9 +329,9 @@ The [`Dockerfile`](../../extralit-hf-space/Dockerfile) does
 8.17**, **Redis**, the **OCR/PDF-extraction** package, and a Procfile-based
 multi-process runtime (elastic + redis + RQ workers + FastAPI). Pushed to
 `extralit/extralit-hf-space` (production) or `extralitdev/extralit-hf-space`
-(staging), tagging `:latest` when `tag_latest=true`.
+(staging and preview), tagging `:latest` when `tag_latest=true`.
 
-### Job `deploy-space` — *non-PR builds only* (`pr_space_slug == ''`)
+### Job `deploy-space`
 Deploys by **committing to the Space repo**, not by restarting it. The Space is a
 thin `FROM <pushed image>` Dockerfile; the job rewrites that `FROM` line to the
 **digest** `build` just pushed and commits it, and HF rebuilds on the new commit.
@@ -376,37 +379,23 @@ rather than falling back to an ambient credential.
 Each Space registers a publisher pinned to repo `Extralit/extralit-hf-space`,
 branch `main`, workflow `build-hf-space.yml`. Those claims are satisfied by
 *every* job in this file, so the `id-token: write` grant is deliberately scoped to
-this job alone — `build` and `deploy-pr-space` inherit only the workflow-level
+this job alone — `build` inherits only the workflow-level
 `contents: read` and therefore cannot mint a token to exchange at all.
 
 `HF_SPACE_ID` is the environment-scoped Space (see §5): the **`production`**
 environment points at `extralit/public-demo` — the live public demo served at
-**<https://extralit-public-demo.hf.space>** — while the **`staging`**
+**<https://extralit-public-demo.hf.space>** — the **`staging`**
 environment points at `extralit-dev/develop`
-(`extralit-dev-develop.hf.space`).
-
-### Job `deploy-pr-space` — *PR builds only* (`pr_space_slug != ''`)
-Runs under `environment: staging`. Creates an ephemeral preview Space per PR:
-1. `duplicate_space("extralit-dev/develop" → "extralit-dev/pr-N")` (cpu-basic) on
-   first run, writing a README that enables `app_port: 6900`.
-2. **Propagates config.** `duplicate_space` copies files but **not** secrets/variables,
-   so the job forwards the `staging` GitHub environment's `EXTRALIT_*` onto the Space —
-   env **secrets** → `add_space_secret`, env **variables** → `add_space_variable`. It
-   strictly filters to the `EXTRALIT_` prefix (via `toJSON(secrets)`/`toJSON(vars)`), so
-   `HF_TOKEN`/`DOCKER_*`/the GitHub token are never pushed; only keys are logged.
-3. Uploads a one-line `Dockerfile` (`FROM extralitdev/extralit-hf-space:pr-N`) so
-   the preview Space tracks the PR's image.
+(`extralit-dev-develop.hf.space`), and the **`preview`** environment points at
+`extralit-dev/pr-201` (`extralit-dev-pr-201.hf.space`).
 
 > **The Space `extralit-dev/develop` keeps its name.** It is a Hugging Face
 > resource, not a git branch. The custom OAuth app is pinned to its
 > `extralit-dev-develop.hf.space` callback, so renaming it breaks sign-in. This is
 > the one place the word "develop" legitimately survives the trunk migration.
 
-> **OAuth is not wired for previews.** That same pinning means ephemeral `pr-N`
-> domains can't serve the callback, so sign-in won't work on a preview. Do **not**
-> put `EXTRALIT_ELASTICSEARCH`/`EXTRALIT_REDIS_URL` in the `staging` env — the
-> bundle runs its own ES/Redis at `localhost` and the generic filter would
-> otherwise override them.
+> **Sign-in on previews.** The preview address is fixed, so so sign-in can work there. The Space
+> declares `hf_oauth: true`, and Hugging Face then supplies the OAuth app.
 
 ---
 
@@ -418,52 +407,32 @@ resolve **per environment**.
 
 ### `extralit/extralit-hf-space` — Environment **variables** (`vars.*`)
 
-| Variable               | `production` environment      | `staging` environment           |
-| ---------------------- | ----------------------------- | ------------------------------- |
-| `DOCKER_REPO`          | `extralit/extralit-hf-space`  | `extralitdev/extralit-hf-space` |
-| `EXTRALIT_SERVER_IMAGE`| `extralit/extralit-server`    | `extralitdev/extralit-server`   |
-| `HF_SPACE_ID`          | `extralit/public-demo`        | `extralit-dev/develop`          |
+| Variable               | `production` environment      | `staging` environment           | `preview` environment           |
+| ---------------------- | ----------------------------- | ------------------------------- | ------------------------------- |
+| `DOCKER_REPO`          | `extralit/extralit-hf-space`  | `extralitdev/extralit-hf-space` | `extralitdev/extralit-hf-space` |
+| `EXTRALIT_SERVER_IMAGE`| `extralit/extralit-server`    | `extralitdev/extralit-server`   | `extralitdev/extralit-server`   |
+| `HF_SPACE_ID`          | `extralit/public-demo`        | `extralit-dev/develop`          | `extralit-dev/pr-201`           |
 
-> These environments were previously named `main` and `develop`. They were
+> `production` and `staging` were previously named `main` and `develop`. They were
 > renamed so the names describe the deploy target rather than a branch, and
 > survive any future branch rename.
 
 > The `HF_SPACE_ID` values map to Space URLs `<owner>-<name>.hf.space`:
 > `extralit/public-demo` → **extralit-public-demo.hf.space** (the public demo,
 > deployed from `release`); `extralit-dev/develop` → extralit-dev-develop.hf.space
-> (deployed from `main`). There are **no** repo-level variables in this repo.
-
-> **`EXTRALIT_*` on the `staging` env (consumed by `deploy-pr-space`).** Any
-> `EXTRALIT_*` **variable** or **secret** added to the `staging` environment is forwarded
-> verbatim onto each `pr-N` Space (§4). Recommended: `EXTRALIT_DATABASE_URL`,
-> `EXTRALIT_S3_ACCESS_KEY`/`SECRET_KEY` and `EXTRALIT_AUTH_SECRET_KEY` as **secrets**;
-> `EXTRALIT_STORAGE_URL`, `EXTRALIT_S3_REGION`, `EXTRALIT_BASE_URL`, `EXTRALIT_CORS_ORIGINS`
-> as **variables**. Set with `gh secret set <KEY> --env staging` /
-> `gh variable set <KEY> --env staging --body <val>`.
+> (deployed from `main`); `extralit-dev/pr-201` → extralit-dev-pr-201.hf.space (deployed
+> from the newest PR preview). Runtime `EXTRALIT_*` config is set in each Space's own
+> settings; no workflow forwards it. There are **no** repo-level variables in this repo.
 
 ### `extralit/extralit-hf-space` — **Secrets** (names only)
 
-| Secret            | Repo-level | `production` env | `staging` env |
-| ----------------- | :--------: | :--------------: | :-----------: |
-| `HF_TOKEN`        |     —      |        —         |      ✅       |
-| `DOCKER_USERNAME` |     —      |        ✅        |      ✅       |
-| `DOCKER_PASSWORD` |     —      |        ✅        |      ✅       |
+| Secret            | Repo-level | `production` env | `staging` env | `preview` env |
+| ----------------- | :--------: | :--------------: | :-----------: | :-----------: |
+| `DOCKER_USERNAME` |     —      |        ✅        |      ✅       |      ✅       |
+| `DOCKER_PASSWORD` |     —      |        ✅        |      ✅       |      ✅       |
 
-`HF_TOKEN` survives **only** on `staging`, and only for `deploy-pr-space`.
-Trusted Publishers scope a token to an *existing* repo, so they cannot cover
-`duplicate_space()`, which creates `extralit-dev/pr-N` on demand. That leaves the
-remaining token's write access confined to the `extralit-dev` org — nothing can
-reach `extralit/public-demo` with a stored credential.
-
-> Deleting the repo-level `HF_TOKEN` is part of this, not an afterthought:
-> `secrets.HF_TOKEN` silently falls back to it, so leaving it in place would make
-> removing the `production` override purely cosmetic.
->
-> **Order matters.** This table is the state *after* a production release has
-> deployed keyless end-to-end. Until then both overrides stay, so reverting
-> `deploy-space` to a stored token remains a one-commit rollback — deleting them
-> early costs nothing on the deploy path (nothing reads `secrets.HF_TOKEN` there
-> anymore) but throws away that escape hatch.
+No environment needs an `HF_TOKEN`: all three Spaces already exist, so Trusted Publishers
+cover every deploy.
 
 ### `extralit/extralit` (monorepo)
 
@@ -499,7 +468,7 @@ the Actions logs when debugging a deploy.
 | `IMAGE_TAG`              | `v<package_version>`             | branch (cleaned) or `pr-N`        |
 | `SERVER_DOCKER_IMAGE`    | `extralit/extralit-server`       | `extralitdev/extralit-server`     |
 | `HF_SPACES_DOCKER_IMAGE` | `extralit/extralit-hf-space`     | `extralitdev/extralit-hf-space`   |
-| `PUBLISH_LATEST`         | `inputs.publish_latest`          | `true` (PR preview: `false`)      |
+| `PUBLISH_LATEST`         | `inputs.publish_latest`          | `true` on `main`, else `false`    |
 | `DOCKER_USERNAME/PASSWORD`| `AR_DOCKER_*` secrets            | `AR_DOCKER_*_DEV` secrets         |
 | `DISPATCH_BRANCH`        | `github.ref_name`                | `github.ref_name`, or `<n>/merge` when `pr_number` set |
 
@@ -518,15 +487,12 @@ The cross-repo `client-payload` carries the handoff state:
 | `PAYLOAD_BRANCH`            | `client_payload.branch`                   | trunk vs preview routing                         |
 | `PAYLOAD_IS_RELEASE`        | `client_payload.is_release`               | **the** production signal; selects `production` env / multi-arch |
 | `env_name` *(output)*       | resolved from payload                     | `environment:` → which `vars.*`/`secrets.*` load |
-| `image_tag` *(output)*      | payload tag, or `latest` (manual)         | Docker tag built & deployed                      |
+| `image_tag` *(output)*      | payload tag, or branch name (manual)      | Docker tag built & deployed                      |
 | `tag_latest` *(output)*     | `true` on release/trunk                   | also tag/push `:latest`                          |
-| `platforms` *(output)*      | `amd64` (staging) / `amd64,arm64` (release) | buildx target platforms                        |
-| `pr_space_slug` *(output)*  | `pr-N` / slug for preview refs            | empty → deploy live Space; set → PR preview     |
+| `platforms` *(output)*      | `amd64` (staging, preview) / `amd64,arm64` (release) | buildx target platforms                        |
 | `DOCKER_TAGS`               | `${DOCKER_REPO}:${IMAGE_TAG}[,:latest]`   | tags pushed by build job                          |
 | `EXTRALIT_SERVER_IMAGE` *(build-arg)* | `vars.EXTRALIT_SERVER_IMAGE`    | base image the Space is built `FROM`             |
-| `EXTRALIT_VERSION` *(build-arg)*      | `image_tag`                     | base image tag (→ Dockerfile `ARG`)              |
-| `SOURCE_SPACE`              | `extralit-dev/develop` (hardcoded)        | template duplicated for PR preview Spaces        |
-| `DOCKER_REPO` (pr job)      | `extralitdev/extralit-hf-space` (hardcoded)| image PR preview Space points at                |
+| `EXTRALIT_VERSION` *(build-arg)*      | `image_tag`, or `latest` (manual) | base image tag (→ Dockerfile `ARG`)              |
 
 > The `extralit-hf-space` [`Dockerfile`](../../extralit-hf-space/Dockerfile)
 > consumes the two build-args as `ARG EXTRALIT_SERVER_IMAGE` and
@@ -548,7 +514,8 @@ The cross-repo `client-payload` carries the handoff state:
   included (see §3).
 - **PR previews cover frontend too.** Marking a **non-fork** PR (server **or**
   frontend) **ready for review** triggers `extralit-frontend.build-push-dev.yml` →
-  ephemeral `extralit-dev/pr-N`. It does **not** rebuild on later pushes (by
+  the shared `extralit-dev/pr-201`, replacing the previous preview. It does **not**
+  rebuild on later pushes (by
   design); use **Actions → Deploy PR preview HF Space → Run workflow** with the
   `pr_number` to refresh. That manual path is also the only way to preview a
   **fork** PR (§3a). Previews are dev-org images and never touch `:latest` or
@@ -570,9 +537,9 @@ The cross-repo `client-payload` carries the handoff state:
   `arm64` is added only for `is_release` builds.
 - **Manual recovery.** You can rebuild/redeploy the **staging** Space directly
   from the `extralit-hf-space` repo via **Actions → Build & Deploy HF Space → Run
-  workflow**, bypassing the monorepo. To redeploy **production**, re-run the
+  workflow** on `main`, bypassing the monorepo. To redeploy **production**, re-run the
   original dispatch-triggered run so its `client_payload` (and its `is_release`
-  flag) is replayed — a fresh manual dispatch always resolves to staging.
+  flag) is replayed — a fresh manual dispatch never resolves to production.
 
 ---
 
@@ -606,7 +573,7 @@ The cross-repo `client-payload` carries the handoff state:
    versioned docs (`mike deploy X.Y` + `stable`), and the GitHub Release.
 7. Public demo live at **<https://extralit-public-demo.hf.space>**.
 
-### PR preview → ephemeral Space (`pr-N`)
+### PR preview → shared Space (`pr-201`)
 
 1. A PR touching `extralit-server/**` or `extralit-frontend/**` is marked **ready
    for review** (or run manually with `pr_number=N`).
@@ -614,7 +581,8 @@ The cross-repo `client-payload` carries the handoff state:
 3. `build_docker_images` (`is_release=false`, `pr_number=N`) → pushes
    `extralitdev/extralit-server:pr-N` (amd64, no `:latest`).
 4. `repository_dispatch(build-hf-space, {tag: pr-N, is_release: false, branch: N/merge})`.
-5. `build-hf-space.yml` → `resolve-env` (env=`staging`, `pr_space_slug=pr-N`) → builds
-   `extralitdev/extralit-hf-space:pr-N`, then `deploy-pr-space` duplicates
-   `extralit-dev/develop` → **`extralit-dev/pr-N`** and points it at the image.
-6. Preview live at **`https://extralit-dev-pr-N.hf.space`**.
+5. `build-hf-space.yml` → `resolve-env` (env=`preview`) → builds
+   `extralitdev/extralit-hf-space:pr-N`, then `deploy-space` commits that image's digest to
+   **`extralit-dev/pr-201`**, which rebuilds.
+6. Preview live at **<https://extralit-dev-pr-201.hf.space>** until the next preview
+   replaces it.
