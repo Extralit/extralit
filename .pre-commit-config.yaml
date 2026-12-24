@@ -36,8 +36,6 @@ repos:
     rev: v1.7.12
     hooks:
       - id: actionlint
-        # GitHub runners ship shellcheck and most laptops don't; keep results the same.
-        args: ["-shellcheck="]
 
   ##############################################################################
   # extralit SDK specific hooks

@@ -80,7 +80,7 @@ jobs:
 
       - name: Deploy Extralit docs (release $version)
         run: |
-          version=$(echo $TAG_VERSION | awk -F \. {'print $1"."$2'})
+          version=$(echo "$TAG_VERSION" | awk -F. '{print $1"."$2}')
           echo "Deploying version ${version}"
           # One-time migration, then a permanent no-op: the pre-trunk workflow published `stable`
           # as its own *version* (a duplicate copy of the docs). mike refuses an alias whose name
@@ -101,7 +101,6 @@ jobs:
         id: delete_deployment
         run: |
           versions=$(uv run mike list)
-          formatted_versions=$(echo "$versions" | tr ',' '\n' | tr -d '[]')
           for version in $versions; do
             if [[ $version == docs_* ]]; then
               echo "Deleting version: $version"
@@ -113,7 +112,7 @@ jobs:
       - name: Extract branch name
         id: extract_branch_name
         shell: bash
-        run: echo "branch_name=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}" | sed 's/\//_/g'  >> $GITHUB_OUTPUT
+        run: echo "branch_name=${GITHUB_HEAD_REF:-${GITHUB_REF#refs/heads/}}" | sed 's/\//_/g' >> "$GITHUB_OUTPUT"
 
       - name: Deploy Extralit docs (branch /docs/*)
         run: uv run mike deploy ${{ steps.extract_branch_name.outputs.branch_name }} --prop-set hidden=true --push

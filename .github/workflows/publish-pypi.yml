@@ -47,7 +47,7 @@ jobs:
       - name: Test Installing 🍿
         continue-on-error: true
         run: |
-          pip install --index-url https://test.pypi.org/simple --no-deps ${{ inputs.package }}==$PACKAGE_VERSION
+          pip install --index-url https://test.pypi.org/simple --no-deps "${{ inputs.package }}==$PACKAGE_VERSION"
 
       - name: Publish Package to PyPI 🥩
         run: |
