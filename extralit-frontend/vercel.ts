@@ -8,8 +8,9 @@
 // destinations at build time:
 //   - Production (main):      https://extralit-public-demo.hf.space   (HF extralit/public-demo)
 //   - Preview (develop/PRs):  https://extralit-dev-develop.hf.space   (HF extralit-dev/develop)
-//   - Per-PR override:        https://extralit-dev-pr-<n>.hf.space     (branch-scoped Preview var,
-//                             set opportunistically by extralit-frontend.build-push-dev.yml)
+//   - Deployed PR preview:    https://extralit-dev-pr-201.hf.space    (HF extralit-dev/pr-201, shared
+//                             by all PRs; branch-scoped Preview var, set opportunistically
+//                             by extralit-frontend.build-push-dev.yml)
 import { routes } from "@vercel/config/v1";
 import type { VercelConfig } from "@vercel/config/v1";
 

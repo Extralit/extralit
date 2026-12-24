@@ -14,7 +14,7 @@ on:
         type: boolean
 
       pr_number:
-        description: "When set (manual PR preview), tag the dev image pr-<n> and dispatch branch <n>/merge so the HF Space repo deploys extralit-dev/pr-<n>."
+        description: "When set (PR preview), tag the dev image pr-<n> and dispatch branch <n>/merge so the HF Space repo deploys it to the shared preview Space."
         required: false
         type: string
         default: ""
@@ -25,14 +25,14 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      # <n>/merge for manual PR previews, so the HF-Space repo's resolve-env routes to
-      # pr_space_slug=pr-<n>; otherwise the ref that triggered the build.
+      # <n>/merge for PR previews, so the HF-Space repo's resolve-env routes to the shared
+      # preview Space; otherwise the ref that triggered the build.
       DISPATCH_BRANCH: ${{ inputs.pr_number != '' && format('{0}/merge', inputs.pr_number) || github.ref_name }}
       PLATFORMS: ${{ inputs.is_release && 'linux/amd64,linux/arm64' || 'linux/amd64' }}
       SERVER_DOCKER_IMAGE: ${{ inputs.is_release && 'extralit/extralit-server' || 'extralitdev/extralit-server' }}
       HF_SPACES_DOCKER_IMAGE: ${{ inputs.is_release && 'extralit/extralit-hf-space' || 'extralitdev/extralit-hf-space' }}
-      # A PR preview never moves dev :latest.
-      PUBLISH_LATEST: ${{ (inputs.is_release && inputs.publish_latest) || (!inputs.is_release && inputs.pr_number == '') }}
+      # Only `main` moves dev :latest. A preview dispatched from `main` still has `pr_number` set.
+      PUBLISH_LATEST: ${{ (inputs.is_release && inputs.publish_latest) || (!inputs.is_release && inputs.pr_number == '' && github.ref == 'refs/heads/main') }}
 
     steps:
       - uses: actions/checkout@v7
