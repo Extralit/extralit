@@ -279,7 +279,9 @@ is pushed and the dispatch (`branch=<n>/merge`) drives the HF Space repo's
 A third job, `point-preview-at-pr-space`, best-effort points the PR's **Vercel**
 preview at the shared Space by setting a branch-scoped `API_BASE_URL` preview
 env var and redeploying. It never blocks the pipeline. The variable stays after another PR
-takes the Space, so an older PR's Vercel preview then talks to the newer PR's server.
+takes the Space, so an older PR's Vercel preview then sends its requests,
+sign-in included, to the newer PR's server. A new preview likewise talks to the previous
+PR's server until its own build is live.
 
 ---
 
@@ -291,7 +293,8 @@ Entry points:
 - **`repository_dispatch` / `build-hf-space`** — the automated path from Stage A.
 - **`workflow_dispatch`** — manual rebuild of the current ref. Carries no
   payload, so it resolves to `staging` from `main` and `preview` from any other
-  branch; a manual run **cannot** reach
+  branch. Only `main` can deploy, because each Space's publisher is pinned to it (see
+  `deploy-space`); from another branch the image builds but the deploy fails. A manual run **cannot** reach
   production.
 
 ### Job `resolve-env`
@@ -321,7 +324,7 @@ Builds the self-contained Space image **on top of the server image**:
 ```yaml
 build-args: |
   EXTRALIT_SERVER_IMAGE=${{ vars.EXTRALIT_SERVER_IMAGE }}
-  EXTRALIT_VERSION=${{ needs.resolve-env.outputs.image_tag }}
+  EXTRALIT_VERSION=${{ github.event_name == 'workflow_dispatch' && 'latest' || needs.resolve-env.outputs.image_tag }}
 ```
 
 The [`Dockerfile`](../../extralit-hf-space/Dockerfile) does
