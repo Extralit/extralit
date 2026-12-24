@@ -37,30 +37,28 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install uv
-        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
-
       - name: Read package info
         id: package-info
         run: |
           PACKAGE_VERSION=$(python3 scripts/bump_version.py check)
           PACKAGE_NAME="extralit-server"
-          echo "PACKAGE_NAME=$PACKAGE_NAME" >> $GITHUB_OUTPUT
-          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> $GITHUB_OUTPUT
+          echo "PACKAGE_NAME=$PACKAGE_NAME" >> "$GITHUB_OUTPUT"
+          echo "PACKAGE_VERSION=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
           echo "$PACKAGE_NAME==$PACKAGE_VERSION"
 
-      - name: Get Docker image tag from GITHUB_REF
-        if: ${{ !inputs.is_release }}
-        id: docker-image-tag-from-ref
-        uses: ./.github/actions/docker-image-tag-from-ref
+      - name: Extract OCI image metadata
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ${{ env.SERVER_DOCKER_IMAGE }}
 
       - name: Resolve the image tag
-        run: echo "IMAGE_TAG=$TAG" >> $GITHUB_ENV
+        run: echo "IMAGE_TAG=$TAG" >> "$GITHUB_ENV"
         env:
           TAG: >-
             ${{ inputs.is_release && format('v{0}', steps.package-info.outputs.PACKAGE_VERSION)
             || (inputs.pr_number != '' && format('pr-{0}', inputs.pr_number)
-            || steps.docker-image-tag-from-ref.outputs.docker-image-tag) }}
+            || steps.meta.outputs.version) }}
 
       - name: Set up QEMU
         if: ${{ inputs.is_release }}
@@ -80,13 +78,6 @@ jobs:
         with:
           name: extralit-server
           path: extralit-server/docker/server/dist
-
-      # Only `labels` is consumed downstream; tags come from IMAGE_TAG, not from this step.
-      - name: Extract OCI image metadata
-        id: meta
-        uses: docker/metadata-action@v6
-        with:
-          images: ${{ env.SERVER_DOCKER_IMAGE }}
 
       - name: Build and push `extralit-server` image
         uses: docker/build-push-action@v7

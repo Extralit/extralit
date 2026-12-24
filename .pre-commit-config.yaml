@@ -76,6 +76,7 @@ repos:
       # "$@" drops it); `${@#extralit-frontend/}` strips the prefix so paths resolve after
       # the cd. `npx --no` fails instead of downloading when node_modules is missing.
       - id: frontend-oxlint
+        alias: frontend
         name: "Lint and fix extralit-frontend files with oxlint"
         entry: bash -c 'cd extralit-frontend && npx --no -- oxlint --quiet --fix --no-error-on-unmatched-pattern "${@#extralit-frontend/}"' --
         language: system
@@ -83,6 +84,7 @@ repos:
         require_serial: true
 
       - id: frontend-eslint
+        alias: frontend
         name: "Lint and fix extralit-frontend Vue templates and i18n with eslint"
         entry: bash -c 'cd extralit-frontend && npx --no -- eslint --fix --cache --cache-location node_modules/.cache/eslint/ --no-warn-ignored "${@#extralit-frontend/}"' --
         language: system
@@ -90,23 +92,9 @@ repos:
         require_serial: true
 
       - id: frontend-format
+        alias: frontend
         name: "Format extralit-frontend files with oxfmt"
         entry: bash -c 'cd extralit-frontend && npx oxfmt --no-error-on-unmatched-pattern "${@#extralit-frontend/}"' --
         language: system
         files: '^extralit-frontend/.*\.(js|mjs|cjs|jsx|ts|mts|cts|tsx|vue|json|jsonc|css|scss|md|html)$'
         pass_filenames: true
-
-
-ci:
-  autofix_commit_msg: |
-    [pre-commit.ci] auto fixes from pre-commit.com hooks
-    for more information, see https://pre-commit.ci
-  autofix_prs: true
-  autoupdate_branch: ""
-  autoupdate_commit_msg: "[pre-commit.ci] pre-commit autoupdate"
-  autoupdate_schedule: weekly
-  skip:
-    - frontend-format # Requires npm dependencies to be installed in extralit-frontend
-    - frontend-oxlint # Requires npm dependencies to be installed in extralit-frontend
-    - frontend-eslint # Requires npm dependencies to be installed in extralit-frontend
-  submodules: false

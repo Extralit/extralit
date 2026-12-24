@@ -36,5 +36,5 @@ jobs:
         run: |
           services=$(gcloud run services list --project=argilla-ci --format="value(metadata.name)")
           for service in $services; do
-            gcloud run services delete $service --project=argilla-ci --region=europe-southwest1 --quiet
+            gcloud run services delete "$service" --project=argilla-ci --region=europe-southwest1 --quiet
           done

@@ -37,7 +37,7 @@ jobs:
         run: |
           service_name="extralit-quickstart-pr-${{ github.event.pull_request.number }}"
           services=$(gcloud run services list --project=argilla-ci --format="value(metadata.name)")
-          if echo "$services" | grep -q "$service_name"; then
+          if grep -q "$service_name" <<< "$services"; then
             echo "Service '$service_name' exists. Removing it..."
             gcloud run services delete $service_name --project=argilla-ci --region=europe-southwest1 --quiet
           else
