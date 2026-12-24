@@ -127,7 +127,7 @@ jobs:
           set -euo pipefail
           # Bake the compiled SPA into the wheel's static dir. Fail loudly if it's missing or
           # empty, otherwise the server ships with no statics and 404s every route.
-          cp -r ../extralit-frontend/.output/public src/extralit_server/static
+          cp -R ../extralit-frontend/.output/public src/extralit_server/static
           test -f src/extralit_server/static/index.html
           uv build
 

@@ -31,10 +31,10 @@ jobs:
     steps:
       - name: Wait for PyPI to serve this version
         env:
-          VERSION: ${{ github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          version="${VERSION#v}"
+          version="${TAG#v}"
           for pkg in extralit extralit-server; do
             echo "::group::Waiting for $pkg==$version"
             for attempt in $(seq 1 60); do
