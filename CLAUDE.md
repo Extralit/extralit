@@ -6,6 +6,7 @@
 - **extralit/**: Python SDK client
 - **extralit-hf-space/**: Self-contained HF Spaces deployment bundle (Docker; bundles Elasticsearch + Redis + OCR) — git submodule
 - **Vector DB**: Elasticsearch/OpenSearch (migrating to Lancedb)
+- **docs/adr/**: architecture decision records; read `docs/adr/README.md` before writing one
 
 ### Key Patterns
 - Backend: SQLAlchemy ORM, Alembic migrations, async pytest
