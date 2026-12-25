@@ -33,7 +33,7 @@ In the context of a frontend and an SDK that both call the server, facing an API
 
 - G1 (must): − nothing compares them, so this approach is out
 - G2: − the same
-- G3: +
+- G3: + repositories already use it
 - Reversible: yes
 
 ### B. Generated types, hand-written repositories (chosen)

@@ -113,13 +113,13 @@ Embedding jobs go to the `embed` queue, which a default worker does not serve. I
 python -m extralit_server worker --queues embed --num-workers 1
 ```
 
-After changing the model, or if a processing job failed for good, queue the missing work with:
+After changing the model, or if a chunk or embedding job failed for good, queue the missing work with:
 
 ```sh
 python -m extralit_server retrieval backfill
 ```
 
-Run it again only after those jobs finish, or they are queued twice. Changing the model adds a new vector column; the old one is kept.
+Backfill skips a PDF whose layout job failed before its first `1.docling.json` was written; restart that document's workflow instead. Run backfill again only after those jobs finish, or they are queued twice. Changing the model adds a new vector column; the old one is kept.
 
 ### Redis
 

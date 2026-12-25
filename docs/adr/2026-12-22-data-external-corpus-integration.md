@@ -41,7 +41,7 @@ In the context of instances that keep PDFs, layout and chunks in their own S3 st
 - G1 (must): + the instance only reads from the corpus; nothing is written to it
 - G2: + the worker runs the query against the corpus storage itself
 - G3: + every query reads the current corpus version
-- G4: 0 two separate queries at first; a combined query needs engine support and a shared embedding model
+- G4: 0 two separate queries at first; a combined query needs one engine session that can read both stores, and for vectors a shared embedding model
 - Reversible: yes, the instance holds no corpus data
 
 The instance registers the corpus namespace as a read-only source. A worker asks the namespace server where a corpus table lives and receives storage credentials, then reads object storage directly. Importing a paper by DOI can reuse the corpus's parsed text instead of running OCR. An instance can record the corpus version a search ran against, which makes a literature search reproducible.

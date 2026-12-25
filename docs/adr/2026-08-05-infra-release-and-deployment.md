@@ -34,7 +34,7 @@ In the context of a monorepo that ships a server image, two PyPI packages and a 
 
 - G1 (must): 0 production followed branch names
 - G2 (must): − versions, tags and branches were updated by hand, so this approach is out
-- G3: −
+- G3: − each manual step took effect at once
 - G4: + a Space per PR
 - Reversible: yes
 

@@ -62,8 +62,8 @@ chunk job     -> layout/chunks.lance
 embed job     -> fills the model's vector column (only when a model is set)
 ```
 
-- **Jobs are queued together** and run even if the one before fails. A failed analysis still leaves a usable PDF, and a job waiting on a failed one would otherwise never finish.
-- **Finding stale data:** items and chunks store the hash of the `1.docling.json` they came from. `retrieval backfill` compares hashes and queues what differs. Search does not check them.
+- **The analysis, layout and chunk jobs are queued together**, and each runs even if the one before fails. A failed analysis still leaves a usable PDF, and a job waiting on a failed one would otherwise never finish. The chunk job queues the embed job once it has stored the chunks.
+- **Finding stale data:** items and chunks store the hash of the `1.docling.json` they came from. `retrieval backfill` compares the file's hash with the chunks only, and queues a chunk job where they differ. Search does not check them.
 - **One chunk per layout item**, never split; the embedding model cuts off long text. The reason is not recorded.
 - **Chunk ids come from the document id and text**, not the headings above. A changed heading therefore keeps the old vector.
 - **One vector column per model**, empty until filled. A model whose dimensions differ from its column is rejected.
