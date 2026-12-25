@@ -298,10 +298,6 @@ class TableQuestionResponseValueValidator:
         self._validate_columns_are_available_at_question_settings(table_question_settings)
 
     def _validate_value_type(self) -> None:
-        # Additive contract: a bare dict is the 1-row case, a list is N rows.
-        # Restored from the deleted `validators/v2/values.py::_validate_table` (046a3069f);
-        # the fold kept only the read half of this contract (see the module docstring on
-        # tests/unit/validators/test_table_response_values.py).
         rows = self._response_value if isinstance(self._response_value, list) else [self._response_value]
         for row in rows:
             if not isinstance(row, dict):

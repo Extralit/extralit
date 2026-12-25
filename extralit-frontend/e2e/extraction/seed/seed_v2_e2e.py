@@ -190,8 +190,7 @@ def main() -> None:
         ).raise_for_status()
 
         # Competing `label` suggestion + a submitted response that must win the coalesce
-        # (response beats suggestion), so the grid proves it, not just the
-        # per-reference review form.
+        # (response beats suggestion).
         client.put(
             f"/api/v1/records/{record['id']}/suggestions",
             json={
@@ -209,7 +208,6 @@ def main() -> None:
         # No rebuild-index step: v1 indexes on write, unlike v2's explicit
         # `:rebuild-index` action.
 
-        # Coverage-map schema: one question, zero records.
         empty_dataset = (
             client.post(
                 "/api/v1/datasets",

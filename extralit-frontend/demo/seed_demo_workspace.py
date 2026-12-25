@@ -14,13 +14,8 @@ Idempotent: each schema is dropped and recreated, so re-running produces the sam
 
 Usage:  uv run --project ../../extralit-server python seed_demo_workspace.py --output <path>
 
-*** BROKEN as of the v2 -> v1 fold (branch feat/ENG-36-server-v2-to-v1) ***
-Every call below (recreate_schema, add_question, and main's bulk-upsert/suggestions/
-responses/rebuild-index/projection calls) targets /api/v2/* routes. Those routes were
-deleted in that fold ("refactor(server)!: delete models/v2", "refactor(server)!: delete
-contexts/v2, validators/v2, and cli/index") and folded into differently-shaped /api/v1
-endpoints (schema-versions instead of schemas, fields instead of columns, etc.). This
-script was NOT repointed. It is not part of any CI gate. Replacements under /api/v1:
+*** BROKEN: every call below targets /api/v2 routes that no longer exist, so `main()` exits
+immediately. Not part of any CI gate. Replacements under /api/v1:
 
   /token                       -> same path
   /schemas                     -> /datasets (list: /me/datasets)
@@ -34,8 +29,6 @@ script was NOT repointed. It is not part of any CI gate. Replacements under /api
   /projection                  -> /me/datasets/projection?workspace_id=
 
 e2e/extraction/seed/seed_v2_e2e.py already works this way.
-`main()` exits immediately rather than failing obscurely partway through a demo-workspace
-build; do not remove that guard without doing the repointing work first.
 """
 
 import argparse
@@ -287,8 +280,6 @@ def main() -> None:
             columns=["sample_size"],
         )
 
-        # TABLE question: each element of the value array becomes its own grid row for that
-        # reference (fan-out) — this is what makes the banding visible.
         q_arms = add_question(
             client,
             outcomes["id"],
