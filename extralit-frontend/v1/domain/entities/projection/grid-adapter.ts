@@ -94,7 +94,7 @@ export function cellAt(
 /**
  * Returns a 0/1 parity value per row that flips whenever `reference` changes from the
  * previous row (not per row). Perspective has no notion of merged/grouped cells, so this
- * alternating band is the §3.1 reference-grouping affordance rendered as a background tint.
+ * alternating band is the reference-grouping affordance rendered as a background tint.
  */
 export function bandParity(projection: WorkspaceProjection): Array<number> {
   let parity = 0;
@@ -109,8 +109,8 @@ export function bandParity(projection: WorkspaceProjection): Array<number> {
 }
 
 /**
- * Guards the §3.3 click-to-annotate affordance off until annotation-mode resolves v2 schema
- * ids (see ledger §5). Flip to true once that lands.
+ * Guards the click-to-annotate affordance off until annotation-mode resolves v2 schema
+ * ids. Flip to true once that lands.
  *
  * DELIBERATELY RETAINED AHEAD OF ITS CONSUMER — do not delete as dead code. The whole chain
  * (`cellAt`, `buildAnnotationUrl`, the grid's `cell-click` emit and its `composedPath`

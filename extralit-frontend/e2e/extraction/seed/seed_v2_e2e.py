@@ -27,7 +27,7 @@ BODY = pa.DataFrameSchema(
     }
 ).to_json()
 
-# Coverage-map schema (spec §3.1): one question, zero records — proves the grid still
+# Coverage-map schema: one question, zero records — proves the grid still
 # renders a column for a schema nobody has annotated yet.
 EMPTY_BODY = pa.DataFrameSchema(
     columns={
@@ -190,7 +190,7 @@ def main() -> None:
         ).raise_for_status()
 
         # Competing `label` suggestion + a submitted response that must win the coalesce
-        # (spec §3.2 response-beats-suggestion), so the grid proves it, not just the
+        # (response beats suggestion), so the grid proves it, not just the
         # per-reference review form.
         client.put(
             f"/api/v1/records/{record['id']}/suggestions",
@@ -209,7 +209,7 @@ def main() -> None:
         # No rebuild-index step: v1 indexes on write, unlike v2's explicit
         # `:rebuild-index` action.
 
-        # Coverage-map schema (spec §3.1): one question, zero records.
+        # Coverage-map schema: one question, zero records.
         empty_dataset = (
             client.post(
                 "/api/v1/datasets",

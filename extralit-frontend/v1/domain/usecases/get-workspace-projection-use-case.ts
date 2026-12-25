@@ -16,7 +16,7 @@ export class GetWorkspaceProjectionUseCase {
 
   // Loads the whole workspace projection in one shot: the grid renders as a single
   // Perspective table client-side, so it needs every row up front rather than a page
-  // at a time. Streaming this via Arrow IPC is the recorded §5 follow-up.
+  // at a time. Streaming this via Arrow IPC is a possible follow-up.
   async execute(workspaceId: string): Promise<WorkspaceProjection> {
     let offset = 0;
     let columns: Array<ProjectionColumn> = [];

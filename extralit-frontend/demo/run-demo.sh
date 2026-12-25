@@ -19,8 +19,7 @@ FRONTEND="$(dirname "$HERE")"
 cat >&2 <<'DISABLED'
 run-demo.sh is disabled: demo/seed_demo_workspace.py has not been repointed at /api/v1
 after the v2->v1 fold, so the pipeline cannot get past its first step.
-See "Repointing demo/seed_demo_workspace.py" in
-docs/superpowers/plans/2026-07-26-fold-followups.md.
+The docstring of seed_demo_workspace.py lists the /api/v1 replacements.
 DISABLED
 exit 1
 # Default outside the repo: recordings are large binaries and must never be committed.

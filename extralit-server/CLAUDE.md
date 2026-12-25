@@ -29,6 +29,14 @@ uv run ruff check                                              # Ruff linting
 
 **Note**: Full test suite requires CI environment (Elasticsearch, PostgreSQL, Redis, MinIO). Some tests will skip locally.
 
+After upgrading `pylance`, `duckdb` or `duckdb-extension-lance`, run these by hand. CI does not, and
+an upgrade can break how DuckDB reads Lance indexes:
+
+```bash
+uv run pytest tests/integration/retrieval
+uv run python scripts/probe_lance_types.py
+```
+
 ## Database
 
 - **Migrations**: Always use Alembic

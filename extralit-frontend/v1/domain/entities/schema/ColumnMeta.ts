@@ -1,4 +1,4 @@
-// The out-of-band per-column overlay (parent spec §13). Free-form JSONB: `type` is the
+// The out-of-band per-column overlay. Free-form JSONB: `type` is the
 // only key the UI interprets; unknown types fall back to the dtype default.
 export interface ReviewOverlay {
   type?: string;

@@ -77,8 +77,7 @@ async def _next_version_number(db: AsyncSession, dataset_id: UUID) -> int:
     the object is already corrupt. SQLite is the default `database_url` (settings.py), so
     this is a real gap on a default deployment, not a test-only artifact -- it is simply not
     closed by this function. Closing it needs a dialect-conditional `BEGIN IMMEDIATE` (or
-    moving allocation into the INSERT), deferred as its own design question -- see
-    docs/superpowers/plans/2026-07-26-fold-followups.md.
+    moving allocation into the INSERT), deferred as its own design question.
     """
     await db.execute(select(Dataset.id).where(Dataset.id == dataset_id).with_for_update())
 
@@ -104,8 +103,7 @@ async def _reject_incompatible_columns(
       nothing evolves its mapping afterwards, so a new column would leave the dataset
       unwritable: the next record write carries `fields.<new_column>` into a strict index
       with no mapping for it and is rejected outright. Rejecting here keeps the failure at
-      the call that caused it. Lifting this needs `put_mapping` on republish -- see
-      docs/superpowers/plans/2026-07-26-fold-followups.md.
+      the call that caused it. Lifting this needs `put_mapping` on republish.
     """
     stmt = select(Field.name, Field.settings).where(Field.dataset_id == dataset.id)
     existing = dict((await db.execute(stmt)).all())

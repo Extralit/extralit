@@ -20,9 +20,20 @@ responses/rebuild-index/projection calls) targets /api/v2/* routes. Those routes
 deleted in that fold ("refactor(server)!: delete models/v2", "refactor(server)!: delete
 contexts/v2, validators/v2, and cli/index") and folded into differently-shaped /api/v1
 endpoints (schema-versions instead of schemas, fields instead of columns, etc.). This
-script was NOT repointed -- that is real work, tracked as its own follow-up: see
-"Repointing demo/seed_demo_workspace.py" in
-docs/superpowers/plans/2026-07-26-fold-followups.md. It is not part of any CI gate.
+script was NOT repointed. It is not part of any CI gate. Replacements under /api/v1:
+
+  /token                       -> same path
+  /schemas                     -> /datasets (list: /me/datasets)
+  /schemas/{id}/versions       -> /datasets/{id}/schema-versions
+  /schemas/{id}/questions      -> /datasets/{id}/questions, with settings.columns inline
+  (new step)                   -> PUT /datasets/{id}/publish, needs one required question
+  records:bulk-upsert          -> PUT /datasets/{id}/records/bulk, with reference per record
+  /records/{id}/suggestions    -> same path, keyed by question_id
+  /records/{id}/responses      -> same path
+  :rebuild-index               -> none; publish creates the index
+  /projection                  -> /me/datasets/projection?workspace_id=
+
+e2e/extraction/seed/seed_v2_e2e.py already works this way.
 `main()` exits immediately rather than failing obscurely partway through a demo-workspace
 build; do not remove that guard without doing the repointing work first.
 """
@@ -277,7 +288,7 @@ def main() -> None:
         )
 
         # TABLE question: each element of the value array becomes its own grid row for that
-        # reference (spec §3.4 fan-out) — this is what makes the banding visible.
+        # reference (fan-out) — this is what makes the banding visible.
         q_arms = add_question(
             client,
             outcomes["id"],
@@ -419,8 +430,7 @@ if __name__ == "__main__":
     print(
         "seed_demo_workspace.py is broken: every request in this script targets /api/v2/*\n"
         "routes deleted by the v1 fold (feat/ENG-36-server-v2-to-v1). It has not been\n"
-        "repointed at /api/v1 -- see 'Repointing demo/seed_demo_workspace.py' in\n"
-        "docs/superpowers/plans/2026-07-26-fold-followups.md before using or fixing this file.",
+        "repointed at /api/v1 -- see the module docstring before using or fixing this file.",
         file=sys.stderr,
     )
     raise SystemExit(1)

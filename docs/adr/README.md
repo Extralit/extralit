@@ -8,8 +8,17 @@ These rules apply to humans and agents alike. Agents also follow [For agents](#f
 
 | Record | Decision | Status |
 |---|---|---|
+| [2026-07-20-data-extraction-projection](2026-07-20-data-extraction-projection.md) | Build the extraction table on the server and show it in a read-only Perspective grid | accepted |
+| [2026-07-26-data-extraction-data-model](2026-07-26-data-extraction-data-model.md) | An extraction project is a `Dataset` with versioned schema bodies | accepted |
+| [2026-07-26-data-record-search-engine](2026-07-26-data-record-search-engine.md) | Search records with Elasticsearch/OpenSearch, not a separate LanceDB index | accepted |
+| [2026-08-05-infra-release-and-deployment](2026-08-05-infra-release-and-deployment.md) | Trunk-based development, with releases made by one workflow | accepted |
+| [2026-08-19-arch-openapi-contract](2026-08-19-arch-openapi-contract.md) | Commit the OpenAPI file, generate types, write repositories by hand | accepted |
+| [2026-08-19-infra-object-storage-root](2026-08-19-infra-object-storage-root.md) | One storage root with a directory per workspace, no S3 versioning | accepted |
+| [2026-11-08-data-document-retrieval](2026-11-08-data-document-retrieval.md) | Derive search chunks from a stored `DoclingDocument`, in Lance, searched through DuckDB | accepted |
 | [2026-12-22-arch-pdf-parser-strategy](2026-12-22-arch-pdf-parser-strategy.md) | Keep PDF parsers swappable, and judge each by the same checks | accepted |
 | [2026-12-22-data-external-corpus-integration](2026-12-22-data-external-corpus-integration.md) | How an instance searches an external Lance corpus next to its own tables | proposed |
+
+Records dated before 2026-12 were written in 2026-12 from older design docs and merged PRs. They describe what the code did then, and say so where a reason was not recorded.
 
 ## When to write one
 

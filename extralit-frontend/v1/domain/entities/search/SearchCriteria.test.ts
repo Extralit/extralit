@@ -51,7 +51,7 @@ describe("SearchCriteria serialization", () => {
     });
   });
 
-  it("drops ge/le filters whose value is null (server silently matches nothing, §10.1-D)", () => {
+  it("drops ge/le filters whose value is null (server silently matches nothing)", () => {
     const criteria = new SearchCriteria(null, [
       { column: "score", op: "ge", value: null },
       { column: "score", op: "le", value: 5 },

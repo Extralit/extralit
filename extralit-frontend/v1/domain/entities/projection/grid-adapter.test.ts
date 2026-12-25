@@ -207,7 +207,7 @@ describe("bandParity", () => {
   });
 });
 
-describe("annotation URL contract (spec §3.3)", () => {
+describe("annotation URL contract", () => {
   it("stays guarded off in this build", () => {
     expect(ANNOTATION_CELL_LINKS_ENABLED).toBe(false);
   });
