@@ -119,6 +119,8 @@ After changing the model, or if a chunk or embedding job failed for good, queue 
 python -m extralit_server retrieval backfill
 ```
 
+Backfill checks stored chunks and vectors, not the search indexes built on them. If a job failed while building an index, the next job that writes chunks (text index) or vectors (vector index) in that workspace builds it.
+
 Backfill skips a PDF whose layout job failed before its first `1.docling.json` was written; restart that document's workflow instead. Run backfill again only after those jobs finish, or they are queued twice. Changing the model adds a new vector column; the old one is kept.
 
 ### Redis
