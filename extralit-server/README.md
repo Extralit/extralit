@@ -69,8 +69,8 @@ uv sync --dev
 # Run server in dev mode
 uv run uvicorn extralit_server:app --host 0.0.0.0 --port 6900 --reload
 
-# Run tests
-uv run pytest tests
+# Run tests (they drop every table, so use a separate database)
+EXTRALIT_DATABASE_URL=sqlite+aiosqlite:////tmp/extralit-test.db uv run pytest tests
 
 # Format and lint
 uv run ruff format
@@ -134,7 +134,7 @@ If you need to run a specific test locally for debugging purposes, you can use:
 
 ```bash
 cd extralit-server
-python -m pytest [test_path] -v
+EXTRALIT_DATABASE_URL=sqlite+aiosqlite:////tmp/extralit-test.db python -m pytest [test_path] -v
 ```
 
 However, expect some tests to fail or be skipped when running locally.
