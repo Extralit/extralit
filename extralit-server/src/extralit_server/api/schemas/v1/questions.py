@@ -120,6 +120,7 @@ class RatingQuestionSettingsOptionCreate(BaseModel):
 class RatingQuestionSettings(BaseModel):
     type: Literal[QuestionType.rating]
     options: list[RatingQuestionSettingsOption]
+    columns: list[str] | None = None
 
 
 class RatingQuestionSettingsCreate(UniqueValuesCheckerMixin):
@@ -128,10 +129,12 @@ class RatingQuestionSettingsCreate(UniqueValuesCheckerMixin):
         min_length=RATING_OPTIONS_MIN_ITEMS,
         max_length=RATING_OPTIONS_MAX_ITEMS,
     )
+    columns: list[str] | None = None
 
 
 class RatingQuestionSettingsUpdate(UpdateSchema):
     type: Literal[QuestionType.rating]
+    columns: list[str] | None = None
 
 
 # Label selection question
@@ -140,6 +143,7 @@ class LabelSelectionQuestionSettings(BaseModel):
     options: list[OptionSettings]
     visible_options: int | None = None
     strict: bool = True
+    columns: list[str] | None = None
 
 
 class LabelSelectionQuestionSettingsCreate(UniqueValuesCheckerMixin):
@@ -151,6 +155,7 @@ class LabelSelectionQuestionSettingsCreate(UniqueValuesCheckerMixin):
     )
     visible_options: int | None = Field(None, ge=LABEL_SELECTION_MIN_VISIBLE_OPTIONS)
     strict: bool = True
+    columns: list[str] | None = None
 
     @model_validator(mode="after")
     @classmethod
@@ -181,6 +186,7 @@ class LabelSelectionSettingsUpdate(UpdateSchema):
         )
         | None
     ) = None
+    columns: list[str] | None = None
 
     __non_nullable_fields__ = {"strict"}
 
@@ -207,6 +213,7 @@ class MultiLabelSelectionQuestionSettingsUpdate(LabelSelectionSettingsUpdate):
 class RankingQuestionSettings(BaseModel):
     type: Literal[QuestionType.ranking]
     options: list[OptionSettings]
+    columns: list[str] | None = None
 
 
 class RankingQuestionSettingsCreate(UniqueValuesCheckerMixin):
@@ -216,10 +223,12 @@ class RankingQuestionSettingsCreate(UniqueValuesCheckerMixin):
         min_length=RANKING_OPTIONS_MIN_ITEMS,
         max_length=RANKING_OPTIONS_MAX_ITEMS,
     )
+    columns: list[str] | None = None
 
 
 class RankingQuestionSettingsUpdate(UpdateSchema):
     type: Literal[QuestionType.ranking]
+    columns: list[str] | None = None
 
 
 # Span question

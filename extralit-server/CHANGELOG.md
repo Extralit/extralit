@@ -46,6 +46,7 @@ These are the section headers that we use:
 
 ### Fixed
 
+- Rating, label, multi-label and ranking questions now keep `settings.columns` on create, update and read, with the same checks as text questions. Before, the binding was dropped without an error. ([#438](https://github.com/Extralit/extralit/pull/438))
 - Publishing two schema versions of a dataset at the same time on SQLite no longer overwrites the stored schema of the first one. The second request fails instead. ([#437](https://github.com/Extralit/extralit/pull/437))
 - `EXTRALIT_DATABASE_POSTGRESQL_CONNECT_TIMEOUT` is now passed to asyncpg; it was defined but never used.
 - `GET /jobs/?group_id=` no longer always returns 500: `DocumentWorkflow.get_by_group_id` called `.order_by()` on the un-awaited query.

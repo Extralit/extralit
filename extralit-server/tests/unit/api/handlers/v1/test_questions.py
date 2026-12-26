@@ -69,6 +69,7 @@ if TYPE_CHECKING:
                     {"value": 9},
                     {"value": 10},
                 ],
+                "columns": None,
             },
         ),
         (
@@ -83,6 +84,7 @@ if TYPE_CHECKING:
                 ],
                 "visible_options": 3,
                 "strict": True,
+                "columns": None,
             },
         ),
         (
@@ -103,6 +105,7 @@ if TYPE_CHECKING:
                 "visible_options": 3,
                 "options_order": "natural",
                 "strict": True,
+                "columns": None,
             },
         ),
         (
@@ -128,6 +131,7 @@ if TYPE_CHECKING:
                 "visible_options": None,
                 "options_order": "natural",
                 "strict": True,
+                "columns": None,
             },
         ),
         (
@@ -142,6 +146,7 @@ if TYPE_CHECKING:
                 ],
                 "visible_options": None,
                 "strict": True,
+                "columns": None,
             },
         ),
         (
@@ -166,6 +171,7 @@ if TYPE_CHECKING:
                     {"value": "option1", "text": "Option 1", "description": None},
                 ],
                 "strict": True,
+                "columns": None,
             },
         ),
         (
@@ -178,6 +184,7 @@ if TYPE_CHECKING:
                     {"value": "completion-b", "text": "Completion B", "description": None},
                     {"value": "completion-c", "text": "Completion C", "description": None},
                 ],
+                "columns": None,
             },
         ),
         (
