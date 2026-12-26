@@ -64,7 +64,7 @@ Consequences accepted:
 
 - The client fetches every page before it draws the grid. Arrow streaming was deferred.
 - Datasets without a schema version, and records without a `reference`, do not appear.
-- A table question with no `columns` setting does not appear.
+- A table question with no `columns` setting does not appear. Other questions always get one column, named after the question, whether or not they are bound to a schema column.
 - Clicking a cell to open its record is built but switched off, until the annotation page can open these datasets.
 - The keys in a table answer are not checked against the question's columns. Unknown keys are stored, but the grid does not show them.
 
