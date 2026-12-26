@@ -48,7 +48,7 @@ docker-compose up -d
 | `main` | trunk; every merged PR | `extralit-dev/develop` (dev HF Space) |
 | `release` | long-lived production pointer, moved only by `release.yml` | `extralit/public-demo` |
 | `vX.Y.Z` tag | the release itself | PyPI, versioned docs, GitHub Release |
-| PR (non-fork) | preview | ephemeral `extralit-dev/pr-N` |
+| PR (non-fork) | preview | `extralit-dev/pr-201`, shared by all PRs; the newest preview wins |
 
 **Never push to `release` or create tags by hand.** Releases are one dispatch:
 

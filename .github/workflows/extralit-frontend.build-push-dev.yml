@@ -1,7 +1,8 @@
 name: Deploy PR preview HF Space
 
 # Builds a dev-tagged extralit-server image (pr-<n>) and dispatches the HF Space repo to
-# deploy an ephemeral Space at https://huggingface.co/spaces/extralit-dev/pr-<n>.
+# deploy it to https://huggingface.co/spaces/extralit-dev/pr-201, the one preview Space all
+# PRs share. The newest preview replaces the previous one.
 
 on:
   # Note: `ready_for_review` only fires on a draft→ready transition. A PR opened
@@ -18,13 +19,14 @@ on:
   workflow_dispatch:
     inputs:
       pr_number:
-        description: "PR number to deploy to extralit-dev/pr-<n>"
+        description: "PR number to deploy to the shared preview Space (extralit-dev/pr-201)"
         required: true
         type: string
 
 concurrency:
-  # One preview build per PR; cancel superseded runs.
-  group: pr-preview-${{ github.event.pull_request.number || inputs.pr_number }}
+  # All previews share one Space, so the newest run wins. A fork PR's run deploys nothing and
+  # must not cancel a real one.
+  group: pr-preview${{ github.event.pull_request.head.repo.fork && format('-fork-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 permissions:
@@ -48,7 +50,7 @@ jobs:
         with:
           # Auto path: default merge ref (refs/pull/<n>/merge). Manual path: resolve the PR's
           # merge ref from pr_number so the build is self-contained — no need to run from the
-          # PR's head branch for the pr-<n> image/Space to reflect that PR's code.
+          # PR's head branch for the pr-<n> image to reflect that PR's code.
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/merge', inputs.pr_number) || github.ref }}
 
       - name: Install uv
@@ -94,13 +96,13 @@ jobs:
       pr_number: ${{ inputs.pr_number || github.event.pull_request.number }}
     secrets: inherit
 
-  # Opportunistic: this PR has its own ephemeral HF Space (extralit-dev/pr-<n>), so point the
-  # PR's Vercel preview at it instead of the shared dev backend. Vercel's native Git
+  # Opportunistic: this PR now owns the preview HF Space (extralit-dev/pr-201), so point the
+  # PR's Vercel preview at it instead of the `main` dev backend. Vercel's native Git
   # integration builds the preview; we just set a branch-scoped Preview env var (read by
   # extralit-frontend/vercel.ts at build time) and redeploy the branch's latest preview so it
   # takes effect now. Best-effort — never blocks the preview pipeline.
   point-preview-at-pr-space:
-    name: Point Vercel preview at this PR's HF Space
+    name: Point Vercel preview at the preview HF Space
     runs-on: ubuntu-latest
     if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.fork == false
     env:
@@ -123,10 +125,10 @@ jobs:
           if [[ -z "$BRANCH" ]]; then
             BRANCH=$(gh pr view "$PR_NUMBER" --repo "${{ github.repository }}" --json headRefName -q .headRefName)
           fi
-          SPACE_URL="https://extralit-dev-pr-${PR_NUMBER}.hf.space"
+          SPACE_URL="https://extralit-dev-pr-201.hf.space"
           echo "Pointing preview for branch '$BRANCH' at $SPACE_URL"
           npm install -g vercel@latest
-          # Durable: branch-scoped Preview env var so every build of this branch targets its Space.
+          # Durable: branch-scoped Preview env var so every build of this branch targets the Space.
           # (Branch-scoped add is non-interactive with an explicit branch arg + --value + --yes.)
           vercel env rm API_BASE_URL preview "$BRANCH" --token="$VERCEL_TOKEN" --yes 2>/dev/null || true
           vercel env add API_BASE_URL preview "$BRANCH" --value "$SPACE_URL" --token="$VERCEL_TOKEN" --yes --force
