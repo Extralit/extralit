@@ -543,10 +543,10 @@ class SchemaVersion(DatabaseModel):
     """An immutable, object-store-backed Pandera schema body for a dataset.
 
     The body itself lives in the workspace bucket at `object_key`; this row is the
-    pointer plus integrity metadata. Immutability comes from `version` (allocated under
-    a row lock, so each version gets its own key) plus `checksum` -- not from object-store
-    versioning. The column manifest derived from the body is materialized as `Field` rows
-    on the dataset, so there is no cached copy here.
+    pointer plus integrity metadata. Immutability comes from `object_key`, which holds the
+    version and the body's checksum -- not from object-store versioning. The column
+    manifest derived from the body is materialized as `Field` rows on the dataset, so
+    there is no cached copy here.
     """
 
     __tablename__ = "schema_versions"

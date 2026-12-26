@@ -22,8 +22,9 @@ from extralit_server.webhooks.v1.datasets import notify_dataset_event as notify_
 from extralit_server.webhooks.v1.enums import DatasetEvent
 
 
-def object_key_for(dataset_id: UUID, version: int) -> str:
-    return f"schemas/{dataset_id}/v{version}.json"
+def object_key_for(dataset_id: UUID, version: int, checksum: str) -> str:
+    # The checksum keeps concurrent publishes that pick the same version from overwriting each other.
+    return f"schemas/{dataset_id}/v{version}-{checksum}.json"
 
 
 def derive_column_fields(
@@ -60,7 +61,7 @@ def derive_column_fields(
 async def _next_version_number(db: AsyncSession, dataset_id: UUID) -> int:
     """Allocate the next version number under a row lock held until the transaction ends.
 
-    PostgreSQL only: SQLite drops the lock, so concurrent publishes there can overwrite each other's object.
+    PostgreSQL only: SQLite drops the lock, so one of two concurrent publishes there fails on the unique constraint.
     """
     await db.execute(select(Dataset.id).where(Dataset.id == dataset_id).with_for_update())
 
@@ -118,7 +119,8 @@ async def publish_version(
     await _reject_incompatible_columns(db, dataset, field_payloads)
 
     next_version = await _next_version_number(db, dataset.id)
-    key = object_key_for(dataset.id, next_version)
+    checksum = files_ctx.compute_hash(body.encode("utf-8"))
+    key = object_key_for(dataset.id, next_version, checksum)
     metadata = await files_ctx.put_object(storage, workspace, key, body, content_type="application/json")
 
     parent_id = dataset.current_schema_version_id
@@ -129,7 +131,7 @@ async def publish_version(
         version=next_version,
         object_key=key,
         etag=metadata.etag,
-        checksum=files_ctx.compute_hash(body.encode("utf-8")),
+        checksum=checksum,
         parent_version_id=parent_id,
         created_by=created_by,
         autocommit=False,
