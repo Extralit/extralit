@@ -1,9 +1,10 @@
 import { useResolve } from "ts-injecty";
 import { ref } from "vue";
-import { Record } from "~/v1/domain/entities/record/Record";
-import { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
-import { Records } from "~/v1/domain/entities/record/Records";
-import { type AvailableStatus, BulkAnnotationUseCase } from "~/v1/domain/usecases/bulk-annotation-use-case";
+import type { Record } from "~/v1/domain/entities/record/Record";
+import type { RecordCriteria } from "~/v1/domain/entities/record/RecordCriteria";
+import type { Records } from "~/v1/domain/entities/record/Records";
+import { BulkAnnotationUseCase } from "~/v1/domain/usecases/bulk-annotation-use-case";
+import type { AvailableStatus } from "~/v1/domain/usecases/bulk-annotation-use-case";
 import { useNotifications } from "~/v1/infrastructure/services/useNotifications";
 import { useTranslate } from "~/v1/infrastructure/services/useTranslate";
 
@@ -33,7 +34,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     status: AvailableStatus,
     criteria: RecordCriteria,
     recordReference: Record,
-    selectedRecords: Record[]
+    selectedRecords: Array<Record>
   ) => {
     let allSuccessful = false;
     try {
@@ -75,7 +76,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     return allSuccessful;
   };
 
-  const discard = async (criteria: RecordCriteria, recordReference: Record, records: Record[]) => {
+  const discard = async (criteria: RecordCriteria, recordReference: Record, records: Array<Record>) => {
     isDiscarding.value = true;
 
     const allSuccessful = await annotateBulk("discarded", criteria, recordReference, records);
@@ -85,7 +86,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     return allSuccessful;
   };
 
-  const submit = async (criteria: RecordCriteria, recordReference: Record, records: Record[]) => {
+  const submit = async (criteria: RecordCriteria, recordReference: Record, records: Array<Record>) => {
     isSubmitting.value = true;
 
     const allSuccessful = await annotateBulk("submitted", criteria, recordReference, records);
@@ -95,7 +96,7 @@ export const useBulkAnnotationViewModel = ({ records }: { records: Records }) =>
     return allSuccessful;
   };
 
-  const saveAsDraft = async (criteria: RecordCriteria, recordReference: Record, records: Record[]) => {
+  const saveAsDraft = async (criteria: RecordCriteria, recordReference: Record, records: Array<Record>) => {
     isDraftSaving.value = true;
 
     const allSuccessful = await annotateBulk("draft", criteria, recordReference, records);

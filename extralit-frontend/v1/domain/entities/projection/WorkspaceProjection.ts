@@ -12,7 +12,7 @@ export interface ProjectionGridCell {
   source: "response" | "suggestion";
   recordId: string;
   agent: string | null;
-  score: number | number[] | null;
+  score: number | Array<number> | null;
 }
 
 export interface ProjectionGridRow {
@@ -23,8 +23,8 @@ export interface ProjectionGridRow {
 
 export class WorkspaceProjection {
   constructor(
-    public readonly columns: ProjectionColumn[],
-    public readonly rows: ProjectionGridRow[],
+    public readonly columns: Array<ProjectionColumn>,
+    public readonly rows: Array<ProjectionGridRow>,
     public readonly totalReferences: number
   ) {}
 }

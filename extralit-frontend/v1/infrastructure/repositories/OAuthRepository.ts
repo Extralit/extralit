@@ -1,11 +1,13 @@
+import { ApiError } from "~/v1/domain/entities/error";
 import type { AxiosInstance } from "axios";
-import { type Response } from "../types";
+import type { Response } from "../types";
 import { useRunningEnvironment } from "../services/useRunningEnvironment";
-import { type PublicAxiosInstance } from "../services/useAxiosExtension";
+import type { PublicAxiosInstance } from "../services/useAxiosExtension";
 import { largeCache } from "./AxiosCache";
-import { type OAuthParams, OAuthProvider, type ProviderType } from "~/v1/domain/entities/oauth/OAuthProvider";
-import { type IOAuthRepository } from "~/v1/domain/services/IOAuthRepository";
-import { type RouterService } from "~/v1/domain/services/RouterService";
+import { OAuthProvider } from "~/v1/domain/entities/oauth/OAuthProvider";
+import type { OAuthParams, ProviderType } from "~/v1/domain/entities/oauth/OAuthProvider";
+import type { IOAuthRepository } from "~/v1/domain/services/IOAuthRepository";
+import type { RouterService } from "~/v1/domain/services/RouterService";
 
 const OAUTH_API_ERRORS = {
   ERROR_FETCHING_OAUTH_PROVIDERS: "ERROR_FETCHING_OAUTH_PROVIDERS",
@@ -25,17 +27,15 @@ export class OAuthRepository implements IOAuthRepository {
     this.axios = axios.makePublic();
   }
 
-  async getProviders(): Promise<OAuthProvider[]> {
+  async getProviders(): Promise<Array<OAuthProvider>> {
     try {
       const url = "v1/oauth2/providers";
 
-      const { data } = await this.axios.get<Response<BackendOAuthProvider[]>>(url, largeCache());
+      const { data } = await this.axios.get<Response<Array<BackendOAuthProvider>>>(url, largeCache());
 
       return data.items.map((i) => new OAuthProvider(i.name));
-    } catch {
-      throw {
-        response: OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_PROVIDERS,
-      };
+    } catch (error) {
+      throw new ApiError(OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_PROVIDERS, { cause: error });
     }
   }
 
@@ -46,7 +46,9 @@ export class OAuthRepository implements IOAuthRepository {
     const params = this.createParams(oauthParams);
     let urlToRedirect = `api/v1/oauth2/providers/${provider}/authentication`;
 
-    if (params.size) urlToRedirect += `?${params.toString()}`;
+    if (params.size) {
+      urlToRedirect += `?${params.toString()}`;
+    }
 
     this.router.go(urlToRedirect, {
       external: true,
@@ -66,9 +68,7 @@ export class OAuthRepository implements IOAuthRepository {
 
       return data.access_token;
     } catch (error) {
-      throw {
-        response: OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_ACCESS_TOKEN,
-      };
+      throw new ApiError(OAUTH_API_ERRORS.ERROR_FETCHING_OAUTH_ACCESS_TOKEN, { cause: error });
     }
   }
 

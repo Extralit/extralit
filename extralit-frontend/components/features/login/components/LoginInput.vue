@@ -89,7 +89,9 @@ export default {
       this.inputValue = newValue;
     },
     wasModified(newValue) {
-      if (newValue) this.isTouched = true;
+      if (newValue) {
+        this.isTouched = true;
+      }
     },
   },
   computed: {

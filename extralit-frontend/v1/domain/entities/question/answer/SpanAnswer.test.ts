@@ -1,4 +1,4 @@
-import { SpanAnswer } from "../../IAnswer";
+import type { SpanAnswer } from "../../IAnswer";
 import { SpanQuestionAnswer } from "../QuestionAnswer";
 import { QuestionType } from "../QuestionType";
 
@@ -13,7 +13,7 @@ describe("Span answer", () => {
         },
       ]);
 
-      const answer: SpanAnswer[] = [
+      const answer: Array<SpanAnswer> = [
         {
           end: 1,
           start: 0,
@@ -38,7 +38,7 @@ describe("Span answer", () => {
           text: "text",
         },
       ]);
-      const answer: SpanAnswer[] = [
+      const answer: Array<SpanAnswer> = [
         {
           end: 1,
           start: 0,

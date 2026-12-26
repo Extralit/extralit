@@ -18,13 +18,14 @@ export class Vector {
   }
 
   private MAX_TITLE_LENGTH = 500;
-  public validate(): Record<"title", string[]> {
-    const validations: Record<"title", string[]> = {
+  public validate(): Record<"title", Array<string>> {
+    const validations: Record<"title", Array<string>> = {
       title: [],
     };
 
-    if (this.title?.length > this.MAX_TITLE_LENGTH)
+    if (this.title?.length > this.MAX_TITLE_LENGTH) {
       validations.title.push(`This must be less than ${this.MAX_TITLE_LENGTH}.`);
+    }
 
     return validations;
   }

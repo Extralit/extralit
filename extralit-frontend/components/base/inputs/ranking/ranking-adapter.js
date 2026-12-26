@@ -18,7 +18,9 @@ export const adaptQuestionsToSlots = ({ options }) => {
   };
 
   const moveQuestionFromQuestionsToSlots = (questionToMove, slot) => {
-    if (slot.items.some((question) => question.value === questionToMove.value)) return;
+    if (slot.items.some((question) => question.value === questionToMove.value)) {
+      return;
+    }
 
     slot.items.push(questionToMove);
 

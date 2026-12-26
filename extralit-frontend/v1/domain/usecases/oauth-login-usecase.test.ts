@@ -3,9 +3,9 @@
 (globalThis as any).jest ??= vi;
 
 import { mock } from "@codescouts/test/jest";
-import { IOAuthRepository } from "../services/IOAuthRepository";
-import { IAuthService } from "../services/IAuthService";
-import { IUserRepository } from "../services/IUserRepository";
+import type { IOAuthRepository } from "../services/IOAuthRepository";
+import type { IAuthService } from "../services/IAuthService";
+import type { IUserRepository } from "../services/IUserRepository";
 import { OAuthLoginUseCase } from "./oauth-login-use-case";
 import { LoadUserUseCase } from "./load-user-use-case";
 

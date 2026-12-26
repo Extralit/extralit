@@ -18,10 +18,7 @@ from extralit.settings._common import SettingsPropertyBase
 if TYPE_CHECKING:
     from extralit.datasets import Dataset
 
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
+from typing import Self
 
 __all__ = [
     "LabelQuestion",

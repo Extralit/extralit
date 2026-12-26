@@ -1,14 +1,8 @@
-import {
-  Filter,
-  FilterWithOption,
-  FilterWithScore,
-  type OptionForFilter,
-  type RangeValue,
-  type ValuesOption,
-} from "../common/Filter";
-import { Question } from "../question/Question";
-import { type Agent } from "./Agent";
-import { type ConfigurationSearch, type SuggestionSearch } from "./SuggestionCriteria";
+import { Filter, FilterWithOption, FilterWithScore } from "../common/Filter";
+import type { OptionForFilter, RangeValue, ValuesOption } from "../common/Filter";
+import type { Question } from "../question/Question";
+import type { Agent } from "./Agent";
+import type { ConfigurationSearch, SuggestionSearch } from "./SuggestionCriteria";
 
 class ConfigurationValues extends Filter {
   public readonly rangeValue: FilterWithScore;
@@ -33,7 +27,7 @@ class ConfigurationValues extends Filter {
       this.rangeValue = new FilterWithScore(
         this.name,
         this.question.settings.options[0].value,
-        this.question.settings.options[this.question.settings.options.length - 1].value,
+        this.question.settings.options.at(-1).value,
         true
       );
     }
@@ -43,12 +37,14 @@ class ConfigurationValues extends Filter {
     return this.options.filterByText(text);
   }
 
-  get selectedOptions(): OptionForFilter[] {
+  get selectedOptions(): Array<OptionForFilter> {
     return this.options.selectedOptions;
   }
 
   get isAnswered(): boolean {
-    if (this.isTerms) return this.options.isAnswered;
+    if (this.isTerms) {
+      return this.options.isAnswered;
+    }
 
     return this.rangeValue.isAnswered;
   }
@@ -61,11 +57,11 @@ class ConfigurationValues extends Filter {
     return !this.question.isRatingType;
   }
 
-  complete(value: { values: string[] | RangeValue; operator?: "and" | "or" }) {
+  complete(value: { values: Array<string> | RangeValue; operator?: "and" | "or" }) {
     if (this.isTerms) {
       const { values, operator } = value;
 
-      this.options.complete(values as string[]);
+      this.options.complete(values as Array<string>);
 
       this.operator = operator;
     } else {
@@ -79,11 +75,12 @@ class ConfigurationValues extends Filter {
 
   get value(): ValuesOption | RangeValue {
     if (this.isTerms) {
-      if (this.hasOperator)
+      if (this.hasOperator) {
         return {
           values: this.options.value,
           operator: this.operator,
         };
+      }
 
       return {
         values: this.options.value,
@@ -94,7 +91,9 @@ class ConfigurationValues extends Filter {
   }
 
   clear(): void {
-    if (this.isTerms) return this.options.clear();
+    if (this.isTerms) {
+      return this.options.clear();
+    }
 
     this.rangeValue.clear();
   }
@@ -110,7 +109,7 @@ class ConfigurationScore extends FilterWithScore {
 }
 
 class ConfigurationAgent extends FilterWithOption {
-  constructor(private readonly agents: string[] = []) {
+  constructor(private readonly agents: Array<string> = []) {
     super(
       "agent",
       agents.map((value) => {
@@ -125,13 +124,12 @@ class ConfigurationAgent extends FilterWithOption {
 }
 
 class SuggestionFilter extends Filter {
-  public readonly configurations: Filter[] = [];
+  public readonly configurations: Array<Filter> = [];
 
   constructor(private readonly question: Question) {
     super();
 
-    this.configurations.push(new ConfigurationValues(question));
-    this.configurations.push(new ConfigurationScore(0, 1));
+    this.configurations.push(new ConfigurationValues(question), new ConfigurationScore(0, 1));
   }
 
   get tooltip(): string {
@@ -146,7 +144,7 @@ class SuggestionFilter extends Filter {
     return this.configurations.some((c) => c.isAnswered);
   }
 
-  get value(): ConfigurationSearch[] {
+  get value(): Array<ConfigurationSearch> {
     return this.configurations
       .filter((c) => c.isAnswered)
       .map((c) => {
@@ -161,11 +159,11 @@ class SuggestionFilter extends Filter {
     this.configurations.forEach((c) => c.clear());
   }
 
-  addAgents(agents: string[]) {
+  addAgents(agents: Array<string>) {
     this.configurations.push(new ConfigurationAgent(agents));
   }
 
-  complete(value: ConfigurationSearch[]) {
+  complete(value: Array<ConfigurationSearch>) {
     value.forEach(({ name, value }) => {
       const configuration = this.configurations.find((c) => c.name === name);
 
@@ -177,11 +175,11 @@ class SuggestionFilter extends Filter {
 }
 
 export class SuggestionFilterList {
-  public readonly questions: SuggestionFilter[];
-  private readonly filteredSuggestions: SuggestionFilter[] = [];
-  private latestCommit: SuggestionSearch[] = [];
+  public readonly questions: Array<SuggestionFilter>;
+  private readonly filteredSuggestions: Array<SuggestionFilter> = [];
+  private latestCommit: Array<SuggestionSearch> = [];
 
-  constructor(questions: Question[]) {
+  constructor(questions: Array<Question>) {
     this.questions = questions.map((question) => new SuggestionFilter(question));
   }
 
@@ -198,14 +196,18 @@ export class SuggestionFilterList {
   }
 
   get hasChangesSinceLatestCommit() {
-    if (this.filteredSuggestions.length !== this.filtered.length) return true;
+    if (this.filteredSuggestions.length !== this.filtered.length) {
+      return true;
+    }
 
-    if (this.filtered.some((f) => !this.filteredSuggestions.includes(f))) return true;
+    if (this.filtered.some((f) => !this.filteredSuggestions.includes(f))) {
+      return true;
+    }
 
     return this.hasChangesSinceLatestCommitWith(this.createCommit());
   }
 
-  addAgents(agents: Agent[] = []) {
+  addAgents(agents: Array<Agent> = []) {
     this.questions.forEach((q) => {
       q.addAgents(agents.find((a) => a.question.name === q.name)?.agents);
     });
@@ -213,11 +215,11 @@ export class SuggestionFilterList {
     this.onComplete(this.latestCommit);
   }
 
-  hasChangesSinceLatestCommitWith(compare: SuggestionSearch[]) {
+  hasChangesSinceLatestCommitWith(compare: Array<SuggestionSearch>) {
     return JSON.stringify(this.latestCommit) !== JSON.stringify(compare);
   }
 
-  commit(): SuggestionSearch[] {
+  commit(): Array<SuggestionSearch> {
     this.synchronizeFiltered();
 
     this.latestCommit = this.createCommit();
@@ -225,25 +227,31 @@ export class SuggestionFilterList {
     return this.latestCommit;
   }
 
-  complete(params: SuggestionSearch[]) {
-    if (!this.hasChangesSinceLatestCommitWith(params)) return;
+  complete(params: Array<SuggestionSearch>) {
+    if (!this.hasChangesSinceLatestCommitWith(params)) {
+      return;
+    }
 
     this.questions.forEach((m) => m.clear());
 
-    if (!params.length) return;
+    if (!params.length) {
+      return;
+    }
 
     this.onComplete(params);
 
     this.latestCommit = params;
   }
 
-  private onComplete(params: SuggestionSearch[]) {
+  private onComplete(params: Array<SuggestionSearch>) {
     params.forEach(({ name, value }) => {
       const category = this.findByCategory(name);
       if (category) {
         category.complete(value);
 
-        if (this.filteredSuggestions.includes(category)) return;
+        if (this.filteredSuggestions.includes(category)) {
+          return;
+        }
 
         this.filteredSuggestions.push(category);
       }
@@ -268,7 +276,7 @@ export class SuggestionFilterList {
     });
   }
 
-  private createCommit(): SuggestionSearch[] {
+  private createCommit(): Array<SuggestionSearch> {
     return this.filteredSuggestions.map((m) => {
       return {
         name: m.name,

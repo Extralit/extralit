@@ -53,7 +53,9 @@ export default {
       };
     },
     metadataInfo() {
-      if (!this.record.metadata) return [];
+      if (!this.record.metadata) {
+        return [];
+      }
 
       return {
         titleKey: this.$t("metadata"),

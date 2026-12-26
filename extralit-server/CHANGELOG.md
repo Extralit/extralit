@@ -42,10 +42,13 @@ These are the section headers that we use:
 ### Security
 
 - Document and import routes (`GET`/`POST`/`PATCH /documents`, `/imports/analyze`, `/imports/history`) now check workspace membership. Before, any logged-in user could read, add or edit documents and read import history in workspaces they were not a member of.
+- Workflow and job routes (`POST /workflows/start`, `POST /workflows/restart`, `GET /workflows/status`, `GET /workflows/`, `GET /jobs/`) now check workspace membership. Before, any admin could start or restart processing on, and read workflow and job status for, documents in workspaces they were not a member of. `POST /workflows/start` also rejects a `workspace_name` that the document is not in. ([#402](https://github.com/Extralit/extralit/issues/402))
 
 ### Fixed
 
 - `EXTRALIT_DATABASE_POSTGRESQL_CONNECT_TIMEOUT` is now passed to asyncpg; it was defined but never used.
+- `GET /jobs/?group_id=` no longer always returns 500: `DocumentWorkflow.get_by_group_id` called `.order_by()` on the un-awaited query.
+- `GET /jobs/?document_id=` and `?reference=` no longer return 500 once a workflow's RQ group has expired: a job's `status` may now also be `expired` or `error`. ([#404](https://github.com/Extralit/extralit/issues/404))
 - Raised the `asyncpg` floor to 0.31, so statements are unnamed with the cache off and can't collide on transaction-mode poolers such as Supabase port 6543.
 - `extralit_server worker` now listens on `high` before `default` by default. RQ takes jobs from queues in the order listed, so webhook jobs on `high` were waiting behind document processing.
 - Username authentication is now case-insensitive, allowing users to login with any case variation of their username.
@@ -54,6 +57,9 @@ These are the section headers that we use:
 - Migrated minio_client to aioboto3 for async file handling
 - Added dynamic mimetypes support for document uploads based on file extension or UploadFile types.
 - Removed ARM-specific JVM options (`-XX:UseSVE=0`) from Elasticsearch configuration in docker-compose.yaml, fixing container startup failures on Windows and x86 systems.
+- `GET /documents` now names the filters that were used in its 404 message, instead of always saying `with reference None` when searching by `id`, `pmid` or `doi`.
+- `GET /documents/{document_id}/layout` now returns 500 when storage fails; it returned 404, as if the layout did not exist. A layout missing from storage is still a 404.
+- A Redis or database failure is no longer reported as "no jobs". `GET /jobs/?document_id=` and `?group_id=` return 500, `GET /jobs/?reference=` returns an entry with `status: error` per document (500 if the lookup itself fails), `GET /workflows/status` and `GET /workflows/` report `status: error` instead of `expired`, `POST /workflows/restart` returns 500 instead of 400, and `POST /workflows/start` with `force=true` returns 500 before starting a second run.
 
 ### Changed
 - Deduplicating document is based on any matching of id, pmid, doi, url, file_name within the same `workspace` and `reference`.

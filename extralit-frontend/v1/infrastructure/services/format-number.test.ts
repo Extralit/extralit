@@ -7,9 +7,9 @@ describe("format-number", () => {
   });
 
   it("formats large numbers to compact K/M notation", () => {
-    expect(formatNumberToK(12000, 2)).toBe("12K");
+    expect(formatNumberToK(12_000, 2)).toBe("12K");
     expect(formatNumberToK(1500, 1)).toBe("1.5K");
-    expect(formatNumberToK(1234567, 2)).toBe("1.23M");
+    expect(formatNumberToK(1_234_567, 2)).toBe("1.23M");
   });
 
   it("leaves sub-thousand numbers unscaled", () => {

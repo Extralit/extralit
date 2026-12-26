@@ -1,5 +1,5 @@
-import { Vector } from "../../entities/vector/Vector";
-import { VectorRepository } from "~/v1/infrastructure/repositories";
+import type { Vector } from "../../entities/vector/Vector";
+import type { VectorRepository } from "~/v1/infrastructure/repositories";
 
 export class UpdateVectorSettingUseCase {
   constructor(private readonly vectorRepository: VectorRepository) {}

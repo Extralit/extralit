@@ -20,6 +20,13 @@ updates:
     directory: /extralit-frontend
     schedule: { interval: weekly }
     open-pull-requests-limit: 5
+    ignore:
+      # openapi-typescript requires typescript ^5
+      - dependency-name: typescript
+        versions: [">=6"]
+      # vite requires sass ^1.70
+      - dependency-name: sass
+        versions: [">=2"]
     groups:
       perspective:
         patterns: ["@perspective-dev/*"]
@@ -32,4 +39,10 @@ updates:
     schedule: { interval: monthly }
     groups:
       actions:
+        patterns: ["*"]
+  - package-ecosystem: pre-commit
+    directory: /
+    schedule: { interval: monthly }
+    groups:
+      hooks:
         patterns: ["*"]

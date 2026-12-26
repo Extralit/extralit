@@ -70,7 +70,7 @@ describe("home tab navigation", () => {
     // panel — precisely the failure this test exists to catch.
     // Resolved from the vitest root rather than `import.meta.url` — Vite rewrites the latter
     // to a non-`file:` URL, which `readFileSync` rejects.
-    const source = readFileSync(resolve(process.cwd(), "pages/index.vue"), "utf8");
+    const source = readFileSync(resolve(process.cwd(), "pages/index.vue"), "utf-8");
     const panelTabIds = [...source.matchAll(/activeTab\.id === '([^']+)'/g)].map((match) => match[1]);
 
     expect(panelTabIds.length).toBeGreaterThan(0); // the regex still matches the template
@@ -78,5 +78,25 @@ describe("home tab navigation", () => {
     for (const tab of tabs) {
       expect(Boolean(tab.route) || panelTabIds.includes(tab.id)).toBe(true);
     }
+  });
+});
+
+describe("import details", () => {
+  it("is not shadowed by the view model, whose bindings win over page methods", () => {
+    const viewModel = readFileSync(resolve(process.cwd(), "pages/useHomeViewModel.ts"), "utf-8");
+
+    expect(viewModel).not.toContain("handleViewImportDetails");
+  });
+
+  it("opens the details modal for the import picked in the history list", () => {
+    const { context } = makeContext();
+    const details = { importId: "import-1", filename: "refs.bib" };
+
+    (
+      HomePage as unknown as { methods: { handleViewImportDetails: (details: object) => void } }
+    ).methods.handleViewImportDetails.call(context, details);
+
+    expect(context.selectedImportDetails).toEqual(details);
+    expect(context.isImportDetailsModalVisible).toBe(true);
   });
 });

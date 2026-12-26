@@ -1,0 +1,92 @@
+name: CI
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main, release]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Each `main` commit gets its own group: a later push must not cancel an image build that
+  # nothing would redo. On `release`, the push and release.yml's dispatch collapse into one run.
+  group: ci-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # One job, because every job is billed as at least a minute.
+  changes:
+    name: Detect changes and lint
+    if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref_name == 'main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      sdk: ${{ steps.filter.outputs.sdk }}
+      server: ${{ steps.filter.outputs.server }}
+      frontend: ${{ steps.filter.outputs.frontend }}
+    steps:
+      # A PR checks out its merge commit, so HEAD^ is the base branch.
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            shared: &shared
+              - openapi/v1.json
+              - .github/workflows/ci.yaml
+            sdk:
+              - *shared
+              - extralit/**
+              - "!extralit/docs/**"
+              - "!extralit/mkdocs.yml"
+              - .github/workflows/extralit.yml
+              - .github/workflows/publish-pypi.yml
+            server:
+              - *shared
+              - extralit-server/**
+              - .github/workflows/extralit-server*.yml
+              - .github/workflows/publish-pypi.yml
+              - .github/actions/download-frontend-artifact/**
+            frontend:
+              - *shared
+              - extralit-frontend/**
+              - .github/workflows/extralit-frontend.yml
+
+      - name: Run pre-commit on changed files
+        if: contains(fromJSON('["opened", "ready_for_review"]'), github.event.action)
+        env:
+          SKIP: frontend
+        run: pipx run pre-commit==4.7.0 run --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure --color always
+
+  # `!cancelled()` lets these run when `changes` is skipped, or when only its lint step failed.
+  sdk:
+    name: SDK
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.sdk == 'true') }}
+    uses: ./.github/workflows/extralit.yml
+    secrets: inherit
+
+  server:
+    name: Server
+    needs: changes
+    if: ${{ !cancelled() && (needs.changes.result == 'skipped' || needs.changes.outputs.server == 'true') }}
+    uses: ./.github/workflows/extralit-server.yml
+    secrets: inherit
+
+  frontend:
+    name: Frontend
+    needs: changes
+    if: ${{ !cancelled() && github.ref_type != 'tag' && (needs.changes.result == 'skipped' || needs.changes.outputs.frontend == 'true') }}
+    uses: ./.github/workflows/extralit-frontend.yml
+    secrets: inherit

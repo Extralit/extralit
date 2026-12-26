@@ -198,7 +198,9 @@ export default {
       this.spanEntityPosition.top = position.top + this.$refs.spanEntityRef.scrollTop;
     },
     getScrollParent(element) {
-      if (!element) return;
+      if (!element) {
+        return;
+      }
 
       let parent = element.parentElement;
       while (parent) {

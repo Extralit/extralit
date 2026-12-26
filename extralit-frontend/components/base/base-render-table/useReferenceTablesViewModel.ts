@@ -1,18 +1,19 @@
-import { Record as FeedbackRecord } from "@/v1/domain/entities/record/Record";
-import { Records } from "@/v1/domain/entities/record/Records";
+import type { Record as FeedbackRecord } from "@/v1/domain/entities/record/Record";
+import type { Records } from "@/v1/domain/entities/record/Records";
 import { useRecords } from "@/v1/infrastructure/storage/RecordsStorage";
 
-import { type Data, type ReferenceValues, TableData } from "~/v1/domain/entities/table/TableData";
+import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { Data, ReferenceValues } from "~/v1/domain/entities/table/TableData";
 
 type RecordDataFrames = Record<string, TableData>;
 
 export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => {
   const { state: records }: { state: Records } = useRecords();
 
-  const getTableDataFromRecords = (filter_fn: (record: FeedbackRecord) => boolean): RecordDataFrames[] => {
+  const getTableDataFromRecords = (filter_fn: (record: FeedbackRecord) => boolean): Array<RecordDataFrames> => {
     // filter_fn is a function that takes a record and returns true if it should be included in the table
     // returns an array of objects of the form {field: {refValue: {column: value, ...}, ...}, ...}
-    let recordTables: RecordDataFrames[] = records.records
+    let recordTables: Array<RecordDataFrames> = records.records
       ?.filter(filter_fn)
       .map((rec) => {
         let answer_tables = rec?.answer?.value || {};
@@ -28,8 +29,8 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
                   const value = (obj as { value: string }).value;
                   const table = JSON.parse(value);
                   return [key, new TableData(table.data, table.schema, table.reference)];
-                } catch (e) {
-                  console.error(e);
+                } catch (error) {
+                  console.error(error);
                   return [key, {}];
                 }
               })
@@ -59,8 +60,8 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 
   const findMatchingRefValues = (
-    refColumns: string[],
-    records: RecordDataFrames[],
+    refColumns: Array<string>,
+    records: Array<RecordDataFrames>,
     filterByColumnUniqueCounts: boolean = true
   ): Record<string, Record<string, Record<string, any>>> => {
     // refValues is an object of the form {field: refValue}
@@ -68,12 +69,16 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
     // returns an object of the form {field: {refValue: {column: value, ...}, ...}, ...}
     const matchingRefValues: Record<string, Record<string, any>> = {};
 
-    if (!records) return matchingRefValues;
+    if (!records) {
+      return matchingRefValues;
+    }
 
     for (const field of refColumns) {
       let refRows: Record<string, any> = {};
       for (const recordTables of records) {
-        if (!recordTables) continue;
+        if (!recordTables) {
+          continue;
+        }
         // Try to match by reference property first, then fallback to schemaName
         const matchingTables = Object.values(recordTables).filter((table: TableData) => {
           // Prefer matching by reference property if available
@@ -127,11 +132,15 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 
   const incrementReferenceStr = (reference: string): string => {
-    if (typeof reference !== "string") return undefined;
+    if (typeof reference !== "string") {
+      return undefined;
+    }
     const prefix = reference.slice(0, 1);
 
     const numericalPart = reference.slice(1);
-    if (!/^\d+$/.test(numericalPart)) return undefined;
+    if (!/^\d+$/.test(numericalPart)) {
+      return undefined;
+    }
 
     const incrementedDigits = String(parseInt(numericalPart) + 1).padStart(numericalPart.length, "0");
     const newReference = `${prefix}${incrementedDigits}`;
@@ -140,7 +149,7 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 
   const generateCombinations = (columnValues: ReferenceValues, fixedValues: Record<string, string> = {}): Data => {
-    const possibleKeyValues: Record<string, string[]> = Object.keys(columnValues).reduce((acc, key) => {
+    const possibleKeyValues: Record<string, Array<string>> = Object.keys(columnValues).reduce((acc, key) => {
       if (!fixedValues[key]) {
         acc[key] = Object.keys(columnValues[key]);
       }
@@ -172,6 +181,6 @@ export const useReferenceTablesViewModel = (props: { tableJSON: TableData }) => 
   };
 };
 
-function cartesianProduct(arr: any[][]): any[][] {
-  return arr.reduce((a, b) => a.flatMap((x: any[]) => b.map((y: any) => [...x, y])), [[]]);
+function cartesianProduct(arr: Array<Array<any>>): Array<Array<any>> {
+  return arr.reduce((a, b) => a.flatMap((x: Array<any>) => b.map((y: any) => [...x, y])), [[]]);
 }

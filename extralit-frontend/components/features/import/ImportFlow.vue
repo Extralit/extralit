@@ -314,7 +314,9 @@ export default {
     },
 
     async startImport() {
-      if (Object.keys(this.uploadData.confirmedDocuments).length === 0) return;
+      if (Object.keys(this.uploadData.confirmedDocuments).length === 0) {
+        return;
+      }
 
       this.isUploading = true;
       this.isProcessing = true;
@@ -413,7 +415,7 @@ export default {
 
     hasDataToLose() {
       // Check if user has uploaded any data that would be lost on close
-      const analysisTable = this.$refs.analysisTableComponent as { editableTableData?: unknown[] };
+      const analysisTable = this.$refs.analysisTableComponent as { editableTableData?: Array<unknown> };
       return (
         (this.bibData.dataframeData && this.bibData.dataframeData.data && this.bibData.dataframeData.data.length > 0) ||
         this.pdfData.totalFiles > 0 ||

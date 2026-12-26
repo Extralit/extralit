@@ -5,7 +5,7 @@
       <div class="settings__area">
         <div class="settings__row">
           <div class="settings__item">
-            <p class="settings__dataset-name --body1" v-html="settings.dataset.name" />
+            <p class="settings__dataset-name --body1" v-text="settings.dataset.name" />
           </div>
           <BaseActionTooltip :tooltip="$t('copied')">
             <base-button
@@ -19,7 +19,7 @@
         </div>
       </div>
       <div class="settings__area">
-        <form @submit.prevent="onSubmitDatasetTaskMinimumResponse()" class="settings__edition-form-fields">
+        <form class="settings__edition-form-fields" @submit.prevent="onSubmitDatasetTaskMinimumResponse()">
           <h2 class="--heading5 --medium description__title" v-text="$t('taskDistribution')" />
 
           <Validation :validations="settings.dataset.validate().distribution">
@@ -29,10 +29,10 @@
                 <svgicon name="info" width="20" height="20"></svgicon>
               </span>
               <input
-                type="number"
                 id="task-distribution"
-                min="1"
                 v-model="settings.dataset.distribution.minSubmitted"
+                type="number"
+                min="1"
               />
             </div>
           </Validation>
@@ -41,8 +41,8 @@
             <BaseButton
               type="button"
               class="secondary light small"
-              @on-click="settings.dataset.restore('distribution')"
               :disabled="!settings.dataset.isModifiedTaskDistribution"
+              @on-click="settings.dataset.restore('distribution')"
             >
               <span v-text="$t('cancel')" />
             </BaseButton>
@@ -58,7 +58,7 @@
       </div>
 
       <div class="settings__area">
-        <form @submit.prevent="onSubmitDatasetGuidelines()" class="settings__edition-form-fields">
+        <form class="settings__edition-form-fields" @submit.prevent="onSubmitDatasetGuidelines()">
           <Validation :validations="settings.dataset.validate().guidelines">
             <DatasetDescription :key="settings.dataset.updatedAt" v-model="settings.dataset" />
           </Validation>
@@ -67,8 +67,8 @@
             <BaseButton
               type="button"
               class="secondary light small"
-              @on-click="settings.dataset.restore('guidelines')"
               :disabled="!settings.dataset.isModifiedGuidelines"
+              @on-click="settings.dataset.restore('guidelines')"
             >
               <span v-text="$t('cancel')" />
             </BaseButton>
@@ -96,6 +96,9 @@ export default {
       required: true,
     },
   },
+  setup() {
+    return useSettingInfoViewModel();
+  },
   computed: {
     datasetSettingsUrl() {
       const { fullPath } = this.$route;
@@ -109,9 +112,6 @@ export default {
     onSubmitDatasetTaskMinimumResponse() {
       this.update(this.settings.dataset, "distribution");
     },
-  },
-  setup() {
-    return useSettingInfoViewModel();
   },
 };
 </script>

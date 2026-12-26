@@ -1,13 +1,8 @@
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING, Optional, Union
+from typing import TYPE_CHECKING, Optional, Self, Union
 from urllib.parse import unquote, urlparse
 from uuid import UUID
-
-try:
-    from typing import Self
-except ImportError:
-    from typing_extensions import Self
 
 from extralit._api._documents import DocumentsAPI
 from extralit._models._document import DocumentModel

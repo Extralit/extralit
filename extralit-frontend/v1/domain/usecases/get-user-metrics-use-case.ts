@@ -1,5 +1,5 @@
-import { type IMetricsStorage } from "../services/IMetricsStorage";
-import { MetricsRepository } from "@/v1/infrastructure/repositories/MetricsRepository";
+import type { IMetricsStorage } from "../services/IMetricsStorage";
+import type { MetricsRepository } from "@/v1/infrastructure/repositories/MetricsRepository";
 
 export class GetUserMetricsUseCase {
   constructor(

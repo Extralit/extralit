@@ -2,11 +2,11 @@ import { useResolve } from "ts-injecty";
 import { ref, onMounted } from "vue";
 import { GetWorkspacesUseCase } from "~/v1/domain/usecases/get-workspaces-use-case";
 import { GetImportCompatibleDatasetsUseCase } from "~/v1/domain/usecases/get-import-compatible-datasets-use-case";
-import { type BackendDataset } from "~/v1/infrastructure/types/dataset";
+import type { BackendDataset } from "~/v1/infrastructure/types/dataset";
 
 export const useDatasetConfigurationNameAndWorkspace = () => {
-  const workspaces = ref<any[]>([]);
-  const compatibleDatasets = ref<BackendDataset[]>([]);
+  const workspaces = ref<Array<any>>([]);
+  const compatibleDatasets = ref<Array<BackendDataset>>([]);
   const isLoadingCompatibleDatasets = ref(false);
   const workflowType = ref<"create" | "append">("create");
   const selectedTargetDataset = ref<BackendDataset | null>(null);
@@ -18,7 +18,7 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
     workspaces.value = await getWorkspacesUseCase.execute();
   });
 
-  const loadCompatibleDatasets = async (columnNames: string[], workspaceId?: string) => {
+  const loadCompatibleDatasets = async (columnNames: Array<string>, workspaceId?: string) => {
     if (!columnNames.length) {
       compatibleDatasets.value = [];
       return;
@@ -30,14 +30,14 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
         columnNames,
         workspaceId,
       });
-    } catch (error) {
+    } catch {
       compatibleDatasets.value = [];
     } finally {
       isLoadingCompatibleDatasets.value = false;
     }
   };
 
-  const onWorkflowTypeChange = async (columnNames: string[], workspaceId?: string) => {
+  const onWorkflowTypeChange = async (columnNames: Array<string>, workspaceId?: string) => {
     if (workflowType.value === "append") {
       await loadCompatibleDatasets(columnNames, workspaceId);
     } else {
@@ -47,7 +47,9 @@ export const useDatasetConfigurationNameAndWorkspace = () => {
   };
 
   const convertBackendDatasetToTargetInfo = (backendDataset: BackendDataset | null, selectedWorkspace: any) => {
-    if (!backendDataset || !selectedWorkspace) return null;
+    if (!backendDataset || !selectedWorkspace) {
+      return null;
+    }
 
     return {
       id: backendDataset.id,

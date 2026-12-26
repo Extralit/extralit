@@ -142,8 +142,8 @@ test.describe("Import Configuration Workflow", () => {
 
   test("should handle ImportHistory data loading errors gracefully", async ({ page }) => {
     // Mock API to return error
-    await page.route("**/api/v1/imports/history/invalid-import-id", (route) => {
-      route.fulfill({
+    await page.route("**/api/v1/imports/history/invalid-import-id", async (route) => {
+      await route.fulfill({
         status: 404,
         contentType: "application/json",
         body: JSON.stringify({ detail: "Import record not found" }),
@@ -170,12 +170,12 @@ test.describe("Import Configuration Workflow", () => {
     let requestCount = 0;
 
     // Mock API to fail first two requests, succeed on third
-    await page.route("**/api/v1/imports/history/test-import-123", (route) => {
+    await page.route("**/api/v1/imports/history/test-import-123", async (route) => {
       requestCount++;
       if (requestCount <= 2) {
-        route.abort("failed");
+        await route.abort("failed");
       } else {
-        route.fulfill({
+        await route.fulfill({
           status: 200,
           contentType: "application/json",
           body: JSON.stringify({
@@ -227,8 +227,8 @@ test.describe("Import Configuration Workflow", () => {
 
   test("should validate ImportHistory data structure and show appropriate errors", async ({ page }) => {
     // Mock API to return invalid data structure
-    await page.route("**/api/v1/imports/history/empty-import-123", (route) => {
-      route.fulfill({
+    await page.route("**/api/v1/imports/history/empty-import-123", async (route) => {
+      await route.fulfill({
         status: 200,
         contentType: "application/json",
         body: JSON.stringify({

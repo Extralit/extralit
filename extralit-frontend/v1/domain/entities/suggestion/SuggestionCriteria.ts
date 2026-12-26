@@ -1,27 +1,29 @@
 import { Criteria } from "../common/Criteria";
-import { type RangeValue, type ValuesOption } from "../common/Filter";
+import type { RangeValue, ValuesOption } from "../common/Filter";
 
 export interface ConfigurationSearch {
   name: "score" | "value" | "agent";
-  value: string[] | RangeValue | ValuesOption;
+  value: Array<string> | RangeValue | ValuesOption;
 }
 
 export interface SuggestionSearch {
   name: string;
-  value: ConfigurationSearch[];
+  value: Array<ConfigurationSearch>;
 }
 
 export class SuggestionCriteria extends Criteria {
-  public value: SuggestionSearch[] = [];
+  public value: Array<SuggestionSearch> = [];
 
   complete(urlParams: string) {
-    if (!urlParams) return;
+    if (!urlParams) {
+      return;
+    }
 
     urlParams.split("~").forEach((suggestion) => {
       const [questionName, configurationName, ...rest] = suggestion.split(".") as [
         string,
         ConfigurationSearch["name"],
-        ...string[],
+        ...Array<string>,
       ];
 
       if (configurationName === "score" || configurationName === "value") {
@@ -90,7 +92,9 @@ export class SuggestionCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (!this.isCompleted) return "";
+    if (!this.isCompleted) {
+      return "";
+    }
 
     return this.value
       .flatMap((suggestion) => {
@@ -114,7 +118,7 @@ export class SuggestionCriteria extends Criteria {
             return `${suggestion.name}.${v.name}.values.${valuesOption.values.join(".")}`;
           }
 
-          const values = v.value as string[];
+          const values = v.value as Array<string>;
 
           return `${suggestion.name}.${v.name}.${values.join(".")}`;
         });
@@ -123,7 +127,9 @@ export class SuggestionCriteria extends Criteria {
   }
 
   get or() {
-    if (!this.isCompleted) return [];
+    if (!this.isCompleted) {
+      return [];
+    }
 
     const orSuggestions = this.value.filter((s) =>
       s.value.some((v) => {
@@ -147,7 +153,9 @@ export class SuggestionCriteria extends Criteria {
   }
 
   get and() {
-    if (!this.isCompleted) return [];
+    if (!this.isCompleted) {
+      return [];
+    }
 
     const andSuggestions = this.value.filter((s) =>
       s.value.some((v) => {

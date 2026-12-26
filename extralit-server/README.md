@@ -120,7 +120,7 @@ See full CLI documentation in our [developer docs](https://docs.extralit.ai/late
 
 ## Running Tests
 
-The pytest suite is primarily designed to run in the CI environment using GitHub Actions as defined in `.github/workflows/extralit-server.yml`. This workflow sets up the necessary dependencies including Elasticsearch, PostgreSQL, Redis, and Minio.
+The pytest suite is primarily designed to run in the CI environment using GitHub Actions as defined in `.github/workflows/extralit-server.yml` (called by `ci.yaml`). This workflow sets up the necessary dependencies including Elasticsearch, PostgreSQL, Redis, and Minio.
 
 Note that some tests are specifically skipped when running locally due to differences between the CI environment and local development environments. These tests may involve:
 

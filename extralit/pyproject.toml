@@ -7,7 +7,7 @@ authors = [
 maintainers = [
     { name = "Extralit Labs", email = "extralit.contact@gmail.com" },
 ]
-requires-python = ">=3.10, <3.14"
+requires-python = ">=3.11.5, <3.14"
 readme = "README.md"
 license = { text = "Apache 2.0" }
 
@@ -16,17 +16,17 @@ dynamic = ["version"]
 dependencies = [
     "httpx>=0.26.0",
     "pydantic>=2.14.4, <3.0.0",
-    "huggingface_hub>=2.5.0",
-    "tqdm>=4.60.0",
+    "huggingface-hub>=2.8.0",
+    "tqdm>=4.70.2",
     "rich>=10.0.0",
     "datasets>=5.2.0,<6",
     "pillow>=9.5.0",
-    "standardwebhooks>=1.3.0",
-    "typer>=0.29.1",
+    "standardwebhooks>=1.4.2",
+    "typer>=0.29.5",
     "lazy-loader>=0.4",
     "bibtexparser>=2.0.0,<3",
-    "pandera[io]>=0.26.1,<0.37.0",
-    "polars>=1.20",
+    "pandera[io]>=0.37.1,<0.38.0",
+    "polars>=2.2.0",
 ]
 nlp = [
     "textdescriptives",
@@ -45,14 +45,15 @@ packages = ["src/extralit"]
 
 [tool.ty.environment]
 # Match requires-python; ty otherwise infers from the active interpreter.
-python-version = "3.10"
+python-version = "3.11"
 python = ".venv"
-
-[tool.ty.src]
-root = "./src"
+root = ["./src"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.format]
+exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = [
@@ -69,19 +70,62 @@ select = [
     "PLE",   # pylint errors (includes await-outside-async)
     "FAST",  # FastAPI-specific rules (valuable for your backend)
     "RUF",   # ruff-specific rules
+    "DTZ004", # utcfromtimestamp
+    "DTZ007", # strptime without a zone
+    "DTZ011", # date.today
+    "DTZ012", # date.fromtimestamp
+    "DTZ901", # datetime.min / datetime.max
+    "ISC",   # implicit string concatenation (missing commas)
+    "LOG001", # Logger() instead of getLogger()
+    "LOG004", # .exception() outside a handler
+    "LOG007", # .exception(exc_info=False)
+    "LOG009", # logging.WARN
+    "LOG014", # exc_info outside a handler
+    "PGH005", # mock assertions that never run
+    "PIE",   # duplicate fields and enum values, redundant syntax
+    "PLR1708", # raise StopIteration in a generator
+    "PLR1722", # exit() / quit()
+    "PLW0127", # self-assignment
+    "PLW0128", # name assigned twice in one target
+    "PLW0129", # assert on a string literal
+    "PLW0133", # exception created but not raised
+    "PLW0177", # comparison with NaN
+    "PLW0406", # module imports itself
+    "PLW0602", # global without assignment
+    "PLW0711", # except A or B
+    "PLW1501", # invalid open() mode
+    "PLW1507", # shallow copy of os.environ
+    "PLW1509", # Popen preexec_fn
+    "PLW2101", # with Lock(): that locks nothing
+    "PT010", # pytest.raises without an exception
+    "PT015", # assert False
+    "S102",  # exec
+    "S112",  # try / except / continue without logging
+    "S301",  # pickle
+    "S306",  # mktemp
+    "S307",  # eval
+    "S501",  # TLS verification off
+    "S506",  # unsafe yaml.load
+    "S604",  # shell=True
+    "S605",  # os.system
+    "S701",  # jinja2 autoescape off
+    "T10",   # leftover breakpoint()
+    "TRY401", # exception repeated in logging.exception
 ]
 ignore = [
     "E402",
     "B904",
     "UP007",
     "UP045",
+    "UP042", # StrEnum changes str() of public enums
     "B027",
     "B024",
     "B017",
     "RUF012",
     "B008",
     "FAST002",
-    "B023"
+    "B023",
+    "PIE810", # startswith tuple
 ]
 
 [tool.ruff.lint.per-file-ignores]
@@ -92,18 +136,18 @@ ignore = [
 
 [dependency-groups]
 dev = [
-    "ipython>=8.12.3",
+    "ipython>=9.19.1",
     "pytest>=9.2.0",
     "pytest-cov>=4.1.0",
     "pytest-asyncio>=1.5.0",
-    "flake8>=5.0.4",
+    "flake8>=7.5.0",
     "ruff>=0.17.6",
     "pytest-mock>=3.12.0",
     "pytest-httpx>=0.36.0",
     "pytest-env>=1.7.1",
     "build>=1.0.3",
     "pre-commit>=3.5.0",
-    "mkdocs-material >= 9.5.17",
+    "mkdocs-material>=9.8.3",
     "mkdocstrings[python] >= 0.24.0",
     "mkdocs-literate-nav >= 0.6.1",
     "mkdocs-section-index >= 0.3.8",
@@ -115,7 +159,7 @@ dev = [
     "CairoSVG >= 2.9.1",
     "mknotebooks >= 0.8.0",
     "pytest-retry>=1.5",
-    "ty>=0.0.113",
+    "ty>=1.5.0",
 ]
 
 [tool.uv]
@@ -125,25 +169,24 @@ constraint-dependencies = [
     "anyio>=4.14.2",
     "black>=26.3.1",
     "bleach>=6.4.0",
-    "filelock>=3.20.3",
+    "filelock>=4.3.0",
     "fsspec>=2026.6.0",
     "gitpython>=3.1.60",
-    "huggingface-hub>=2.5.0",
+    "huggingface-hub>=2.8.0",
     "idna>=3.15",
     "mistune>=3.3.0",
     "multidict>=6.9.1",
     "nbconvert>=7.17.1",
-    "pillow>=12.3.0",
+    "pillow>=13.0.0",
     "pyarrow>=23.0.1",
     "pydantic>=2.14.2",
     "pygments>=2.20.0",
     "pymdown-extensions>=11.0.1",
-    "pymdown-extensions<12; python_version < '3.11'",
     "pytest>=9.0.3",
     "requests>=2.33.0",
     "simpleeval>=1.0.5",
-    "soupsieve>=2.9.0",
-    "tornado>=6.5.9",
+    "soupsieve>=4.0.0",
+    "tornado>=6.6",
     "urllib3>=2.8.0",
     "virtualenv>=21.14.13",
 ]

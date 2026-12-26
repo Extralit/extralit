@@ -8,5 +8,5 @@ interface Question {
 }
 
 export interface IQuestionRepository {
-  getQuestions(datasetId: string): Promise<Question[]>;
+  getQuestions(datasetId: string): Promise<Array<Question>>;
 }

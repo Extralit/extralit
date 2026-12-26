@@ -4478,8 +4478,11 @@ export interface components {
              * @description When job was started
              */
             started_at?: string | null;
-            /** @description Job status */
-            status: components["schemas"]["JobStatus"];
+            /**
+             * Status
+             * @description Job status; `expired` when the job's RQ group is gone, `error` when the job could not be read
+             */
+            status: components["schemas"]["JobStatus"] | ("expired" | "error");
             /**
              * Total Jobs
              * @description Total number of jobs in the group

@@ -5,7 +5,7 @@ import { vi } from "vitest";
 process.env.TZ = "UTC";
 
 // Ported verbatim from jest.setup.ts so spec expectations on translation keys hold.
-const translationMock = (key: string, ...params: any[]) =>
+const translationMock = (key: string, ...params: Array<any>) =>
   params.length
     ? `#${key}${params.map((l) => (Object.values(l).length ? Object.values(l) : l)).map((s) => `.${s}`)}#`
     : `#${key}#`;

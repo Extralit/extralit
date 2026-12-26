@@ -124,7 +124,9 @@ export default {
     // This is terrible
     handleKeyboardToMoveLoop(parent) {
       return (e) => {
-        if (e.key !== "Tab") return;
+        if (e.key !== "Tab") {
+          return;
+        }
         const isShiftKeyPressed = e.shiftKey;
 
         const focusable = parent.querySelectorAll('input[type="checkbox"], [tabindex="0"]');

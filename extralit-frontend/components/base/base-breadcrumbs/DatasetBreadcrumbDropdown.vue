@@ -79,14 +79,14 @@ export default {
     workspaceStore() {
       return useWorkspaces();
     },
-    allDatasets(): Dataset[] {
+    allDatasets(): Array<Dataset> {
       return this.datasetStore.get().datasets;
     },
     selectedWorkspace() {
       return this.workspaceStore.get().selectedWorkspace;
     },
     // Filter datasets by selected workspace
-    datasets(): Dataset[] {
+    datasets(): Array<Dataset> {
       if (!this.selectedWorkspace) {
         return this.allDatasets;
       }
@@ -108,7 +108,7 @@ export default {
         this.visibleDropdown = false;
       },
     },
-    datasetsFilteredBySearchText(): Dataset[] {
+    datasetsFilteredBySearchText(): Array<Dataset> {
       return this.datasets.filter((dataset) => dataset.name.toLowerCase().includes(this.searchText.toLowerCase()));
     },
   },

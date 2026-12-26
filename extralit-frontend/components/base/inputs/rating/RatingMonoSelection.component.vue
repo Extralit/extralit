@@ -81,7 +81,9 @@ export default {
     },
     getSuggestedInfo(option) {
       const suggestion = this.suggestion?.getSuggestion(option.value);
-      if (!suggestion) return;
+      if (!suggestion) {
+        return;
+      }
 
       const agent = suggestion.agent ? `${suggestion.agent}: ` : "";
       const score = suggestion.score?.fixed ?? "";

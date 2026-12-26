@@ -7,9 +7,9 @@ import { GetWorkspacesUseCase } from "~/v1/domain/usecases/get-workspaces-use-ca
 import { useDatasets } from "~/v1/infrastructure/storage/DatasetsStorage";
 import { useWorkspaces } from "~/v1/infrastructure/storage/WorkspaceStorage";
 import { useRole } from "~/v1/infrastructure/services/useRole";
-import { type ImportHistoryListItem } from "~/v1/domain/usecases/get-import-history-use-case";
-import { Workspace } from "~/v1/domain/entities/workspace/Workspace";
-import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
+import type { ImportHistoryListItem } from "~/v1/domain/usecases/get-import-history-use-case";
+import type { Workspace } from "~/v1/domain/entities/workspace/Workspace";
+import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 
 export const useHomeViewModel = () => {
   const getWorkspacesUseCase = useResolve(GetWorkspacesUseCase);
@@ -58,7 +58,7 @@ export const useHomeViewModel = () => {
     const newWorkspaceParam = workspace?.name;
 
     if (currentWorkspaceParam !== newWorkspaceParam) {
-      router.replace({
+      void router.replace({
         path: route.path,
         query: currentQuery,
       });
@@ -70,7 +70,7 @@ export const useHomeViewModel = () => {
   });
 
   onMounted(async () => {
-    loadDatasets();
+    void loadDatasets();
     const workspaces = await getWorkspacesUseCase.execute();
     saveWorkspaces(workspaces);
 
@@ -143,8 +143,8 @@ export const useHomeViewModel = () => {
   );
 
   // Dynamic breadcrumb generation based on workspace state
-  const breadcrumbs = computed((): BreadcrumbItem[] => {
-    const baseBreadcrumbs: BreadcrumbItem[] = [
+  const breadcrumbs = computed((): Array<BreadcrumbItem> => {
+    const baseBreadcrumbs: Array<BreadcrumbItem> = [
       { action: "clearFilters", name: "Home" }, // Will be translated in template
     ];
 
@@ -204,11 +204,6 @@ export const useHomeViewModel = () => {
     goToImportConfiguration(importRecord.id);
   };
 
-  const handleViewImportDetails = (importRecord: ImportHistoryListItem) => {
-    closeImportHistoryModal();
-    goToImportConfiguration(importRecord.id);
-  };
-
   const handleImportCompleted = async (recentImportsRef?: any) => {
     // Refresh datasets and workspaces after import completion
     await onLoadDatasets();
@@ -243,7 +238,6 @@ export const useHomeViewModel = () => {
     openImportHistoryModal,
     closeImportHistoryModal,
     handleImportSelected,
-    handleViewImportDetails,
     handleImportCompleted,
   };
 };

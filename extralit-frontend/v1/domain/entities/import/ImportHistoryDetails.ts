@@ -3,7 +3,7 @@
  * Provides TypeScript interfaces for ImportHistory data structure
  */
 
-import { TableData } from "../table/TableData";
+import type { TableData } from "../table/TableData";
 import type {
   ImportHistoryResponse,
   ImportStatus,
@@ -20,8 +20,8 @@ export interface ImportHistoryDataField {
 }
 
 export interface ImportHistoryDataSchema {
-  fields: ImportHistoryDataField[];
-  primaryKey: string[];
+  fields: Array<ImportHistoryDataField>;
+  primaryKey: Array<string>;
   totalRows: number;
 }
 
@@ -67,7 +67,7 @@ export class ImportHistoryDetails {
     };
   }
 
-  get records(): Record<string, any>[] {
+  get records(): Array<Record<string, any>> {
     return this.data.data.data;
   }
 
@@ -91,7 +91,7 @@ export class ImportHistoryDetails {
     };
   }
 
-  get fieldNames(): string[] {
+  get fieldNames(): Array<string> {
     return this.schema.fields.map((field) => field.name);
   }
 
@@ -113,7 +113,7 @@ export class ImportHistoryDetails {
   /**
    * Get records by status
    */
-  getRecordsByStatus(status: ImportStatus): Record<string, any>[] {
+  getRecordsByStatus(status: ImportStatus): Array<Record<string, any>> {
     return this.records.filter((record) => {
       const reference = record.reference || record.id;
       const documentAnalysis = this.metadata?.documents?.[reference];
@@ -128,7 +128,7 @@ export class ImportHistoryDetails {
     totalValues: number;
     uniqueValues: number;
     nullValues: number;
-    sampleValues: any[];
+    sampleValues: Array<any>;
   } {
     const values = this.records.map((record) => record[fieldName]);
     const nonNullValues = values.filter((value) => value != null);
@@ -147,7 +147,9 @@ export class ImportHistoryDetails {
    */
   isTextAnnotationField(fieldName: string): boolean {
     const field = this.schema.fields.find((f) => f.name === fieldName);
-    if (!field || field.type !== "string") return false;
+    if (!field || field.type !== "string") {
+      return false;
+    }
 
     const stats = this.getFieldStats(fieldName);
     const avgLength =

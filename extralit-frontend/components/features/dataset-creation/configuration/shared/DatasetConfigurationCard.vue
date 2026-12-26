@@ -80,7 +80,9 @@ export default {
       this.$emit("change-type", type);
     },
     startEditing() {
-      if (this.configType !== "question") return;
+      if (this.configType !== "question") {
+        return;
+      }
       this.isEditingName = true;
       this.editableName = this.item.name;
       this.$nextTick(() => {

@@ -33,12 +33,10 @@ class Users(Sequence["User"], ResourceHTMLReprMixin):
     @overload
     def __call__(self, username: str) -> Optional["User"]:
         """Get a user by username if exists. Otherwise, returns `None`"""
-        ...
 
     @overload
     def __call__(self, id: Union[UUID, str]) -> Optional["User"]:
         """Get a user by id if exists. Otherwise, returns `None`"""
-        ...
 
     def __call__(self, username: Optional[str] = None, id: Optional[Union[str, UUID]] = None) -> Optional["User"]:
         if not (username or id):
@@ -129,12 +127,10 @@ class Workspaces(Sequence["Workspace"], ResourceHTMLReprMixin):
     @overload
     def __call__(self, name: str) -> Optional["Workspace"]:
         """Get a workspace by name if exists. Otherwise, returns `None`"""
-        ...
 
     @overload
     def __call__(self, id: Union[UUID, str]) -> Optional["Workspace"]:
         """Get a workspace by id if exists. Otherwise, returns `None`"""
-        ...
 
     def __call__(self, name: Optional[str] = None, id: Optional[Union[UUID, str]] = None) -> Optional["Workspace"]:
         if not (name or id):
@@ -226,17 +222,14 @@ class Datasets(Sequence["Dataset"], ResourceHTMLReprMixin):
     @overload
     def __call__(self, name: str, workspace: Optional[Union["Workspace", str]] = None) -> Optional["Dataset"]:
         """Get a dataset by name and workspace if exists. Otherwise, returns `None`"""
-        ...
 
     @overload
     def __call__(self, id: Union[UUID, str]) -> Optional["Dataset"]:
         """Get a dataset by id if exists. Otherwise, returns `None`"""
-        ...
 
     @overload
     def __call__(self, workspace: Union["Workspace", str]) -> list["Dataset"]:
         """Get all datasets for a given workspace."""
-        ...
 
     def __call__(
         self,
@@ -348,7 +341,6 @@ class Documents(Sequence["Document"], ResourceHTMLReprMixin):
     @overload
     def __call__(self) -> list["Document"]:
         """List all documents in the workspace (lightweight, no metadata)."""
-        ...
 
     @overload
     def __call__(
@@ -360,7 +352,6 @@ class Documents(Sequence["Document"], ResourceHTMLReprMixin):
         doi: Optional[str] = None,
     ) -> list["Document"]:
         """Get documents by id, reference, pmid, or doi. Returns a list of matching documents."""
-        ...
 
     def __call__(
         self,

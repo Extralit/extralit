@@ -1,11 +1,12 @@
 import { isEqual } from "lodash";
-import { ref, type Ref } from "vue";
+import { computed, ref } from "vue";
+import type { Ref } from "vue";
 import { useResolve } from "ts-injecty";
 
-import { Question } from "@/v1/domain/entities/question/Question";
+import type { Question } from "@/v1/domain/entities/question/Question";
 import { GetExtractionSchemaUseCase } from "@/v1/domain/usecases/get-extraction-schema-use-case";
-import { TableData } from "@/v1/domain/entities/table/TableData";
-import { type ValidationSchema } from "@/v1/domain/entities/table/Validation";
+import type { TableData } from "@/v1/domain/entities/table/TableData";
+import type { ValidationSchema } from "@/v1/domain/entities/table/Validation";
 import { DataFrameSchema } from "@/v1/domain/entities/table/Schema";
 
 import { useDataset } from "@/v1/infrastructure/storage/DatasetStorage";
@@ -13,22 +14,27 @@ import { waitForAsyncValue } from "~/v1/infrastructure/services/useWait";
 
 export interface SchemaTableViewModel {
   tableJSON: Ref<TableData>;
-  validation: Ref<ValidationSchema | null>;
-  indexColumns: Ref<string[]>;
-  refColumns: Ref<string[]>;
-  groupbyColumns: Ref<string[] | null>;
+  validation: Readonly<Ref<ValidationSchema | null>>;
+  indexColumns: Ref<Array<string>>;
+  refColumns: Ref<Array<string>>;
+  groupbyColumns: Ref<Array<string> | null>;
 }
 
 export const useSchemaTableViewModel = (props: {
   tableJSON: TableData;
   editable: boolean;
   hasValidValues: boolean;
-  questions: Question[];
+  questions: Array<Question>;
+  fetchSchema: boolean;
 }) => {
   const getSchema = useResolve(GetExtractionSchemaUseCase);
   const { state: dataset } = useDataset();
 
-  const validation = ref<ValidationSchema | null>(null);
+  const fetchedValidation = ref<ValidationSchema | null>(null);
+  // A table that does not fetch its schema validates against the one it was given
+  const validation = computed(() =>
+    props.fetchSchema ? fetchedValidation.value : (props.tableJSON?.validation ?? null)
+  );
   const indexColumns = ref(props.tableJSON?.schema?.primaryKey || []);
   const refColumns = ref(
     props.tableJSON?.schema?.fields
@@ -44,6 +50,9 @@ export const useSchemaTableViewModel = (props: {
   const groupbyColumns = ref(refColumns.value || null);
 
   const fetchValidation = async () => {
+    if (!props.fetchSchema) {
+      return;
+    }
     var schemaName: string = props.tableJSON?.schema?.schemaName || props.tableJSON?.validation?.name;
     if (!schemaName) {
       return;
@@ -66,7 +75,7 @@ export const useSchemaTableViewModel = (props: {
     if (!isEqual(props.tableJSON?.schema, schemaMetadataUpdate)) {
       props.tableJSON.schema = schemaMetadataUpdate;
     }
-    validation.value = schema;
+    fetchedValidation.value = schema;
   };
 
   return {

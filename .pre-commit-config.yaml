@@ -1,7 +1,7 @@
 repos:
 
   - repo: https://github.com/astral-sh/uv-pre-commit
-    rev: 0.13.1
+    rev: 0.14.0
     hooks:
       - id: uv-lock
         name: "Lock extralit dependencies"
@@ -25,15 +25,15 @@ repos:
         stages: [manual]
         always_run: true
 
-  - repo: https://github.com/charliermarsh/ruff-pre-commit
-    rev: v0.12.9
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.17.8
     hooks:
-      - id: ruff
+      - id: ruff-check
         args: [--fix]
       - id: ruff-format
 
   - repo: https://github.com/rhysd/actionlint
-    rev: v1.7.9
+    rev: v1.7.12
     hooks:
       - id: actionlint
 
@@ -45,7 +45,7 @@ repos:
   # now serves as single source of truth using pyproject.toml configuration)
 
   - repo: https://github.com/kynan/nbstripout
-    rev: 0.8.1
+    rev: 0.9.2
     hooks:
       - id: nbstripout
         files: '^extralit/.*\.ipynb$'
@@ -70,36 +70,31 @@ repos:
   ##############################################################################
   - repo: local
     hooks:
+      # Fixers run before the formatter so that oxfmt has the last word.
+      # pre-commit passes repo-relative paths (extralit-frontend/foo.vue). The trailing
+      # `--` is the placeholder $0 (otherwise `bash -c` assigns the first file to $0 and
+      # "$@" drops it); `${@#extralit-frontend/}` strips the prefix so paths resolve after
+      # the cd. `npx --no` fails instead of downloading when node_modules is missing.
+      - id: frontend-oxlint
+        alias: frontend
+        name: "Lint and fix extralit-frontend files with oxlint"
+        entry: bash -c 'cd extralit-frontend && npx --no -- oxlint --quiet --fix --no-error-on-unmatched-pattern "${@#extralit-frontend/}"' --
+        language: system
+        files: '^extralit-frontend/.*\.(js|mjs|cjs|jsx|ts|mts|cts|tsx|vue)$'
+        require_serial: true
+
+      - id: frontend-eslint
+        alias: frontend
+        name: "Lint and fix extralit-frontend Vue templates and i18n with eslint"
+        entry: bash -c 'cd extralit-frontend && npx --no -- eslint --fix --cache --cache-location node_modules/.cache/eslint/ --no-warn-ignored "${@#extralit-frontend/}"' --
+        language: system
+        files: '^extralit-frontend/.*\.(js|mjs|cjs|jsx|ts|mts|cts|tsx|vue)$'
+        require_serial: true
+
       - id: frontend-format
+        alias: frontend
         name: "Format extralit-frontend files with oxfmt"
-        # Same path-rewriting contract as frontend-lint below. Blocking: unlike lint, a
-        # formatting failure here means oxfmt could not parse the file.
         entry: bash -c 'cd extralit-frontend && npx oxfmt --no-error-on-unmatched-pattern "${@#extralit-frontend/}"' --
         language: system
-        files: '^extralit-frontend/.*\.(js|mjs|cjs|ts|tsx|vue|json|jsonc|css|scss|md|html)$'
+        files: '^extralit-frontend/.*\.(js|mjs|cjs|jsx|ts|mts|cts|tsx|vue|json|jsonc|css|scss|md|html)$'
         pass_filenames: true
-
-      - id: frontend-lint
-        name: "Lint and fix extralit-frontend files"
-        # pre-commit passes repo-relative paths (extralit-frontend/foo.vue). The trailing
-        # `--` is the placeholder $0 (otherwise `bash -c` assigns the first file to $0 and
-        # "$@" drops it); `${@#extralit-frontend/}` strips the prefix so paths resolve after
-        # the cd. `|| true` keeps lint advisory (non-blocking), matching `eslint . --quiet`.
-        entry: bash -c 'cd extralit-frontend && npx eslint --fix --cache "${@#extralit-frontend/}" || true' --
-        language: system
-        files: '^extralit-frontend/.*\.(js|ts|vue)$'
-        pass_filenames: true
-
-
-ci:
-  autofix_commit_msg: |
-    [pre-commit.ci] auto fixes from pre-commit.com hooks
-    for more information, see https://pre-commit.ci
-  autofix_prs: true
-  autoupdate_branch: ""
-  autoupdate_commit_msg: "[pre-commit.ci] pre-commit autoupdate"
-  autoupdate_schedule: weekly
-  skip:
-    - frontend-format # Requires npm dependencies to be installed in extralit-frontend
-    - frontend-lint # Requires npm dependencies to be installed in extralit-frontend
-  submodules: false

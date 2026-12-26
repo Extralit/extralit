@@ -20,17 +20,16 @@ describe("BaseDropdownComponent", () => {
     expect(wrapper.findComponent(BaseDropdown).exists()).toBe(true);
   });
   it("expect to show dropdown on click dropdown header", async () => {
-    testIfVisibleOnClickOnDropdown(true);
+    await testIfVisibleOnClickOnDropdown(true);
   });
   it("expect to close dropdown on click dropdown header", async () => {
     await wrapper.setProps({ visible: true });
-    testIfVisibleOnClickOnDropdown(false);
+    await testIfVisibleOnClickOnDropdown(false);
   });
 });
 
 const testIfVisibleOnClickOnDropdown = async (value) => {
   const dropdownHeader = wrapper.find(".dropdown__header");
-  dropdownHeader.trigger("click");
-  wrapper.vm.$nextTick();
+  await dropdownHeader.trigger("click");
   expect(wrapper.emitted().visibility[0]).toEqual([value]);
 };

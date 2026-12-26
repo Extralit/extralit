@@ -71,6 +71,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import type { TableColumn } from "../types";
 import type {
   ImportHistoryListItem,
@@ -129,11 +130,11 @@ export default {
   },
 
   computed: {
-    tableData(): HistoryTableRow[] {
+    tableData(): Array<HistoryTableRow> {
       return this.transformToTableData(this.historyData.items);
     },
 
-    tableColumns(): TableColumn[] {
+    tableColumns(): Array<TableColumn> {
       return [
         {
           field: "filename",
@@ -142,7 +143,7 @@ export default {
           sortable: true,
           frozen: true,
           formatter: (cell: any) => {
-            const value = cell.getValue();
+            const value = escapeHtml(cell.getValue());
             return `<span class="filename" title="${value}">${value}</span>`;
           },
         },
@@ -222,11 +223,6 @@ export default {
           formatter: () => {
             return '<button class="view-details-btn">View Details</button>';
           },
-          cellClick: (e: Event, cell: any) => {
-            e.preventDefault();
-            const rowData = cell.getRow().getData();
-            this.viewDetails(rowData);
-          },
         },
       ];
     },
@@ -237,8 +233,6 @@ export default {
         pagination: false, // We handle pagination manually
         movableColumns: false,
         resizableRows: false,
-        selectable: false,
-        tooltips: true,
         layout: "fitColumns",
         placeholder: "No import history found",
       };
@@ -252,7 +246,7 @@ export default {
       return Math.min(this.currentPage * this.pageSize, this.historyData.total);
     },
 
-    visiblePages(): number[] {
+    visiblePages(): Array<number> {
       const delta = 2;
       let start = Math.max(1, this.currentPage - delta);
       let end = Math.min(this.historyData.pages, this.currentPage + delta);
@@ -304,7 +298,9 @@ export default {
     },
 
     async goToPage(page: number) {
-      if (page < 1 || page > this.historyData.pages) return;
+      if (page < 1 || page > this.historyData.pages) {
+        return;
+      }
       this.currentPage = page;
       await this.loadHistory();
     },
@@ -333,7 +329,7 @@ export default {
       });
     },
 
-    transformToTableData(items: ImportHistoryListItem[]): HistoryTableRow[] {
+    transformToTableData(items: Array<ImportHistoryListItem>): Array<HistoryTableRow> {
       return items.map((item: ImportHistoryListItem) => ({
         id: item.id,
         filename: item.filename,

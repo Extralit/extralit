@@ -72,8 +72,8 @@ extralit workspaces create --name my-workspace --description "Description of you
 Add team members to collaborate on the project:
 
 ```bash
-# Add a user with annotator role
-extralit workspaces --name my-workspace add-user --username user1 --role annotator
+# Add an existing user
+extralit workspaces --name my-workspace add-user user1
 
 # Remove a user if needed
 extralit workspaces --name my-workspace delete-user --username user1

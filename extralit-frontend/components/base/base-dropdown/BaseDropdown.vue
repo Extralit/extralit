@@ -90,12 +90,18 @@ export default {
       this.onToggle();
     },
     setViewportPosition() {
-      if (!this.isViewportBoundary) return;
-      if (!this.visible) return;
+      if (!this.isViewportBoundary) {
+        return;
+      }
+      if (!this.visible) {
+        return;
+      }
 
       this.inViewport = this.isInViewport(this.$refs.dropdown);
 
-      if (!this.inViewport) return;
+      if (!this.inViewport) {
+        return;
+      }
 
       const { top, left, height } = this.$refs.dropdown.getBoundingClientRect();
 

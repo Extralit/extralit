@@ -1,7 +1,8 @@
 import type { AxiosInstance } from "axios";
-import { SchemaRecord, type SchemaRecordStatus } from "~/v1/domain/entities/schema/SchemaRecord";
+import { SchemaRecord } from "~/v1/domain/entities/schema/SchemaRecord";
+import type { SchemaRecordStatus } from "~/v1/domain/entities/schema/SchemaRecord";
 import { RecordsPage } from "~/v1/domain/entities/schema/RecordsPage";
-import { SearchCriteria } from "~/v1/domain/entities/search/SearchCriteria";
+import type { SearchCriteria } from "~/v1/domain/entities/search/SearchCriteria";
 
 // Hand-written response interfaces (no generated v1 client — see the 20 repositories under
 // v1/infrastructure/repositories/ for the same convention).
@@ -18,7 +19,7 @@ interface BackendRecord {
 }
 
 interface BackendRecords {
-  items: BackendRecord[];
+  items: Array<BackendRecord>;
   total: number | null;
 }
 
@@ -28,7 +29,7 @@ interface BackendSearchRecord {
 }
 
 interface BackendSearchRecordsResult {
-  items: BackendSearchRecord[];
+  items: Array<BackendSearchRecord>;
   total: number;
 }
 
@@ -61,7 +62,7 @@ export interface GetRecordsOptions {
   offset?: number;
   limit?: number;
   reference?: string;
-  include?: RecordIncludeKey[];
+  include?: Array<RecordIncludeKey>;
 }
 
 export class SchemaRecordRepository {

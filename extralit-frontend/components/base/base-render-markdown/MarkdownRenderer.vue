@@ -9,7 +9,7 @@ import DOMPurify from "dompurify";
 import markedKatex from "marked-katex-extension";
 
 const preprocess = (html) => {
-  return html.replace(/[^\S\r\n]+$/gm, "");
+  return html.replaceAll(/[^\S\r\n]+$/gm, "");
 };
 const postprocess = (html) => {
   return DOMPurify.sanitize(html, {
@@ -70,7 +70,7 @@ export default {
         breaks: true,
       });
 
-      html = html.replace(
+      html = html.replaceAll(
         /<a href="#(.*?)">(.*?)<\/a>/g,
         '<button type="button" @click.prevent="handleClick(\'#$1\')">$2</button>'
       );

@@ -175,7 +175,9 @@ export default {
 
     onTabChange(tabId) {
       const selectedTab = this.tabs.find((tab) => tab.id === tabId);
-      if (!selectedTab) return;
+      if (!selectedTab) {
+        return;
+      }
       if (selectedTab.route) {
         this.$router.push(selectedTab.route);
         return;

@@ -48,9 +48,10 @@ flowchart TD
         push["push to main / release"]
         rel[".github/workflows/release.yml (manual dispatch)"]
         prready["PR ready_for_review / manual dispatch"]
-        fe[".github/workflows/extralit-frontend.yml"]
-        sdk[".github/workflows/extralit.yml"]
-        srv[".github/workflows/extralit-server.yml"]
+        ci[".github/workflows/ci.yaml"]
+        fe["extralit-frontend.yml"]
+        sdk["extralit.yml"]
+        srv["extralit-server.yml"]
         prev[".github/workflows/extralit-frontend.build-push-dev.yml"]
         srvbuild["extralit-server.build-docker-images.yml"]
     end
@@ -71,9 +72,10 @@ flowchart TD
     end
 
     rel -->|"atomic push: main + release + tag"| push
-    push --> fe
-    push --> sdk
-    push --> srv
+    push --> ci
+    ci --> fe
+    ci --> sdk
+    ci --> srv
     prready -->|server OR frontend PR| prev
     fe -->|SPA artifact| srv
     srv -->|tests + downloads SPA + wheel| srvbuild
@@ -99,13 +101,24 @@ preview too). Both hand off to the same `build-docker-images.yml` +
 
 ## 2. Module → workflow routing
 
-Each module has its own workflow, gated by `paths:` filters so unrelated changes
-don't trigger unrelated builds. All three run on **push to `main`/`release`** and
-on **`pull_request`**.
+[`ci.yaml`](../../.github/workflows/ci.yaml) is the entry point. Its first job works out
+which modules changed, and it then calls each changed module's workflow. The pre-commit hooks
+run on the changed files only when a PR is opened or marked ready for review, so a green
+later push does not mean they passed. The three module workflows have no triggers of their own.
+
+| Event | Lint | Modules run | Publishes |
+| --- | --- | --- | --- |
+| `pull_request` | when opened or marked ready | changed ones | nothing |
+| push to `main` | no | changed ones | dev server image, if the server changed |
+| push to `release`, or manual dispatch | no | all three | server image |
+| `vX.Y.Z` tag | no | SDK and server | both PyPI packages |
+
+`openapi/v1.json` and `ci.yaml` count as a change to all three modules. A module's own
+workflow file, and any local workflow or action it uses, counts as a change to that module.
 
 | Module (dir)        | Workflow                          | Triggers on path                              | Produces                                            | Reaches the demo? |
 | ------------------- | --------------------------------- | --------------------------------------------- | --------------------------------------------------- | ----------------- |
-| `extralit-server/`  | `extralit-server.yml`             | `extralit-server/**` (push/PR)                | `extralit-server` Docker image + PyPI wheel         | **Yes** (`main` → dev Space; `release` → public demo) |
+| `extralit-server/`  | `extralit-server.yml`             | `extralit-server/**`                          | `extralit-server` Docker image + PyPI wheel         | **Yes** (`main` → dev Space; `release` → public demo) |
 | `extralit-frontend/`| `extralit-frontend.yml`           | `extralit-frontend/**`                        | Prerendered SPA artifact (plus tests/lint)          | Indirect¹         |
 | *(server **or** frontend PR)* | `extralit-frontend.build-push-dev.yml` | **Non-fork** PR `ready_for_review` on `extralit-server/**` **or** `extralit-frontend/**`; or manual `pr_number` (works for forks too) | `extralitdev/extralit-server:pr-N` image → ephemeral Space | **Yes** (`extralit-dev/pr-N`) |
 | `extralit/` (SDK)   | `extralit.yml`                    | `extralit/**` (excl. `docs/`, `mkdocs.yml`)   | `extralit` PyPI wheel                               | No²               |
@@ -140,19 +153,19 @@ PR **labels** via [`.github/release.yml`](../../.github/release.yml) — the
 
 File: [`.github/workflows/extralit-server.yml`](../../.github/workflows/extralit-server.yml)
 
-Triggered by push to `main`/`release`, by pull requests, or manually
-(`workflow_dispatch`).
+Called by `ci.yaml`; see §2 for when. To run it by hand, dispatch `ci.yaml`, which runs all
+three modules.
 
 ### Job `build`
 1. Spins up service containers (Elasticsearch, Postgres, Redis, MinIO) and runs
    `pytest tests/unit` with coverage → Codecov.
 2. **Downloads the prebuilt frontend SPA** via the
    [`download-frontend-artifact`](../../.github/actions/download-frontend-artifact)
-   composite action, which fetches the latest successful `extralit-frontend.yml`
-   artifact for `main` — **always `main`**, release builds included, because the
-   action needs a *previously successful* run on the branch it names and `release`
-   only ever carries a commit that already landed on `main`. The server does
-   **not** run `npm`.
+   composite action, which fetches the newest `extralit-frontend` artifact uploaded by a
+   push to `main`. Most `ci.yaml` runs have none, so it searches back to one that does.
+   It is **always `main`**, release builds included, because the action needs an
+   *earlier* run on the branch it names and `release` only ever carries a commit that
+   already landed on `main`. The server does **not** run `npm`.
 3. Copies `extralit-frontend/.output/public` into `src/extralit_server/static`,
    asserts `index.html` exists, then `uv build` → uploads the `extralit-server`
    wheel artifact.
@@ -176,13 +189,16 @@ passes `pr_number`. Tag pushes are excluded too: the image is already built from
 `branch=vX.Y.Z`, which `resolve-env` would turn into a junk preview Space.
 
 The `release` build is started by an explicit `workflow_dispatch` from
-`release.yml`, **not** by the `release` push event. GitHub matches a workflow's
-`paths:` filter against the diff a push carries, and on the first release
-`refs/heads/release` is created at a commit that already exists on `main` — that
-push carries no changed files, so every paths-filtered workflow silently skips
-it. Dispatching removes the dependency on push semantics entirely; if the push
-event does also fire, the shared `${{ github.workflow }}-${{ github.ref }}`
-concurrency group cancels the duplicate.
+`release.yml` as well as by the `release` push event, so it never depends on what the
+push carries. Both start `ci.yaml` on `release`, where the concurrency group is per ref,
+so the later run cancels the earlier one and one build survives.
+
+On `main` each commit has its own concurrency group, so a frontend-only push can't cancel
+a server image build. When two server changes land close together, their image builds run
+one at a time, so the later one owns dev `:main`/`:latest`. If a third arrives, it replaces
+the one still waiting. The order is the order in which their tests finish: should the
+older commit's tests finish last, dev stays on it until the next server build. Dispatch
+`ci.yaml` on `main` to correct that.
 
 | Input                  | `is_release` (`release` branch) | dev (`main` / PR)               |
 | ---------------------- | ------------------------------- | ------------------------------- |
@@ -193,10 +209,8 @@ concurrency group cancels the duplicate.
 
 The version comes from
 [`scripts/bump_version.py check`](../../scripts/bump_version.py), the single
-owner of the three files that carry it. The dev tag is derived by the
-[`docker-image-tag-from-ref`](../../.github/actions/docker-image-tag-from-ref)
-composite action: tags → `<tag>`, PRs → `pr-<number>`, branches → `<branch>` with
-non-alphanumerics replaced by `-`.
+owner of the three files that carry it. The dev tag is the branch name as cleaned by
+`docker/metadata-action`, or `pr-<number>` for PR previews.
 
 After building & pushing the server image, the final step fires the
 cross-repo trigger:
@@ -216,7 +230,8 @@ repo. `DISPATCH_BRANCH` is `github.ref_name` normally, or `<n>/merge` when the
 reusable build is called with the optional `pr_number` input (manual PR preview),
 so `resolve-env` routes to `pr_space_slug=pr-N`.
 
-> The `publish_release` job publishes the `extralit-server` wheel to (Test)PyPI,
+> The `publish_release` job calls [`publish-pypi.yml`](../../.github/workflows/publish-pypi.yml),
+> shared with the SDK, to publish the `extralit-server` wheel to (Test)PyPI,
 > and fires **only on a `vX.Y.Z` tag push** — not on branch pushes. Under
 > trunk-based development a branch-gated publish would try to release on every
 > merge to `main`. Not part of the Space deploy.
@@ -230,7 +245,7 @@ File: [`.github/workflows/extralit-frontend.build-push-dev.yml`](../../.github/w
 
 A single-purpose workflow that gives a server- **or** frontend-touching PR from a
 branch **in this repository** an ephemeral Space, deliberately decoupled from
-`extralit-server.yml` so it does **not** run on every push:
+`ci.yaml` so it does **not** run on every push:
 
 - **Auto:** `pull_request: types: [ready_for_review]` on `extralit-server/**` or
   `extralit-frontend/**`. Marking a PR ready (not each subsequent push) builds the
@@ -526,7 +541,7 @@ The cross-repo `client-payload` carries the handoff state:
   `release.yml` is dispatched with `dry_run=false`.
 - **Frontend changes don't auto-deploy the demo Spaces.** A commit touching only
   `extralit-frontend/**` runs `extralit-frontend.yml` (tests + SPA artifact) but
-  does **not** trigger `extralit-server.yml` (path filter `extralit-server/**`).
+  does **not** run `extralit-server.yml` (path filter `extralit-server/**`).
   The live UI goes to Vercel via its native Git integration; the SPA baked into
   the server image only refreshes on the next server build, which picks up the
   latest successful **`main`** frontend artifact — always `main`, release builds
@@ -541,10 +556,10 @@ The cross-repo `client-payload` carries the handoff state:
 - **Two Docker orgs.** `extralit/*` = release (from `release`), `extralitdev/*` =
   dev (from `main`/PRs). The Space's `EXTRALIT_SERVER_IMAGE` env var picks which
   base it builds on.
-- **A release fires `extralit-server.yml` three times.** The atomic push updates
-  `main`, `release` and the `vX.Y.Z` tag at the same SHA. The workflow's
-  `concurrency.group` is keyed on `github.ref` (not `github.sha`) precisely so
-  those runs don't cancel each other. They do different work: `release` builds and
+- **A release fires `ci.yaml` three times.** The atomic push updates
+  `main`, `release` and the `vX.Y.Z` tag at the same SHA. The `concurrency.group` is
+  keyed on `github.sha` only for `main` and on `github.ref` otherwise, so those runs
+  don't cancel each other. They do different work: `release` builds and
   ships the production image, the tag publishes to PyPI, and `main` rebuilds the
   dev Space — one extra dev-Space rebuild per release is the accepted cost.
 - **Cross-repo token.** The handoff depends on
@@ -566,7 +581,7 @@ The cross-repo `client-payload` carries the handoff state:
 ### Trunk → dev Space (`main`)
 
 1. PR squash-merged to `main` touching `extralit-server/**`.
-2. `extralit-server.yml` → tests, downloads the prebuilt SPA, bundles it, builds wheel.
+2. `ci.yaml` → `extralit-server.yml` → tests, downloads the prebuilt SPA, bundles it, builds wheel.
 3. `build_docker_images` (`is_release=false`) → pushes
    `extralitdev/extralit-server:main` (+`:latest`), amd64.
 4. `repository_dispatch(build-hf-space, {tag: main, is_release: false, branch: main})`.
@@ -581,7 +596,7 @@ The cross-repo `client-payload` carries the handoff state:
 2. `release.yml` verifies authorization and green CI on `main`, stamps the version
    via `scripts/bump_version.py set`, and pushes one commit to `main`, `release`,
    and `vX.Y.Z` **atomically**.
-3. The `release` push → `extralit-server.yml` → `build_docker_images`
+3. The `release` push and dispatch → `ci.yaml` → `extralit-server.yml` → `build_docker_images`
    (`is_release=true`) → `extralit/extralit-server:vX.Y.Z` (+`:latest`), amd64+arm64.
 4. `repository_dispatch(build-hf-space, {tag: vX.Y.Z, is_release: true})`.
 5. `build-hf-space.yml` → `resolve-env` (env=`production`) → builds

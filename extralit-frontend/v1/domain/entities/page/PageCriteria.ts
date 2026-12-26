@@ -32,13 +32,17 @@ export class PageCriteria extends Criteria {
   }
 
   get next(): number {
-    if (this.isBulkMode) return this.client.page + this.client.many;
+    if (this.isBulkMode) {
+      return this.client.page + this.client.many;
+    }
 
     return this.client.page + 1;
   }
 
   get previous(): number {
-    if (this.isBulkMode) return Math.max(this.client.page - this.client.many, 1);
+    if (this.isBulkMode) {
+      return Math.max(this.client.page - this.client.many, 1);
+    }
 
     return this.client.page - 1;
   }
@@ -52,13 +56,17 @@ export class PageCriteria extends Criteria {
   }
 
   get urlParams(): string {
-    if (this.isFocusMode) return this.client.page.toString();
+    if (this.isFocusMode) {
+      return this.client.page.toString();
+    }
 
     return `${this.client.page}~${this.client.many}`;
   }
 
   get buffer(): number {
-    if (this.isBulkMode) return this.client.many;
+    if (this.isBulkMode) {
+      return this.client.many;
+    }
 
     return this.client.many / 2;
   }
@@ -75,12 +83,16 @@ export class PageCriteria extends Criteria {
   complete(urlParams = "") {
     const pageParams = urlParams.split("~").filter((param) => !isNaN(Number(param)) && param !== "");
 
-    if (pageParams.length === 0) return;
+    if (pageParams.length === 0) {
+      return;
+    }
 
     if (pageParams.length === 2) {
       const [page, many] = pageParams;
 
-      if (!this.options.includes(Number(many))) return;
+      if (!this.options.includes(Number(many))) {
+        return;
+      }
 
       this.client = {
         page: Number(page),

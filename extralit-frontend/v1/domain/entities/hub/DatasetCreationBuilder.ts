@@ -4,12 +4,12 @@ import { Subset } from "./Subset";
 export interface Feature {
   dtype: "string" | "int32" | "int64" | "float32" | "boolean";
   _type: "Value" | "Image" | "ClassLabel";
-  names?: string[];
+  names?: Array<string>;
   feature?: Feature;
 }
 
 export class DatasetCreationBuilder {
-  private readonly subsets: Subset[] = [];
+  private readonly subsets: Array<Subset> = [];
   private readonly datasetName: string;
   constructor(
     private readonly repoId: string,

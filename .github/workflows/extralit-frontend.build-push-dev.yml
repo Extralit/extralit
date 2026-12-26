@@ -2,11 +2,6 @@ name: Deploy PR preview HF Space
 
 # Builds a dev-tagged extralit-server image (pr-<n>) and dispatches the HF Space repo to
 # deploy an ephemeral Space at https://huggingface.co/spaces/extralit-dev/pr-<n>.
-#
-# Deliberately decoupled from extralit-server.yml so it does NOT run on every push:
-#   - auto:   only when a PR (touching the server or frontend) is marked "ready for review"
-#   - manual: workflow_dispatch with a PR number, to (re)deploy a preview on demand
-# main/release deploys keep flowing through extralit-server.yml as before.
 
 on:
   # Note: `ready_for_review` only fires on a draft→ready transition. A PR opened
@@ -57,10 +52,10 @@ jobs:
           ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/pull/{0}/merge', inputs.pr_number) || github.ref }}
 
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
-          pyproject-file: "extralit-server/pyproject.toml"
           enable-cache: true
+          save-cache: false
           cache-local-path: ~/.cache/uv
           cache-dependency-glob: "extralit-server/uv.lock"
 
@@ -75,7 +70,7 @@ jobs:
           set -euo pipefail
           # Bake the compiled SPA into the wheel's static dir. Fail loudly if it's missing or
           # empty, otherwise the server ships with no statics and 404s every route.
-          cp -r ../extralit-frontend/.output/public src/extralit_server/static
+          cp -R ../extralit-frontend/.output/public src/extralit_server/static
           test -f src/extralit_server/static/index.html
           uv build
 

@@ -34,7 +34,6 @@
           :data="filteredData"
           :columns="tableColumns"
           :options="tableOptions"
-          :loading="loading"
           @row-click="handleRowClick"
         />
       </div>
@@ -50,6 +49,7 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import { ImportHistoryDetails } from "~/v1/domain/entities/import/ImportHistoryDetails";
 
 interface ColumnComponent {
@@ -128,7 +128,7 @@ export default {
       );
     },
 
-    tableData(): PreviewRecord[] {
+    tableData(): Array<PreviewRecord> {
       if (!this.importHistoryDetails?.records) {
         return [];
       }
@@ -146,7 +146,7 @@ export default {
       });
     },
 
-    filteredData(): PreviewRecord[] {
+    filteredData(): Array<PreviewRecord> {
       let data = [...this.tableData];
 
       // Apply search filter
@@ -154,7 +154,9 @@ export default {
         const query = this.searchQuery.toLowerCase().trim();
         data = data.filter((record) => {
           return Object.values(record).some((value) => {
-            if (value == null) return false;
+            if (value == null) {
+              return false;
+            }
             return String(value).toLowerCase().includes(query);
           });
         });
@@ -168,12 +170,12 @@ export default {
       return data;
     },
 
-    tableColumns(): ColumnComponent[] {
+    tableColumns(): Array<ColumnComponent> {
       if (!this.importHistoryDetails?.schema?.fields) {
         return [];
       }
 
-      const columns: ColumnComponent[] = [];
+      const columns: Array<ColumnComponent> = [];
 
       // Add reference column first (frozen)
       columns.push({
@@ -186,7 +188,9 @@ export default {
 
       // Add dynamic columns from schema
       this.importHistoryDetails.schema.fields.forEach((field: any) => {
-        if (field.name === "reference") return; // Skip reference as it's already added
+        if (field.name === "reference") {
+          return;
+        } // Skip reference as it's already added
 
         const column: ColumnComponent = {
           field: field.name,
@@ -210,11 +214,7 @@ export default {
         placeholder: "No records found",
         renderVerticalBuffer: 300,
         renderHorizontal: "virtual",
-        resizableColumns: true,
         movableColumns: false,
-        selectable: false,
-        tooltipsHeader: true,
-        tooltips: true,
       };
     },
   },
@@ -256,28 +256,42 @@ export default {
     },
 
     formatColumnTitle(fieldName: string): string {
-      return fieldName.replace(/([A-Z])/g, " $1").trim();
+      return fieldName.replaceAll(/([A-Z])/g, " $1").trim();
     },
 
     getColumnWidth(fieldName: string, fieldType: string): number {
       // Default widths based on field type and name
-      if (fieldType === "boolean") return 80;
-      if (fieldType === "integer" || fieldType === "float") return 100;
-      if (fieldName.includes("id") || fieldName.includes("key")) return 120;
-      if (fieldName.includes("url") || fieldName.includes("link")) return 200;
+      if (fieldType === "boolean") {
+        return 80;
+      }
+      if (fieldType === "integer" || fieldType === "float") {
+        return 100;
+      }
+      if (fieldName.includes("id") || fieldName.includes("key")) {
+        return 120;
+      }
+      if (fieldName.includes("url") || fieldName.includes("link")) {
+        return 200;
+      }
       return 150; // Default width
     },
 
     getColumnFormatter(fieldName: string, fieldType: string) {
-      if (fieldType === "boolean") return this.booleanFormatter;
-      if (fieldType === "integer" || fieldType === "float") return this.numberFormatter;
-      if (fieldName.includes("url") || fieldName.includes("link")) return this.urlFormatter;
+      if (fieldType === "boolean") {
+        return this.booleanFormatter;
+      }
+      if (fieldType === "integer" || fieldType === "float") {
+        return this.numberFormatter;
+      }
+      if (fieldName.includes("url") || fieldName.includes("link")) {
+        return this.urlFormatter;
+      }
       return undefined; // Use default formatter
     },
 
     // Cell formatters
     referenceFormatter(cell: any): string {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="reference-cell">${value}</span>`;
     },
 
@@ -289,14 +303,22 @@ export default {
 
     numberFormatter(cell: any): string {
       const value = cell.getValue();
-      if (value == null || value === "") return "-";
+      if (value == null || value === "") {
+        return "-";
+      }
       return `<span class="number-cell">${Number(value).toLocaleString()}</span>`;
     },
 
     urlFormatter(cell: any): string {
       const value = cell.getValue();
-      if (!value || typeof value !== "string") return "-";
-      return `<a href="${value}" target="_blank" class="url-link">${value}</a>`;
+      if (!value || typeof value !== "string") {
+        return "-";
+      }
+      const text = escapeHtml(value);
+      if (!/^https?:\/\//i.test(value)) {
+        return text;
+      }
+      return `<a href="${text}" target="_blank" rel="noopener noreferrer" class="url-link">${text}</a>`;
     },
 
     handleRowClick(_event: any, row: any): void {
@@ -310,12 +332,14 @@ export default {
       this.statusFilter = "";
     },
 
-    exportData(): PreviewRecord[] {
+    exportData(): Array<PreviewRecord> {
       return this.filteredData;
     },
 
     getFieldStats(fieldName: string) {
-      if (!this.importHistoryDetails) return null;
+      if (!this.importHistoryDetails) {
+        return null;
+      }
       return this.importHistoryDetails.getFieldStats(fieldName);
     },
   },

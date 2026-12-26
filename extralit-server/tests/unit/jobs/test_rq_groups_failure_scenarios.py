@@ -5,6 +5,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from uuid import uuid4
 
 import pytest
+from redis.exceptions import ConnectionError as RedisConnectionError
+from rq.exceptions import NoSuchGroupError
 from rq.group import Group
 from rq.job import Job
 
@@ -12,6 +14,7 @@ from extralit_server.contexts.workflows import (
     get_failed_jobs_in_group,
     get_workflow_status_from_group,
     is_workflow_resumable,
+    list_workflows,
     restart_failed_jobs_in_workflow,
     restart_failed_workflow,
 )
@@ -358,13 +361,9 @@ class TestRQGroupsFailureScenarios:
 
     def test_redis_connection_failure_scenario(self):
         """Test handling of Redis connection failures."""
-        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=Exception("Redis connection failed")):
-            status = get_workflow_status_from_group("test_group_123")
-
-            assert status["status"] == "expired"
-            assert "Group not found or expired" in status["error"]
-            assert status["progress"] == 0.0
-            assert status["total_jobs"] == 0
+        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=RedisConnectionError("down")):
+            with pytest.raises(RedisConnectionError):
+                get_workflow_status_from_group("test_group_123")
 
     def test_group_expiration_during_processing(self):
         """Test handling of group expiration during job processing."""
@@ -375,9 +374,7 @@ class TestRQGroupsFailureScenarios:
         mock_job.is_failed = False
         mock_group.get_jobs.return_value = [mock_job]
 
-        with patch(
-            "extralit_server.contexts.workflows.Group.fetch", side_effect=[mock_group, Exception("Group expired")]
-        ):
+        with patch("extralit_server.contexts.workflows.Group.fetch", side_effect=[mock_group, NoSuchGroupError]):
             # First call should succeed
             status1 = get_workflow_status_from_group("test_group_123")
             assert status1["status"] != "expired"
@@ -517,3 +514,12 @@ class TestRQGroupsFailureScenarios:
             table_job.requeue.assert_called_once()
 
             mock_update.assert_called_once_with(db_mock, mock_document_workflow, "running")
+
+    @pytest.mark.asyncio
+    async def test_list_workflows_query_error_propagates(self):
+        """A failed workflow query raises instead of reading as an empty listing."""
+        db_mock = AsyncMock()
+        db_mock.execute.side_effect = RuntimeError("database unavailable")
+
+        with pytest.raises(RuntimeError, match="database unavailable"):
+            await list_workflows(db_mock)

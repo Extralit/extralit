@@ -70,7 +70,9 @@ export class Color extends String {
     }
     // Parse the hex code
     const result = /^([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
-    if (!result || result.length !== 4) throw `Failed to parse hex: ${hex}`;
+    if (!result || result.length !== 4) {
+      throw new Error(`Failed to parse hex: ${hex}`);
+    }
 
     const r = parseInt(result[1], 16) / 255;
     const g = parseInt(result[2], 16) / 255;

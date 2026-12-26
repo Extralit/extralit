@@ -1,6 +1,6 @@
-import { type IAuthRepository } from "../services/IAuthRepository";
-import { type IAuthService } from "../services/IAuthService";
-import { LoadUserUseCase } from "./load-user-use-case";
+import type { IAuthRepository } from "../services/IAuthRepository";
+import type { IAuthService } from "../services/IAuthService";
+import type { LoadUserUseCase } from "./load-user-use-case";
 
 export class AuthLoginUseCase {
   constructor(

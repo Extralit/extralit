@@ -77,12 +77,13 @@
 </template>
 
 <script lang="ts">
+import { escape as escapeHtml } from "lodash";
 import type {
   ImportAnalysisResponse,
   ImportStatus,
   DocumentImportAnalysis,
 } from "~/v1/domain/entities/import/ImportAnalysis";
-import { type AnalysisTableRow, type TableColumn, type CellComponent } from "../types";
+import type { AnalysisTableRow, TableColumn, CellComponent } from "../types";
 import { useImportAnalysisTableViewModel } from "./useImportAnalysisTableViewModel";
 import { Workspace } from "~/v1/domain/entities/workspace/Workspace";
 import { TableData } from "~/v1/domain/entities/table/TableData";
@@ -96,7 +97,7 @@ export default {
       default: null,
     },
     pdfData: {
-      type: Object as () => { matchedFiles: any[]; unmatchedFiles?: any[] } | null,
+      type: Object as () => { matchedFiles: Array<any>; unmatchedFiles?: Array<any> } | null,
       default: () => ({ matchedFiles: [], unmatchedFiles: [] }),
     },
     workspace: {
@@ -115,10 +116,14 @@ export default {
 
   emits: ["update", "analysis-complete"],
 
+  setup(props) {
+    return useImportAnalysisTableViewModel(props);
+  },
+
   data() {
     return {
       localDocumentActions: { ...this.initialDocumentActions } as Record<string, ImportStatus>,
-      editableTableData: [] as any[],
+      editableTableData: [] as Array<any>,
     };
   },
 
@@ -138,7 +143,7 @@ export default {
       };
     },
 
-    allTableData(): AnalysisTableRow[] {
+    allTableData(): Array<AnalysisTableRow> {
       if (!this.dataframeData || !this.dataframeData.data.length) {
         return [];
       }
@@ -181,7 +186,7 @@ export default {
       });
     },
 
-    tableData(): AnalysisTableRow[] {
+    tableData(): Array<AnalysisTableRow> {
       const filteredData = this.allTableData.filter((row) => row.filePaths && row.filePaths.length > 0);
 
       return filteredData;
@@ -212,8 +217,8 @@ export default {
       } as TableData;
     },
 
-    tableColumns(): TableColumn[] {
-      const columns: TableColumn[] = [
+    tableColumns(): Array<TableColumn> {
+      const columns: Array<TableColumn> = [
         {
           field: "reference",
           title: "Reference",
@@ -242,10 +247,10 @@ export default {
 
       // Add dynamic columns from dataframe schema
       if (this.dataframeData?.schema?.fields) {
-        const excludedFields = ["reference", "title", "authors", "author", "year", "filePaths", "type"];
+        const excludedFields = new Set(["reference", "title", "authors", "author", "year", "filePaths", "type"]);
 
         this.dataframeData.schema.fields.forEach((field) => {
-          if (!excludedFields.includes(field.name)) {
+          if (!excludedFields.has(field.name)) {
             columns.push({
               field: field.name,
               title: this.formatColumnTitle(field.name),
@@ -359,7 +364,7 @@ export default {
       this.editableTableData.forEach((row: any) => {
         (Array.isArray(row.files) ? row.files : row.files ? [row.files] : []).forEach((f: string) => assigned.add(f));
       });
-      return (this.allPdfFileNames as string[]).filter((n: string) => !assigned.has(n));
+      return (this.allPdfFileNames as Array<string>).filter((n: string) => !assigned.has(n));
     },
 
     editableTableColumns() {
@@ -387,16 +392,20 @@ export default {
           width: 200,
           editor: "list",
           validator: ["required"],
-          editorParams: function (cell: any) {
+          editorParams(cell: any) {
             const table = cell.getTable();
             const row = cell.getRow();
             const field = cell.getField();
             const allFiles = new Set<string>(vm.allPdfFileNames);
             const usedFiles = new Set<string>();
             table.getRows().forEach((r: any) => {
-              if (r === row) return;
+              if (r === row) {
+                return;
+              }
               const v = r.getData()[field];
-              if (!v) return;
+              if (!v) {
+                return;
+              }
               (Array.isArray(v) ? v : [v]).forEach((f: string) => usedFiles.add(f));
             });
             const current = cell.getValue() || [];
@@ -423,7 +432,7 @@ export default {
               rest.length > 0
                 ? ` <span style="color:var(--fg-secondary);white-space:nowrap">+${rest.length}</span>`
                 : "";
-            return `<span title="${files.join(", ")}" style="display:flex;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${first}</span>${suffix}</span>`;
+            return `<span title="${escapeHtml(files.join(", "))}" style="display:flex;align-items:center;gap:4px;min-width:0"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(first)}</span>${suffix}</span>`;
           },
         },
       ];
@@ -468,17 +477,17 @@ export default {
   methods: {
     // Formatters for table cells
     referenceFormatter(cell: CellComponent) {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="reference-cell">${value}</span>`;
     },
 
     titleFormatter(cell: CellComponent) {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="title-cell">${value}</span>`;
     },
 
     authorsFormatter(cell: CellComponent) {
-      const value = cell.getValue();
+      const value = escapeHtml(cell.getValue());
       return `<span class="authors-cell">${value}</span>`;
     },
 
@@ -488,7 +497,7 @@ export default {
         return `<span class="files-cell no-files">${files}</span>`;
       }
       const fileCount = files.split(", ").filter((f: string) => f.trim().length > 0).length;
-      return `<span class="files-cell" title="${files}">${fileCount} file${fileCount !== 1 ? "s" : ""}</span>`;
+      return `<span class="files-cell" title="${escapeHtml(files)}">${fileCount} file${fileCount !== 1 ? "s" : ""}</span>`;
     },
 
     statusFormatter(cell: CellComponent) {
@@ -511,8 +520,12 @@ export default {
 
     // Helper methods
     formatAuthors(authors: any) {
-      if (!authors || authors.length === 0) return "N/A";
-      if (typeof authors === "string") return authors;
+      if (!authors || authors.length === 0) {
+        return "N/A";
+      }
+      if (typeof authors === "string") {
+        return authors;
+      }
       if (Array.isArray(authors)) {
         return authors.join(", ");
       }
@@ -520,7 +533,9 @@ export default {
     },
 
     formatFiles(files: any) {
-      if (!files || files.length === 0) return "No files";
+      if (!files || files.length === 0) {
+        return "No files";
+      }
       return files.join(", ");
     },
 
@@ -555,7 +570,9 @@ export default {
       const originalStatus = row.originalStatus;
       const reference = row.reference;
 
-      if (!row.canToggle || this.isAnalyzing) return;
+      if (!row.canToggle || this.isAnalyzing) {
+        return;
+      }
 
       const nextStatus = this.getNextStatus(currentStatus, originalStatus);
       if (nextStatus !== currentStatus) {
@@ -573,7 +590,7 @@ export default {
     formatColumnTitle(fieldName: string) {
       // Convert field names to readable titles
       return fieldName
-        .replace(/([A-Z])/g, " $1")
+        .replaceAll(/([A-Z])/g, " $1")
         .replace(/^./, (str) => str.toUpperCase())
         .trim();
     },
@@ -587,7 +604,9 @@ export default {
         this.editableTableData.forEach((row: any) => {
           const reference = row.reference?.trim();
           const filesArray = Array.isArray(row.files) ? row.files : row.files ? [row.files] : [];
-          if (!reference || filesArray.length === 0) return;
+          if (!reference || filesArray.length === 0) {
+            return;
+          }
           confirmedDocuments[reference] = {
             document_create: {
               reference,
@@ -689,7 +708,7 @@ export default {
       this.$emit("update", {
         confirmedDocuments,
         totalConfirmed: Object.keys(confirmedDocuments).length,
-        documentActions: documentActions,
+        documentActions,
         filteredDataframeData: this.filteredDataframeData,
       });
     },
@@ -720,7 +739,7 @@ export default {
     },
 
     initializeEditableTable() {
-      const pdfFiles = this.allPdfFileNames as string[];
+      const pdfFiles = this.allPdfFileNames as Array<string>;
       this.editableTableData =
         pdfFiles.length > 0
           ? pdfFiles.map((filename: string) => ({
@@ -765,7 +784,7 @@ export default {
 
       // Convert analysis data to dataframe format if needed
       if (this.analysisResult && this.analysisResult.documents) {
-        const dataRows: any[] = [];
+        const dataRows: Array<any> = [];
         Object.entries(this.analysisResult.documents).forEach(([reference, docInfo]: [string, any]) => {
           dataRows.push({
             reference,
@@ -803,10 +822,6 @@ export default {
 
       return null;
     },
-  },
-
-  setup(props) {
-    return useImportAnalysisTableViewModel(props);
   },
 };
 </script>

@@ -1,5 +1,5 @@
 <template>
-  <div class="text_field_component" :key="fieldText">
+  <div :key="fieldText" class="text_field_component">
     <div class="title-area --body2">
       <span class="text_field_component__title-content" v-text="title" />
       <BaseActionTooltip class="text_field_component__tooltip" :tooltip="$t('copied')" tooltip-position="left">
@@ -13,10 +13,10 @@
       </BaseActionTooltip>
     </div>
     <div :id="`fields-content-${id}`" class="content-area --body1">
-      <RenderTable v-if="useTable && isValidTableJSON" :tableJSON="JSON.parse(fieldText)" />
+      <RenderTable v-if="useTable && isValidTableJSON" :table-j-s-o-n="JSON.parse(fieldText)" />
       <MarkdownRenderer v-else-if="useMarkdown" :markdown="fieldText" />
       <Sandbox v-else-if="isHTML" :content="fieldText" />
-      <div :class="classes" v-else v-html="fieldText" />
+      <div v-else :class="classes" v-text="fieldText" />
       <component :is="'style'">{{ highlightStyles }}</component>
     </div>
   </div>
@@ -55,6 +55,9 @@ export default {
       default: false,
     },
   },
+  setup(props) {
+    return useTextFieldViewModel(props);
+  },
   computed: {
     isValidTableJSON() {
       return isValidJSON(this.fieldText);
@@ -68,9 +71,6 @@ export default {
     highlightStyles() {
       return `::highlight(search-text-highlight-${this.id}) {\n  color: #ff675f;\n}`;
     },
-  },
-  setup(props) {
-    return useTextFieldViewModel(props);
   },
 };
 </script>

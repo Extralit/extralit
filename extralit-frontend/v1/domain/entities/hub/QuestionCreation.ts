@@ -1,17 +1,18 @@
 import { Color } from "../color/Color";
 import { Guard } from "../error";
+import type { QuestionAnswer } from "../question/QuestionAnswer";
 import {
   MultiLabelQuestionAnswer,
-  QuestionAnswer,
   RankingQuestionAnswer,
   RatingLabelQuestionAnswer,
   SingleLabelQuestionAnswer,
   SpanQuestionAnswer,
   TextQuestionAnswer,
 } from "../question/QuestionAnswer";
-import { QuestionSetting, type QuestionPrototype } from "../question/QuestionSetting";
+import { QuestionSetting } from "../question/QuestionSetting";
+import type { QuestionPrototype } from "../question/QuestionSetting";
 import { QuestionType } from "../question/QuestionType";
-import { Subset } from "./Subset";
+import type { Subset } from "./Subset";
 
 export const availableQuestionTypes = [
   QuestionType.from("label_selection"),
@@ -101,7 +102,7 @@ export class QuestionCreation {
     return validation.field.length === 0 && validation.options.length === 0;
   }
 
-  validate(): Record<"options" | "field", string[]> {
+  validate(): Record<"options" | "field", Array<string>> {
     const validation = {
       options: [],
       field: [],

@@ -2,15 +2,15 @@ import { ref, watch } from "vue";
 import { useResolve } from "ts-injecty";
 import { GetImportAnalysisUseCase } from "~/v1/domain/usecases/get-import-analysis-use-case";
 import type { ImportAnalysisResponse, ImportStatus } from "~/v1/domain/entities/import/ImportAnalysis";
-import { Workspace } from "~/v1/domain/entities/workspace/Workspace";
-import { TableData } from "~/v1/domain/entities/table/TableData";
+import type { Workspace } from "~/v1/domain/entities/workspace/Workspace";
+import type { TableData } from "~/v1/domain/entities/table/TableData";
 
 export const useImportAnalysisTableViewModel = (props: {
   workspace: Workspace | null;
   dataframeData: TableData | null;
   pdfData: {
-    matchedFiles: any[];
-    unmatchedFiles?: any[];
+    matchedFiles: Array<any>;
+    unmatchedFiles?: Array<any>;
   } | null;
 }) => {
   const importAnalysisUseCase = useResolve(GetImportAnalysisUseCase);
@@ -43,7 +43,7 @@ export const useImportAnalysisTableViewModel = (props: {
     lastAnalysisKey.value = "";
   };
 
-  const analyzeImport = async (workspace: Workspace, dataframeData: TableData, matchedFiles: any[]) => {
+  const analyzeImport = async (workspace: Workspace, dataframeData: TableData, matchedFiles: Array<any>) => {
     if (!workspace || !dataframeData || dataframeData.data.length === 0) {
       return;
     }
@@ -89,7 +89,7 @@ export const useImportAnalysisTableViewModel = (props: {
     if (props.workspace && props.dataframeData && props.pdfData?.matchedFiles) {
       // Reset the last analysis key to force a retry
       lastAnalysisKey.value = "";
-      analyzeImport(props.workspace, props.dataframeData, props.pdfData.matchedFiles);
+      void analyzeImport(props.workspace, props.dataframeData, props.pdfData.matchedFiles);
     }
   };
 
@@ -113,7 +113,7 @@ export const useImportAnalysisTableViewModel = (props: {
           newVal.matchedFilesLength !== oldVal.matchedFilesLength ||
           newVal.dataframeDataHash !== oldVal.dataframeDataHash
         ) {
-          analyzeImport(props.workspace!, props.dataframeData!, props.pdfData!.matchedFiles);
+          void analyzeImport(props.workspace!, props.dataframeData!, props.pdfData!.matchedFiles);
         }
       }
     },

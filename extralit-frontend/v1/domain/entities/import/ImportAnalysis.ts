@@ -3,7 +3,7 @@
  * Maps to extralit-server/src/extralit_server/api/schemas/v1/imports.py
  */
 
-import { TableData } from "../table/TableData";
+import type { TableData } from "../table/TableData";
 
 // Basic field types supported in dataframes
 export type FieldType = "string" | "integer" | "float" | "boolean";
@@ -33,7 +33,7 @@ export interface FileInfo {
 // Document metadata for import analysis request
 export interface DocumentMetadata {
   document_create: DocumentCreate;
-  associated_files: FileInfo[];
+  associated_files: Array<FileInfo>;
 }
 
 // Import analysis request (maps to ImportAnalysisRequest in backend)
@@ -45,9 +45,9 @@ export interface ImportAnalysisRequest {
 // Analysis result for a single document (maps to DocumentImportAnalysis in backend)
 export interface DocumentImportAnalysis {
   document_create: DocumentCreate;
-  associated_files: string[]; // PDF filenames matched to this reference
+  associated_files: Array<string>; // PDF filenames matched to this reference
   status: ImportStatus;
-  validation_errors: string[];
+  validation_errors: Array<string>;
 }
 
 // Summary statistics for import analysis (maps to ImportSummary in backend)

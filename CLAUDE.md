@@ -21,8 +21,8 @@ Each component has its own `CLAUDE.md` with setup details:
 
 ## Prerequisites
 
-- Python 3.10+ (server and SDK)
-- Node.js 18+
+- Python 3.11.5+ for the SDK, 3.11+ for the server
+- Node.js 22.18+ on 22.x, or 24+
 - Docker & Docker Compose (for full stack)
 - uv (Python package manager)
 

@@ -1,7 +1,7 @@
-import { Document, Segment } from "../entities/document/Document";
+import type { Document, Segment } from "../entities/document/Document";
 
 export interface IDocumentStorage {
   set(document: Document): void;
   get(): Document | null;
-  setSegments(segments: Segment[], reference?: string): void;
+  setSegments(segments: Array<Segment>, reference?: string): void;
 }

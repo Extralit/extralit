@@ -1,26 +1,7 @@
 name: Build Extralit frontend package
 
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
-
 on:
   workflow_call:
-
-  push:
-    branches:
-      - main
-      - release
-    paths:
-      - "extralit-frontend/**"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit-frontend.yml"
-
-  pull_request:
-    paths:
-      - "extralit-frontend/**"
-      - "openapi/v1.json"
-      - ".github/workflows/extralit-frontend.yml"
 
 permissions:
   contents: read
@@ -36,15 +17,19 @@ jobs:
     steps:
       - name: Checkout Code 🛎
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
 
       - name: Setup Node.js ⚙️
         uses: actions/setup-node@v7
         with:
           node-version: 24
+          cache: "npm"
+          cache-dependency-path: extralit-frontend/package-lock.json
 
       - name: Install dependencies 📦
         run: |
-          npm install
+          npm ci
 
       - name: Check generated API types are current 🔗
         run: |
@@ -59,12 +44,15 @@ jobs:
         run: |
           npm run lint:oxc
 
-      # ESLint keeps the Vue template + i18n rules oxlint cannot run yet, and carries
-      # ~1300 pre-existing advisory warnings, so it stays non-gating.
+      # ESLint keeps the Vue template + i18n rules oxlint cannot run yet. Only its errors
+      # gate; the pre-existing warnings are hidden by --quiet.
       - name: Run eslint 🧹
-        continue-on-error: true
         run: |
           npm run lint:eslint
+
+      - name: Run the frontend pre-commit hooks on changed files
+        if: contains(fromJSON('["opened", "ready_for_review"]'), github.event.action)
+        run: pipx run pre-commit==4.7.0 run frontend --from-ref HEAD^ --to-ref HEAD --show-diff-on-failure --color always
 
       - name: Run tests with coverage 🧪
         id: run-tests

@@ -13,7 +13,9 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   instance.interceptors.request.use((config) => {
     const token = (nuxtApp.$auth as { token?: string } | undefined)?.token;
-    if (token) config.headers.Authorization = `Bearer ${token}`;
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
     return config;
   });
 

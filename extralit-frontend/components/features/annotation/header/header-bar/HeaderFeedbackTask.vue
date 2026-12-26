@@ -25,7 +25,7 @@
 </template>
 
 <script lang="ts">
-import { type BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
+import type { BreadcrumbItem } from "~/v1/infrastructure/types/breadcrumb";
 import { useRoutes } from "~/v1/infrastructure/services";
 
 export default {
@@ -35,7 +35,7 @@ export default {
       type: String,
     },
     breadcrumbs: {
-      type: Array as () => BreadcrumbItem[],
+      type: Array as () => Array<BreadcrumbItem>,
       default: () => [],
     },
     showSettingButton: {

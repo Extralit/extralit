@@ -76,7 +76,9 @@ export default {
       this.$emit("on-replace-entity", option);
     },
     includePreselectedOption() {
-      if (!this.filteredOptions.length) return;
+      if (!this.filteredOptions.length) {
+        return;
+      }
       this.selectOption(this.filteredOptions[this.preSelectionIndex]);
       this.preSelectionIndex = 0;
     },

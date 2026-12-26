@@ -1,11 +1,7 @@
-import { CellComponent, ColumnComponent, GroupComponent, RangeComponent, RowComponent } from "tabulator-tables";
-import { type ReferenceValues } from "@/v1/domain/entities/table/TableData";
-import {
-  type SuggestionCheck,
-  type ValidationSchema,
-  type Validator,
-  type Validators,
-} from "@/v1/domain/entities/table/Validation";
+import { escape as escapeHtml } from "lodash";
+import type { CellComponent, ColumnComponent, GroupComponent, RangeComponent, RowComponent } from "tabulator-tables";
+import type { ReferenceValues } from "@/v1/domain/entities/table/TableData";
+import type { SuggestionCheck, ValidationSchema, Validator, Validators } from "@/v1/domain/entities/table/Validation";
 
 export function isValidJSON(value: string): boolean {
   if (!value?.length || (!value.startsWith("{") && !value.startsWith("["))) {
@@ -15,8 +11,8 @@ export function isValidJSON(value: string): boolean {
   try {
     JSON.parse(value);
     return true;
-  } catch (e) {
-    console.log(e);
+  } catch (error) {
+    console.log(error);
     return false;
   }
 }
@@ -27,7 +23,7 @@ export function cellTooltip(e, cell: CellComponent, onRendered): string {
   let errors = (cell as any)._cell?.modules?.validate?.invalid;
 
   if (cell.getValue()?.length > 100) {
-    message = cell.getValue() + "\n\n";
+    message = escapeHtml(cell.getValue()) + "\n\n"; // Tabulator renders tooltips as HTML
   }
 
   if (errors?.length > 0) {
@@ -43,7 +39,7 @@ export function groupHeader(
   data: any,
   group: GroupComponent,
   referenceValues: ReferenceValues,
-  refColumns: string[]
+  refColumns: Array<string>
 ) {
   const schema_ref = (group as any)._group.field;
   let header = index;
@@ -62,8 +58,9 @@ export function groupHeader(
     header = `<small style="color: red;">${index} (key not matched to ${schema_ref.replace(/_ref$/, "")})</small>`;
   }
 
-  if (count > 1)
+  if (count > 1) {
     header = header + `<small style='font-weight:normal; color:black; margin-left:10px;'>(${count})</small>`;
+  }
   return header;
 }
 
@@ -78,7 +75,9 @@ export function headerTooltip(
     const fieldName = column?.getDefinition()?.field;
     const desc = columnSchemaToDesc(fieldName, validation, columnValidators);
 
-    if (!desc) return null;
+    if (!desc) {
+      return null;
+    }
     return desc;
   } catch (error) {
     console.log(error);
@@ -92,7 +91,9 @@ export function columnSchemaToDesc(
   columnValidators: Validators
 ): string | undefined {
   // returns a string describing the column schema and validators
-  if (!validation || !fieldName) return;
+  if (!validation || !fieldName) {
+    return;
+  }
 
   var desc = `<b>${fieldName}</b>: ` || "";
 
@@ -106,7 +107,7 @@ export function columnSchemaToDesc(
 
   if (columnValidators.hasOwnProperty(fieldName)) {
     const criteriaSpecs = columnValidators[fieldName].map(stringifyValidator).filter((value) => value != null);
-    desc += `<br/><br/>Checks: ${criteriaSpecs.join(", ")}`.replace(/,/g, ", ").replace(/:/g, ": ");
+    desc += `<br/><br/>Checks: ${criteriaSpecs.join(", ")}`.replaceAll(",", ", ").replaceAll(":", ": ");
   }
 
   if (validation.columns[fieldName]?.checks?.multiselect?.delimiter) {
@@ -136,9 +137,9 @@ function stringifyValidator(validator: Validator): string | null {
       typeof validator.parameters === "object"
     ) {
       const parameters = JSON.stringify(validator.parameters)
-        .replace(/[{""}]/g, "")
-        .replace(/:/g, "=")
-        .replace(/,/g, ", ")
+        .replaceAll(/[{""}]/g, "")
+        .replaceAll(":", "=")
+        .replaceAll(",", ", ")
         .replace("=true", "")
         .replace("column=", "");
       s += `(${parameters})`;
@@ -146,9 +147,9 @@ function stringifyValidator(validator: Validator): string | null {
   } else if (typeof validator === "object" && typeof validator?.type === "string") {
     if (validator.type === "function") {
       s = JSON.stringify(validator.parameters)
-        .replace(/[{""}]/g, "")
-        .replace(/:/g, "=")
-        .replace(/,/g, ", ")
+        .replaceAll(/[{""}]/g, "")
+        .replaceAll(":", "=")
+        .replaceAll(",", ", ")
         .replace("=true", "")
         .replace("column=", "");
     } else {
@@ -170,7 +171,7 @@ export function getRangeRowData(range: RangeComponent): Record<string, Record<st
   return rangeData;
 }
 
-export function getRangeColumns(range: RangeComponent): string[] {
+export function getRangeColumns(range: RangeComponent): Array<string> {
   const columns = range.getColumns().map((col) => col.getField());
   return columns;
 }
@@ -179,20 +180,20 @@ function regexToHumanReadable(regex: string): string {
   // Replace regex patterns with example strings
   let example = regex;
 
-  example = example.replace(/\\d/g, "1");
-  example = example.replace(/\\w/g, "a");
-  example = example.replace(/\\s/g, " ");
+  example = example.replaceAll(String.raw`\d`, "1");
+  example = example.replaceAll(String.raw`\w`, "a");
+  example = example.replaceAll(String.raw`\s`, " ");
 
-  example = example.replace(/[\^\$\.\*\+\?\{\}\[\]\\\(\)]/g, "");
+  example = example.replaceAll(/[\^\$\.\*\+\?\{\}\[\]\\\(\)]/g, "");
 
   return example;
 }
 
-function getListAutocompleteValues(values: SuggestionCheck): any[] {
-  let editorParamsValues: any[] = [];
+function getListAutocompleteValues(values: SuggestionCheck): Array<any> {
+  let editorParamsValues: Array<any> = [];
 
   if (Array.isArray(values)) {
-    editorParamsValues = values.map((value) => ({ label: value, value: value, data: {} }));
+    editorParamsValues = values.map((value) => ({ label: value, value, data: {} }));
   } else if (typeof values === "object") {
     editorParamsValues = Object.entries(values).map(([key, value]) => ({ label: key, value: key, data: value }));
   }
@@ -202,7 +203,7 @@ function getListAutocompleteValues(values: SuggestionCheck): any[] {
 export function getColumnEditorParams(
   fieldName: string,
   validation: ValidationSchema,
-  refColumns: string[],
+  refColumns: Array<string>,
   referenceValues: ReferenceValues
 ): any {
   let config: any = { editorParams: {} };
@@ -229,7 +230,7 @@ export function getColumnEditorParams(
           };
         }
       } else if (suggestions) {
-        let suggestionValues: any[] = getListAutocompleteValues(suggestions);
+        let suggestionValues: Array<any> = getListAutocompleteValues(suggestions);
 
         if (suggestionValues.length) {
           config.editorParams.valuesLookup = (cell: CellComponent, filterTerm: string) => {

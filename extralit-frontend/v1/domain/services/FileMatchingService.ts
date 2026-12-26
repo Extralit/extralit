@@ -1,4 +1,4 @@
-import { TableData } from "../entities/table/TableData";
+import type { TableData } from "../entities/table/TableData";
 import type { IFileMatchingService, FileMatchResult, FileMatchingResult } from "./IFileMatchingService";
 import type { ParsedEntry } from "./IFileParsingService";
 
@@ -15,9 +15,9 @@ interface PrefixMatchResult {
 }
 
 export class PdfMatchingService implements IFileMatchingService {
-  matchFiles(files: File[], dataframeData: TableData): FileMatchingResult {
+  matchFiles(files: Array<File>, dataframeData: TableData): FileMatchingResult {
     // @ts-expect-error -- TableData.data shape is untyped here
-    const entries: ParsedEntry[] = dataframeData?.data || [];
+    const entries: Array<ParsedEntry> = dataframeData?.data || [];
 
     if (!entries || entries.length === 0 || files.length === 0) {
       return {
@@ -26,8 +26,8 @@ export class PdfMatchingService implements IFileMatchingService {
       };
     }
 
-    const matchedFiles: FileMatchResult[] = [];
-    const unmatchedFiles: File[] = [];
+    const matchedFiles: Array<FileMatchResult> = [];
+    const unmatchedFiles: Array<File> = [];
 
     // Track which references have been matched to support multiple files per reference
     const referenceFileCount = new Map<string, number>();
@@ -94,8 +94,8 @@ export class PdfMatchingService implements IFileMatchingService {
    * Find maximum prefix path matches for entries with file attributes
    */
   private findMaximumPrefixMatches(
-    files: File[],
-    entries: ParsedEntry[],
+    files: Array<File>,
+    entries: Array<ParsedEntry>,
     usedFiles: Set<File> = new Set()
   ): Array<{
     file: File;
@@ -126,7 +126,9 @@ export class PdfMatchingService implements IFileMatchingService {
 
     for (const file of files) {
       // Skip files that are already matched
-      if (usedFiles.has(file)) continue;
+      if (usedFiles.has(file)) {
+        continue;
+      }
 
       const filePath: string = (file as any).webkitRelativePath || file.name;
       const importFilePath = this.normalizePath(filePath);
@@ -163,7 +165,9 @@ export class PdfMatchingService implements IFileMatchingService {
       const { file, entry, prefixResult } = combination;
 
       // Skip if file is already matched with higher confidence
-      if (localUsedFiles.has(file)) continue;
+      if (localUsedFiles.has(file)) {
+        continue;
+      }
 
       // Allow multiple files per reference, but ensure quality matches
       const currentFileCount = referenceFileCounts.get(entry.reference) || 0;
@@ -190,7 +194,11 @@ export class PdfMatchingService implements IFileMatchingService {
   /**
    * Find exact matches for remaining files against all entries
    */
-  private findExactMatch(file: File, entries: ParsedEntry[], usedFiles: Set<File> = new Set()): MatchCandidate | null {
+  private findExactMatch(
+    file: File,
+    entries: Array<ParsedEntry>,
+    usedFiles: Set<File> = new Set()
+  ): MatchCandidate | null {
     // Skip if file is already matched
     if (usedFiles.has(file)) {
       return null;
@@ -232,7 +240,9 @@ export class PdfMatchingService implements IFileMatchingService {
     fileName: string,
     reference?: string
   ): { type: string; confidence: number } | null {
-    if (!reference) return null;
+    if (!reference) {
+      return null;
+    }
 
     const refKey = reference.toLowerCase();
 
@@ -265,14 +275,16 @@ export class PdfMatchingService implements IFileMatchingService {
    * Check if filename contains normalized title words as substrings
    */
   private checkTitleSubstringMatch(fileName: string, title?: string): { type: string; confidence: number } | null {
-    if (!title) return null;
+    if (!title) {
+      return null;
+    }
 
     const cleanTitle = title
       .toLowerCase()
-      .replace(/[_\-\s]+/g, " ")
+      .replaceAll(/[_\-\s]+/g, " ")
       .trim();
 
-    const cleanFileName = fileName.replace(/[_\-\s]+/g, " ").trim();
+    const cleanFileName = fileName.replaceAll(/[_\-\s]+/g, " ").trim();
 
     // Check for exact match first
     if (cleanFileName === cleanTitle) {
@@ -282,7 +294,9 @@ export class PdfMatchingService implements IFileMatchingService {
     // Split title into words and check if filename contains each word
     const titleWords = cleanTitle.split(" ").filter((word) => word.length > 2);
 
-    if (titleWords.length === 0) return null;
+    if (titleWords.length === 0) {
+      return null;
+    }
 
     let matchedWords = 0;
     for (const titleWord of titleWords) {
@@ -351,8 +365,8 @@ export class PdfMatchingService implements IFileMatchingService {
 
     // If no exact suffix match, try exact filename match
     if (maxPrefixLength === 0) {
-      const fileName = filePathParts[filePathParts.length - 1];
-      const bibFileName = bibPathParts[bibPathParts.length - 1];
+      const fileName = filePathParts.at(-1);
+      const bibFileName = bibPathParts.at(-1);
 
       if (fileName && bibFileName) {
         // Remove .pdf extension for comparison
@@ -407,8 +421,16 @@ export class PdfMatchingService implements IFileMatchingService {
   }
 
   private normalizePath(path: string): string {
-    if (!path) return "";
+    if (!path) {
+      return "";
+    }
 
-    return path.toLowerCase().replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\/*/, "").replace(/\/*$/, "").trim();
+    return path
+      .toLowerCase()
+      .replaceAll("\\", "/")
+      .replaceAll(/\/+/g, "/")
+      .replace(/^\/*/, "")
+      .replace(/\/*$/, "")
+      .trim();
   }
 }
