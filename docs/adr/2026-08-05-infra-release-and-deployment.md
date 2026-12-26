@@ -73,7 +73,7 @@ Consequences accepted:
 
 - A frontend-only change reaches the Spaces only with the next server image.
 - A deployed PR's Vercel preview keeps pointing at the shared Space after another PR takes it. Its requests, sign-in included, then go to the newer PR's server. A new preview likewise talks to the previous PR's server until its own build is live.
-- Running `ci.yaml` by hand from a branch also deploys to the shared Space and replaces the current preview.
+- Running `ci.yaml` by hand deploys whatever branch it runs on: `release` goes to production, `main` to the dev Space, and any other branch to the shared Space, replacing the current preview.
 
 Steps for releasing and rolling back are in the [release guide](../../extralit/docs/community/release_guide.md).
 

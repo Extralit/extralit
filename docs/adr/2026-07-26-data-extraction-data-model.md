@@ -50,7 +50,7 @@ The original plan was to migrate v1 data into v2 and retire v1. No migrator was 
 
 B, in #236. How it works:
 
-- **Schema versions.** `schema_versions` holds the version number, object key, etag, checksum and parent version. `Dataset.current_schema_version_id` points at the latest. The body is stored at `schemas/{dataset_id}/v{n}-{checksum}.json` in the workspace's storage, so two publishes never write to the same file unless the content is the same. Why the body is in object storage and not in the database is not recorded.
+- **Schema versions.** `schema_versions` holds the version number, object key, etag, checksum and parent version. `Dataset.current_schema_version_id` points at the latest. The body is stored at `schemas/{dataset_id}/v{n}-{checksum}.json` in the workspace's storage, so two publishes never write to the same file unless the content is the same. Versions published before #437 keep `v{n}.json`; always read the key from `object_key`. Why the body is in object storage and not in the database is not recorded.
 - **Columns are `Field` rows** of type `column`, written when a version is published, so `fields` is the only list of columns.
 - **Column values are not validated** on write, because "a column is an ingestion input, not an annotator answer" (#236). Undeclared field names are still rejected. The earlier design validated records with Pandera.
 - **Review widget settings** are sent beside the body, because Pandera's `to_json` drops column metadata.
