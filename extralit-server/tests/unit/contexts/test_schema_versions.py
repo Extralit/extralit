@@ -5,8 +5,9 @@ import pandera.pandas as pa
 import pytest
 from sqlalchemy import select
 from sqlalchemy.dialects import postgresql, sqlite
+from sqlalchemy.exc import IntegrityError
 
-from extralit_server.contexts import schema_versions
+from extralit_server.contexts import files, schema_versions
 from extralit_server.contexts.files import ObjectStorage
 from extralit_server.enums import DatasetStatus, FieldType
 from extralit_server.errors.future import UnprocessableEntityError
@@ -153,7 +154,18 @@ class TestPublishVersion:
     async def test_publish_uploads_the_body_under_a_versioned_key(self, db):
         dataset = await DatasetFactory.create(status=DatasetStatus.draft)
         version = await schema_versions.publish_version(db, _storage(), dataset, body=_body(), workspace="ws")
-        assert version.object_key == f"schemas/{dataset.id}/v1.json"
+        assert version.object_key == f"schemas/{dataset.id}/v1-{version.checksum}.json"
+
+    async def test_a_publish_that_reuses_a_version_number_leaves_the_stored_body_intact(self, db):
+        dataset = await DatasetFactory.create(status=DatasetStatus.draft)
+        storage = _storage()
+        version = await schema_versions.publish_version(db, storage, dataset, body=_body(), workspace="ws")
+        key, checksum = version.object_key, version.checksum
+
+        with patch.object(schema_versions, "_next_version_number", return_value=1), pytest.raises(IntegrityError):
+            await schema_versions.publish_version(db, storage, dataset, body=_wider_body(), workspace="ws")
+
+        assert files.compute_hash(await files.read_object(storage, "ws", key)) == checksum
 
     async def test_invalid_body_is_rejected_before_anything_is_written(self, db):
         dataset = await DatasetFactory.create(status=DatasetStatus.draft)
@@ -279,10 +291,7 @@ class TestVersionAllocationLocking:
     """
 
     def test_the_row_lock_reaches_postgresql_and_is_dropped_by_sqlite(self):
-        # This asymmetry IS the documented gap: SQLAlchemy compiles `with_for_update()` away
-        # on SQLite silently rather than raising, so the allocation is serialized on
-        # PostgreSQL only. If SQLite ever gains a rendering for it, this fails and the
-        # caveat in `_next_version_number` and fold-followups section 5 should be revisited.
+        # If SQLite ever renders the lock, revisit the caveat in `_next_version_number`.
         stmt = select(Dataset.id).with_for_update()
         assert "FOR UPDATE" in str(stmt.compile(dialect=postgresql.dialect()))
         assert "FOR UPDATE" not in str(stmt.compile(dialect=sqlite.dialect()))
@@ -291,10 +300,7 @@ class TestVersionAllocationLocking:
 @pytest.mark.asyncio
 class TestVersionAllocationLockingStatement:
     async def test_publish_takes_a_row_lock_before_allocating(self, db):
-        # Guards the PostgreSQL half: without this locking read, two publishers derive the
-        # same version number, hence the same object key, and overwrite each other's body
-        # after one has already committed a checksum for its own. Asserting the statement is
-        # issued is the most this suite can do on SQLite.
+        # Without this lock, two publishers on PostgreSQL pick the same version and one fails.
         dataset = await DatasetFactory.create(status=DatasetStatus.draft)
         executed = []
         original_execute = db.execute

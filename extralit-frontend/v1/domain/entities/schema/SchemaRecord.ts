@@ -9,7 +9,7 @@ export class SchemaRecord {
     public readonly fields: Record<string, unknown>,
     public readonly metadata: Record<string, unknown> | null,
     public readonly status: SchemaRecordStatus,
-    // Naive ISO strings from the server — treat as UTC (spec §7 gotchas).
+    // Naive ISO strings from the server — treat as UTC.
     public readonly insertedAt: string,
     public readonly updatedAt: string
   ) {}

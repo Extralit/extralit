@@ -4,20 +4,9 @@ import "@perspective-dev/viewer-datagrid";
 import SERVER_WASM from "@perspective-dev/server/dist/wasm/perspective-server.wasm?url";
 import CLIENT_WASM from "@perspective-dev/viewer/dist/wasm/perspective-viewer.wasm?url";
 
-// SPA (ssr: false): this runs client-side only. Module-level guard so the WASM engines
-// initialize exactly once no matter how often the page remounts (spec §3.3).
+// Reset to null when a boot fails, so the next mount can retry.
 //
-// `ready` memoizes the boot promise so concurrent callers (e.g. two fast remounts) share one
-// in-flight WASM init instead of racing multiple `init_server`/`init_client` calls. If that
-// boot rejects — either `fetch` itself rejecting (offline, a 404 right after a redeploy) or
-// `init_client` rejecting — `ready` is reset back to `null` so the *next* call starts a fresh
-// attempt instead of replaying the same rejection forever: without the reset, one failed boot
-// would permanently brick every later mount until a hard page reload. A *resolved* boot is
-// never reset, so the success path still only ever runs once. The `.catch` below only resets
-// the module-level memo — it does not swallow the rejection for the caller, who still receives
-// it via the `ready` promise returned below.
-//
-// Note: `perspective.init_server` (from `@perspective-dev/client`) returns `void`, not a
+// `perspective.init_server` (from `@perspective-dev/client`) returns `void`, not a
 // promise — it only stashes whatever is passed to it. Awaiting the two `fetch()` calls
 // ourselves (rather than handing `init_server`/`init_client` the in-flight fetch promises
 // directly, as `Promise.all([init_server(fetch(...)), init_client(fetch(...))])` would) is
@@ -27,8 +16,8 @@ import CLIENT_WASM from "@perspective-dev/viewer/dist/wasm/perspective-viewer.wa
 let ready: Promise<typeof perspective> | null = null;
 
 // `fetch` only rejects on a network-level failure — an HTTP error status *resolves* with
-// `ok: false`. Without this check the headline case named above (a 404 right after a
-// redeploy) never reaches `attempt`: both fetches resolve, `init_server` stashes the 404
+// `ok: false`. Without this check a 404 right after a
+// redeploy never reaches `attempt`: both fetches resolve, `init_server` stashes the 404
 // `Response`, and the failure re-emerges later as an unhandled rejection when `worker()`
 // awaits the stashed promise, with `ready` already memoized as *resolved*. Throwing here is
 // what puts an HTTP failure on the same path as a network failure.

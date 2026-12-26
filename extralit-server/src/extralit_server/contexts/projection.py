@@ -1,9 +1,3 @@
-"""Projection views (spec §17.4): resolve each reviewable cell as
-submitted-response -> suggestion. `build_workspace_view` is the workspace-wide
-denormalized grid: Postgres serves batched raw slices, an in-memory DuckDB does the
-denormalization. It is query-time; a future OLAP materialization can replace it
-without changing the API."""
-
 import json
 from uuid import UUID
 
@@ -26,13 +20,10 @@ def _build_columns(
     datasets: list[Dataset],
     questions_by_dataset: dict[UUID, list[Question]],
 ) -> list[WorkspaceProjectionColumn]:
-    """Flat grid column manifest (spec §3.1): one column per scalar question, one per
-    table-question sub-column binding, in dataset-name then question-definition order."""
     columns: list[WorkspaceProjectionColumn] = []
     for dataset in datasets:
         for question in questions_by_dataset.get(dataset.id, []):
             if question.type == QuestionType.table:
-                # sub-columns are the question's `columns` binding (spec §3.4)
                 for sub in question.settings.get("columns") or []:
                     columns.append(
                         WorkspaceProjectionColumn(
@@ -91,15 +82,8 @@ WITH effective_records AS (
     QUALIFY row_number() OVER (PARTITION BY reference, schema_id ORDER BY inserted_at DESC, record_id DESC) = 1
 ),
 latest_responses AS (
-    -- Record-level selection, intentional per spec §3.2: exactly ONE response *envelope* wins
-    -- per record -- the latest submitted one by ANY user (submitted-only filtering happens in
-    -- Postgres). A question absent from that envelope therefore falls back to its suggestion
-    -- even when an earlier submitted response answered it; envelopes are not merged per cell.
-    -- `response_id` is a tiebreaker, not decoration: TimestampMixin defaults `updated_at` to
-    -- `datetime.utcnow`, so two users submitting back-to-back can land on the identical
-    -- timestamp and the winner would otherwise be whatever order Postgres happened to return.
-    -- It buys stability, not latest-ness: a UUID carries no recency, so on a tie the winner is
-    -- the greatest `response_id` -- an arbitrary user, picked the same way every run.
+    -- One whole response wins per record, on purpose; see `build_workspace_view`.
+    -- `response_id` breaks ties: two submits can share an `updated_at`.
     SELECT record_id, values_json
     FROM responses
     WHERE values_json IS NOT NULL
@@ -144,7 +128,6 @@ scalar_cells AS (
     WHERE qtype <> 'table' AND json_type(value) <> 'NULL'
 ),
 table_arrays AS (
-    -- §3.4 normalization: a bare dict is a one-row table
     SELECT reference, record_id, question_id, schema_name, question_name, source, agent, score,
            CASE WHEN json_type(value) = 'ARRAY'
                 THEN value
@@ -231,14 +214,14 @@ def _run_denormalization(inputs: dict[str, list[tuple]]) -> list[tuple]:
 
 
 async def build_workspace_view(db: AsyncSession, *, workspace_id: UUID, offset: int, limit: int) -> WorkspaceProjection:
-    """Denormalize a whole workspace into flat grid rows (spec §3).
+    """Denormalize a whole workspace into flat grid rows.
 
     Postgres serves batched raw slices only (<=7 statements, independent of the page size);
     the in-memory DuckDB statement implements every semantic: effective-record dedup,
     response-over-suggestion coalescing, table fan-out with independent stacking and scalar
     repetition. `offset`/`limit` count references, not fan-out rows.
 
-    Coalescing is record-level, intentionally (spec §3.2): the latest submitted response
+    Coalescing is record-level, intentionally: the latest submitted response
     *envelope* per record wins outright, across all users. A question the winning envelope does
     not contain falls back to its suggestion even if an earlier submitted response answered it
     — envelopes are never merged cell-by-cell. "Latest" is by `updated_at`; ties resolve to the

@@ -87,7 +87,6 @@ export default defineNuxtConfig({
 
   vue: {
     compilerOptions: {
-      // <perspective-viewer> is a web Custom Element, not a Vue component (spec §3.3).
       isCustomElement: (tag: string) => tag.startsWith("perspective-"),
     },
   },

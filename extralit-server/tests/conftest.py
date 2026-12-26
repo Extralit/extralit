@@ -13,11 +13,20 @@ from extralit_server.cli.database.migrate import migrate_db
 from extralit_server.database import database_url_sync
 from extralit_server.jobs.queues import REDIS_CONNECTION
 from extralit_server.settings import settings
-from tests.database import SyncTestSession, TestSession, set_task
+from tests.database import SyncTestSession, TestSession, is_server_database, set_task
 
 if TYPE_CHECKING:
     from sqlalchemy.engine import Connection
     from sqlalchemy.ext.asyncio import AsyncConnection
+
+
+def pytest_configure() -> None:
+    # The session fixtures end with `migrate_db("base")`, which drops every table.
+    if is_server_database(settings.database_url, settings.home_path):
+        raise pytest.UsageError(
+            f"These tests would erase the server's own database ({settings.database_url}). Use a separate one, e.g. "
+            "EXTRALIT_DATABASE_URL=sqlite+aiosqlite:////tmp/extralit-test.db"
+        )
 
 
 @pytest.fixture(autouse=True)

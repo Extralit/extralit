@@ -5,7 +5,7 @@ from pydantic import BaseModel
 
 
 class WorkspaceProjectionColumn(BaseModel):
-    name: str  # flat "Dataset.question" / "Dataset.question.subcol" (spec §3.1)
+    name: str  # flat "Dataset.question" / "Dataset.question.subcol"
     dataset_id: UUID
     dataset_name: str
     question_name: str
