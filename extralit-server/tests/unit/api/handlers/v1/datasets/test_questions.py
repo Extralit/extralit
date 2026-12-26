@@ -57,6 +57,7 @@ class TestDatasetQuestions:
                 {
                     "type": "rating",
                     "options": [{"value": 1}, {"value": 2}, {"value": 3}, {"value": 4}, {"value": 5}],
+                    "columns": None,
                 },
             ),
             (
@@ -77,6 +78,7 @@ class TestDatasetQuestions:
                     ],
                     "visible_options": None,
                     "strict": True,
+                    "columns": None,
                 },
             ),
             (
@@ -98,6 +100,7 @@ class TestDatasetQuestions:
                     ],
                     "visible_options": 3,
                     "strict": True,
+                    "columns": None,
                 },
             ),
             (
@@ -118,6 +121,7 @@ class TestDatasetQuestions:
                         {"value": "completion-c", "text": "Completion C", "description": "Completion C is the best"},
                         {"value": "completion-d", "text": "Completion D", "description": "Completion D is the best"},
                     ],
+                    "columns": None,
                 },
             ),
             (
@@ -138,6 +142,7 @@ class TestDatasetQuestions:
                         {"value": "completion-c", "text": "Completion C", "description": None},
                         {"value": "completion-d", "text": "Completion D", "description": None},
                     ],
+                    "columns": None,
                 },
             ),
             (

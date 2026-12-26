@@ -153,6 +153,7 @@ class TestCreateDatasetQuestion:
                     {"value": 9},
                     {"value": 10},
                 ],
+                "columns": None,
             },
             "dataset_id": str(dataset.id),
             "inserted_at": question.inserted_at.isoformat(),

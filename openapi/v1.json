@@ -2496,6 +2496,20 @@
       },
       "LabelSelectionQuestionSettings": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionSettings"
@@ -2534,6 +2548,20 @@
       },
       "LabelSelectionQuestionSettingsCreate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionSettingsCreate"
@@ -2574,6 +2602,20 @@
       },
       "LabelSelectionSettingsUpdate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "anyOf": [
               {
@@ -2949,6 +2991,20 @@
       },
       "MultiLabelSelectionQuestionSettings": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionSettings"
@@ -2991,6 +3047,20 @@
       },
       "MultiLabelSelectionQuestionSettingsCreate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionSettingsCreate"
@@ -3035,6 +3105,20 @@
       },
       "MultiLabelSelectionQuestionSettingsUpdate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "anyOf": [
               {
@@ -3771,6 +3855,20 @@
       },
       "RankingQuestionSettings": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionSettings"
@@ -3793,6 +3891,20 @@
       },
       "RankingQuestionSettingsCreate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/OptionSettingsCreate"
@@ -3817,6 +3929,20 @@
       },
       "RankingQuestionSettingsUpdate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "type": {
             "const": "ranking",
             "title": "Type",
@@ -3831,6 +3957,20 @@
       },
       "RatingQuestionSettings": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/RatingQuestionSettingsOption"
@@ -3853,6 +3993,20 @@
       },
       "RatingQuestionSettingsCreate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/RatingQuestionSettingsOptionCreate"
@@ -3905,6 +4059,20 @@
       },
       "RatingQuestionSettingsUpdate": {
         "properties": {
+          "columns": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Columns"
+          },
           "type": {
             "const": "rating",
             "title": "Type",

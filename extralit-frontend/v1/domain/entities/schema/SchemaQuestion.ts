@@ -25,8 +25,7 @@ export class SchemaQuestion {
     public readonly title: string,
     public readonly description: string | null,
     public readonly type: SchemaQuestionType,
-    // Column bindings live at `settings.columns` server-side (text/table questions only,
-    // never span) rather than on the top-level question — null for every other question type.
+    // From `settings.columns`; null when the question is unbound.
     public readonly columns: Array<string> | null,
     public readonly settings: Record<string, unknown>,
     public readonly required: boolean

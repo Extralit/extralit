@@ -2643,6 +2643,8 @@ export interface components {
         JobStatus: "created" | "queued" | "finished" | "failed" | "started" | "deferred" | "scheduled" | "stopped" | "canceled" | "rate_limited" | "ready_to_enqueue";
         /** LabelSelectionQuestionSettings */
         LabelSelectionQuestionSettings: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["OptionSettings"][];
             /**
@@ -2660,6 +2662,8 @@ export interface components {
         };
         /** LabelSelectionQuestionSettingsCreate */
         LabelSelectionQuestionSettingsCreate: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["OptionSettingsCreate"][];
             /**
@@ -2677,6 +2681,8 @@ export interface components {
         };
         /** LabelSelectionSettingsUpdate */
         LabelSelectionSettingsUpdate: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options?: components["schemas"]["OptionSettings"][] | null;
             /** Strict */
@@ -2838,6 +2844,8 @@ export interface components {
         };
         /** MultiLabelSelectionQuestionSettings */
         MultiLabelSelectionQuestionSettings: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["OptionSettings"][];
             /** @default natural */
@@ -2857,6 +2865,8 @@ export interface components {
         };
         /** MultiLabelSelectionQuestionSettingsCreate */
         MultiLabelSelectionQuestionSettingsCreate: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["OptionSettingsCreate"][];
             /** @default natural */
@@ -2876,6 +2886,8 @@ export interface components {
         };
         /** MultiLabelSelectionQuestionSettingsUpdate */
         MultiLabelSelectionQuestionSettingsUpdate: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options?: components["schemas"]["OptionSettings"][] | null;
             options_order?: components["schemas"]["OptionsOrder"] | null;
@@ -3070,6 +3082,8 @@ export interface components {
         };
         /** RankingQuestionSettings */
         RankingQuestionSettings: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["OptionSettings"][];
             /**
@@ -3080,6 +3094,8 @@ export interface components {
         };
         /** RankingQuestionSettingsCreate */
         RankingQuestionSettingsCreate: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["OptionSettingsCreate"][];
             /**
@@ -3090,6 +3106,8 @@ export interface components {
         };
         /** RankingQuestionSettingsUpdate */
         RankingQuestionSettingsUpdate: {
+            /** Columns */
+            columns?: string[] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
@@ -3098,6 +3116,8 @@ export interface components {
         };
         /** RatingQuestionSettings */
         RatingQuestionSettings: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["RatingQuestionSettingsOption"][];
             /**
@@ -3108,6 +3128,8 @@ export interface components {
         };
         /** RatingQuestionSettingsCreate */
         RatingQuestionSettingsCreate: {
+            /** Columns */
+            columns?: string[] | null;
             /** Options */
             options: components["schemas"]["RatingQuestionSettingsOptionCreate"][];
             /**
@@ -3128,6 +3150,8 @@ export interface components {
         };
         /** RatingQuestionSettingsUpdate */
         RatingQuestionSettingsUpdate: {
+            /** Columns */
+            columns?: string[] | null;
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
