@@ -63,7 +63,7 @@ B, in #237.
 - **Each commit on `main` has its own CI group**, so a later push does not cancel an image build that nothing would repeat.
 - **Deploying to a Space uses Hugging Face Trusted Publishers** (#238): a credential for one Space that lasts about an hour, in place of a stored token.
 - **The Space is built from an image digest, not a tag.** With a tag, Hugging Face reused the old image.
-- **Previews share one Space**, and the newest replaces the last. Hugging Face no longer lets an organization without a Team plan create Docker Spaces. This replaced one Space per PR (extralit-hf-space#30, 2026-12-24).
+- **Previews share one Space**, and the newest replaces the last. Hugging Face no longer lets an organization without a Team plan create Docker Spaces. This replaced one Space per PR (extralit-hf-space#30 and #436, 2026-12). To bring back a replaced preview, run the preview workflow by hand with the PR number.
 - **PRs from forks get no automatic preview**, because they have no access to the needed secrets. A maintainer can start one by hand after reading the code.
 - **Vercel serves the frontend** (#216) and forwards `/api` to a server, so the browser sees one origin and needs no CORS. The server image also contains a copy of the frontend, taken from the latest build on `main`.
 
@@ -72,11 +72,12 @@ Why arm64 images are built only for releases, and why previews do not rebuild on
 Consequences accepted:
 
 - A frontend-only change reaches the Spaces only with the next server image.
-- As of 2026-12-25 the Vercel preview step on `main` still uses the old address of a Space per PR. #436 is open to fix it.
+- A deployed PR's Vercel preview keeps pointing at the shared Space after another PR takes it. Its requests, sign-in included, then go to the newer PR's server. A new preview likewise talks to the previous PR's server until its own build is live.
+- Running `ci.yaml` by hand from a branch also deploys to the shared Space and replaces the current preview.
 
 Steps for releasing and rolling back are in the [release guide](../../extralit/docs/community/release_guide.md).
 
 ## References
 
-- [#216](https://github.com/Extralit/extralit/pull/216) Vercel, [#237](https://github.com/Extralit/extralit/pull/237) trunk and release workflow, [#238](https://github.com/Extralit/extralit/pull/238) Trusted Publishers, [#430](https://github.com/Extralit/extralit/pull/430) single CI entry point, [#436](https://github.com/Extralit/extralit/pull/436) shared preview (open)
+- [#216](https://github.com/Extralit/extralit/pull/216) Vercel, [#237](https://github.com/Extralit/extralit/pull/237) trunk and release workflow, [#238](https://github.com/Extralit/extralit/pull/238) Trusted Publishers, [#430](https://github.com/Extralit/extralit/pull/430) single CI entry point, [#436](https://github.com/Extralit/extralit/pull/436) shared preview
 - [extralit-hf-space#7](https://github.com/Extralit/extralit-hf-space/pull/7) `is_release`, [#8](https://github.com/Extralit/extralit-hf-space/pull/8) keyless deploy, [#9](https://github.com/Extralit/extralit-hf-space/pull/9) image digest, [#30](https://github.com/Extralit/extralit-hf-space/pull/30) fixed Spaces
