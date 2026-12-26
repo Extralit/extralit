@@ -10,22 +10,6 @@ import { initPerspectiveClient } from "~/components/features/extractions/perspec
 import type { WorkspaceProjection, ProjectionGridCell } from "~/v1/domain/entities/projection/WorkspaceProjection";
 import { toPerspectiveData, cellAt, bandParity } from "~/v1/domain/entities/projection/grid-adapter";
 
-/**
- * Vue wrapper around `<perspective-viewer>` (§3.1/§3.3 extraction grid). The `.client.vue`
- * suffix stops Nuxt from ever SSR-evaluating this file: perspective-viewer/-datagrid boot
- * WASM + a Web Component the moment they're imported, which only exists client-side.
- *
- * Loads the flat projection into a static Datagrid (no sort/group/filter — natural
- * insertion order, toolbar hidden), reloading the underlying Perspective table whenever
- * `props.projection` changes (the host page swaps workspaces without remounting this
- * component). Layers two DOM-only affordances on top of the plugin's `regular-table` since
- * Perspective itself has no concept of either:
- *  - reference-group row banding (`bandParity`), re-applied on every `addStyleListener` draw
- *    because virtualized `<td>`s are recycled and never retain classes across redraws.
- *  - a single `click` listener on the viewer host, resolved through `event.composedPath()`
- *    so it still finds the cell whether the datagrid plugin rendered into shadow or light DOM.
- */
-
 interface CellMeta {
   type: string;
   y?: number;

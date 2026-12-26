@@ -95,6 +95,34 @@ The following environment variables are useful only when PostgreSQL is used:
 
     **Local storage moved too.** It used to sit directly under `$EXTRALIT_HOME_PATH/<workspace>/`, alongside `extralit.db` and `lance/`; the default root is now the `storage/` subdirectory. Move each workspace into it — `mkdir -p $EXTRALIT_HOME_PATH/storage && mv $EXTRALIT_HOME_PATH/<workspace> $EXTRALIT_HOME_PATH/storage/` — or keep the old layout by setting `EXTRALIT_STORAGE_URL=file://$EXTRALIT_HOME_PATH`. Nothing is deleted if you skip this, but the server will not find the existing files.
 
+### Document search
+
+Text from uploaded PDFs is split into chunks and searched with `POST /api/v1/workspaces/{name}/search`. Without an embedding model, only full-text search is used.
+
+- `EXTRALIT_RETRIEVAL_EMBEDDING_MODEL`: The embedding model as a pydantic-ai model string, e.g. `openai:text-embedding-3-small`. When empty, no vectors are created (Default: `""`).
+- `EXTRALIT_RETRIEVAL_EMBEDDING_DIMENSIONS`: Vector size to request from the model (Optional).
+- `EXTRALIT_RETRIEVAL_EMBEDDING_SETTINGS`: JSON with extra settings for the provider, e.g. `{"bedrock_max_concurrency": 2}` (Default: `{}`).
+- `EXTRALIT_RETRIEVAL_EMBEDDING_BATCH_SIZE`: Number of texts per call to the provider (Default: `64`).
+- `EXTRALIT_RETRIEVAL_RRF_K`: Constant used when merging full-text and vector ranks (Default: `60`).
+- `EXTRALIT_RETRIEVAL_CANDIDATE_K`: Number of results each search returns before merging, raised to the request's `limit` if that is higher (Default: `50`).
+- `EXTRALIT_EMBED_WORKERS`: Number of embedding workers. Read by the Docker Compose files only (Default: `1`).
+
+Embedding jobs go to the `embed` queue, which a default worker does not serve. If you set a model outside Docker Compose, start a worker for it:
+
+```sh
+python -m extralit_server worker --queues embed --num-workers 1
+```
+
+After changing the model, or if a chunk or embedding job failed for good, queue the missing work with:
+
+```sh
+python -m extralit_server retrieval backfill
+```
+
+Backfill checks stored chunks and vectors, not the search indexes built on them. If a job failed while building an index, the next job that writes chunks (text index) or vectors (vector index) in that workspace builds it.
+
+Backfill skips a PDF whose layout job failed before its first `1.docling.json` was written; restart that document's workflow instead. Run backfill again only after those jobs finish, or they are queued twice. Changing the model adds a new vector column; the old one is kept.
+
 ### Redis
 
 Redis is used by Extralit to store information about jobs to be processed on background. The following environment variables are useful to config how Extralit connects to Redis:

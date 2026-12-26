@@ -94,7 +94,7 @@ export function cellAt(
 /**
  * Returns a 0/1 parity value per row that flips whenever `reference` changes from the
  * previous row (not per row). Perspective has no notion of merged/grouped cells, so this
- * alternating band is the §3.1 reference-grouping affordance rendered as a background tint.
+ * alternating band is the reference-grouping affordance rendered as a background tint.
  */
 export function bandParity(projection: WorkspaceProjection): Array<number> {
   let parity = 0;
@@ -108,19 +108,7 @@ export function bandParity(projection: WorkspaceProjection): Array<number> {
   });
 }
 
-/**
- * Guards the §3.3 click-to-annotate affordance off until annotation-mode resolves v2 schema
- * ids (see ledger §5). Flip to true once that lands.
- *
- * DELIBERATELY RETAINED AHEAD OF ITS CONSUMER — do not delete as dead code. The whole chain
- * (`cellAt`, `buildAnnotationUrl`, the grid's `cell-click` emit and its `composedPath`
- * listener, the page binding, and `onCellClick`) was removed once as unreachable and then
- * restored by an explicit revert, because it is the wiring the record-correction loop plugs
- * into rather than speculative generality. That consumer is tracked as ENG-32 ("Cell/record
- * correction loop in the extraction viewer"); flipping this flag plus resolving v2 schema
- * ids in annotation-mode is the remaining work. Until then the click resolves a URL and
- * intentionally does not navigate — see `useExtractionsViewModel.onCellClick`.
- */
+// Off until annotation-mode can open these datasets. Kept on purpose for ENG-32, not dead code.
 export const ANNOTATION_CELL_LINKS_ENABLED = false;
 
 /**

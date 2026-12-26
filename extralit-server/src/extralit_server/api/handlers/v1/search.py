@@ -40,7 +40,7 @@ async def search_workspace(
     filters = SearchFilters(
         document_ids=body.document_ids, references=body.references, pages=body.pages, types=body.types
     )
-    # Chunks of deleted documents are dropped, then refilled by asking for more candidates (see retrieval.md).
+    # Chunks of deleted documents are dropped, then refilled by asking for more candidates.
     requested = body.limit
     while True:
         candidates = await hybrid_search(

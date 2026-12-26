@@ -1,7 +1,5 @@
 import { expect, loadSeed, signIn, test } from "./fixtures";
 
-// Replacement gate for the deleted review-loop specs (spec §3.5 accepted risk):
-// seed → grid renders coalesced values → coverage-gap columns present.
 test("extraction table renders coalesced values and coverage gaps", async ({ page }) => {
   const seed = loadSeed();
   await signIn(page);
