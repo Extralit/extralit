@@ -3127,6 +3127,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#document-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Document search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#redis" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -3799,6 +3810,17 @@
 </li>
         
           <li class="md-nav__item">
+  <a href="#document-search" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Document search
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#redis" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -4064,6 +4086,25 @@ See https://github.com/opensearch-project/k-NN/issues/1286</p>
 <p>Servers before this setting created one bucket per workspace. Copy each into the new root before switching, e.g. <code>mc mirror minio/&lt;workspace&gt; minio/&lt;bucket&gt;/&lt;prefix&gt;/&lt;workspace&gt;</code>. Mirroring copies the old keys (<code>pdf/{id}</code>, <code>thumbnails/{id}</code>) as they are; it does not move document artifacts into the current <code>documents/{id}/</code> layout, so documents uploaded before that change will not be found under it.</p>
 <p><strong>Local storage moved too.</strong> It used to sit directly under <code>$EXTRALIT_HOME_PATH/&lt;workspace&gt;/</code>, alongside <code>extralit.db</code> and <code>lance/</code>; the default root is now the <code>storage/</code> subdirectory. Move each workspace into it — <code>mkdir -p $EXTRALIT_HOME_PATH/storage &amp;&amp; mv $EXTRALIT_HOME_PATH/&lt;workspace&gt; $EXTRALIT_HOME_PATH/storage/</code> — or keep the old layout by setting <code>EXTRALIT_STORAGE_URL=file://$EXTRALIT_HOME_PATH</code>. Nothing is deleted if you skip this, but the server will not find the existing files.</p>
 </div>
+<h3 id="document-search">Document search<a class="headerlink" href="#document-search" title="Permanent link">&para;</a></h3>
+<p>Text from uploaded PDFs is split into chunks and searched with <code>POST /api/v1/workspaces/{name}/search</code>. Without an embedding model, only full-text search is used.</p>
+<ul>
+<li><code>EXTRALIT_RETRIEVAL_EMBEDDING_MODEL</code>: The embedding model as a pydantic-ai model string, e.g. <code>openai:text-embedding-3-small</code>. When empty, no vectors are created (Default: <code>""</code>).</li>
+<li><code>EXTRALIT_RETRIEVAL_EMBEDDING_DIMENSIONS</code>: Vector size to request from the model (Optional).</li>
+<li><code>EXTRALIT_RETRIEVAL_EMBEDDING_SETTINGS</code>: JSON with extra settings for the provider, e.g. <code>{"bedrock_max_concurrency": 2}</code> (Default: <code>{}</code>).</li>
+<li><code>EXTRALIT_RETRIEVAL_EMBEDDING_BATCH_SIZE</code>: Number of texts per call to the provider (Default: <code>64</code>).</li>
+<li><code>EXTRALIT_RETRIEVAL_RRF_K</code>: Constant used when merging full-text and vector ranks (Default: <code>60</code>).</li>
+<li><code>EXTRALIT_RETRIEVAL_CANDIDATE_K</code>: Number of results each search returns before merging, raised to the request's <code>limit</code> if that is higher (Default: <code>50</code>).</li>
+<li><code>EXTRALIT_EMBED_WORKERS</code>: Number of embedding workers. Read by the Docker Compose files only (Default: <code>1</code>).</li>
+</ul>
+<p>Embedding jobs go to the <code>embed</code> queue, which a default worker does not serve. If you set a model outside Docker Compose, start a worker for it:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-0-1"><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>python<span class="w"> </span>-m<span class="w"> </span>extralit_server<span class="w"> </span>worker<span class="w"> </span>--queues<span class="w"> </span>embed<span class="w"> </span>--num-workers<span class="w"> </span><span class="m">1</span>
+</span></code></pre></div>
+<p>After changing the model, or if a chunk or embedding job failed for good, queue the missing work with:</p>
+<div class="language-sh highlight"><pre><span></span><code><span id="__span-1-1"><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>-m<span class="w"> </span>extralit_server<span class="w"> </span>retrieval<span class="w"> </span>backfill
+</span></code></pre></div>
+<p>Backfill checks stored chunks and vectors, not the search indexes built on them. If a job failed while building an index, the next job that writes chunks (text index) or vectors (vector index) in that workspace builds it.</p>
+<p>Backfill skips a PDF whose layout job failed before its first <code>1.docling.json</code> was written; restart that document's workflow instead. Run backfill again only after those jobs finish, or they are queued twice. Changing the model adds a new vector column; the old one is kept.</p>
 <h3 id="redis">Redis<a class="headerlink" href="#redis" title="Permanent link">&para;</a></h3>
 <p>Redis is used by Extralit to store information about jobs to be processed on background. The following environment variables are useful to config how Extralit connects to Redis:</p>
 <ul>
