@@ -1,11 +1,4 @@
-"""The additive table-value contract (spec §3.4): a bare dict is 1 row, `list[dict]` is N rows.
-
-Restored from the deleted `validators/v2/values.py::V2ResponseValueValidator._validate_table`
-(added by `046a3069f`, dropped with `tests/unit/validators/v2/` in the v2->v1 fold). The fold
-ported the *read* half of §3.4 — `contexts/projection.py::table_arrays` still normalizes
-`json_type(value) = 'ARRAY'` into fan-out rows — but not the write half, leaving multi-row
-table values unrepresentable through the API even though the grid exists to display them.
-"""
+"""A table value is a bare dict (one row) or a `list[dict]` (N rows)."""
 
 import pytest
 

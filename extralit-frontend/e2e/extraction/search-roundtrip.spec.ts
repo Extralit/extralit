@@ -1,7 +1,5 @@
 import { expect, loadSeed, signIn, test } from "./fixtures";
 
-// Seam D (spec §10.1-D): first real write→search freshness check anywhere. The index is
-// best-effort/eventually consistent — poll with expect.toPass instead of asserting once.
 test("FTS finds the seeded record; filters and empty results render gracefully", async ({ page }) => {
   const seed = loadSeed();
   await signIn(page);

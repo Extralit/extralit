@@ -5,7 +5,8 @@
 - **extralit-frontend/**: Vue 3 / Nuxt 4 (Vite); Pinia state management
 - **extralit/**: Python SDK client
 - **extralit-hf-space/**: Self-contained HF Spaces deployment bundle (Docker; bundles Elasticsearch + Redis + OCR) — git submodule
-- **Vector DB**: Elasticsearch/OpenSearch (migrating to Lancedb)
+- **Search**: Elasticsearch/OpenSearch for records; Lance, queried through DuckDB, for document text
+- **docs/adr/**: architecture decision records; read `docs/adr/README.md` before writing one
 
 ### Key Patterns
 - Backend: SQLAlchemy ORM, Alembic migrations, async pytest
@@ -61,7 +62,8 @@ That stamps the version via `scripts/bump_version.py` and pushes `main`, `releas
 tag atomically. The version lives in three files — always change it with
 `python scripts/bump_version.py set --version X.Y.Z`, never by hand.
 
-See `docs/architecture/deployment.md` for the full pipeline
+See `docs/adr/2026-08-05-infra-release-and-deployment.md` for the reasons, and
+`extralit/docs/community/release_guide.md` for the steps.
 
 ## Gotchas & Rules
 - **Check the library before writing a helper.** Before adding any function that renders, serializes, parses or walks a `DoclingDocument`, or splits chunks or fuses scores.

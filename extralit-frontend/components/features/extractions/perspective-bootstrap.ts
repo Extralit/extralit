@@ -5,7 +5,7 @@ import SERVER_WASM from "@perspective-dev/server/dist/wasm/perspective-server.wa
 import CLIENT_WASM from "@perspective-dev/viewer/dist/wasm/perspective-viewer.wasm?url";
 
 // SPA (ssr: false): this runs client-side only. Module-level guard so the WASM engines
-// initialize exactly once no matter how often the page remounts (spec §3.3).
+// initialize exactly once no matter how often the page remounts.
 //
 // `ready` memoizes the boot promise so concurrent callers (e.g. two fast remounts) share one
 // in-flight WASM init instead of racing multiple `init_server`/`init_client` calls. If that

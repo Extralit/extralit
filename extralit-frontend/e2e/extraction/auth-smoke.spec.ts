@@ -1,7 +1,5 @@
 import { expect, loadSeed, signIn, test } from "./fixtures";
 
-// Seam A (spec §10.1-A): gates that a real UI sign-in produces a bearer token which the
-// schemas-list request carries end-to-end against a live /api/v1. Nothing here is mocked.
 test("signs in with a bearer token, lists schemas, opens records", async ({ page }) => {
   const seed = loadSeed();
 

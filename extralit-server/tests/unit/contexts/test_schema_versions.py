@@ -282,7 +282,7 @@ class TestVersionAllocationLocking:
         # This asymmetry IS the documented gap: SQLAlchemy compiles `with_for_update()` away
         # on SQLite silently rather than raising, so the allocation is serialized on
         # PostgreSQL only. If SQLite ever gains a rendering for it, this fails and the
-        # caveat in `_next_version_number` and fold-followups section 5 should be revisited.
+        # caveat in `_next_version_number` should be revisited.
         stmt = select(Dataset.id).with_for_update()
         assert "FOR UPDATE" in str(stmt.compile(dialect=postgresql.dialect()))
         assert "FOR UPDATE" not in str(stmt.compile(dialect=sqlite.dialect()))

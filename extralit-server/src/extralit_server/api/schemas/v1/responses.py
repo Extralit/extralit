@@ -45,7 +45,7 @@ SpanQuestionResponseValue = Annotated[
 MultiLabelSelectionQuestionResponseValue = list[str]
 RatingQuestionResponseValue = StrictInt
 TextAndLabelSelectionQuestionResponseValue = StrictStr
-# Additive contract (spec §3.4): a bare dict is the 1-row case, `list[dict]` is N rows. The
+# Additive contract: a bare dict is the 1-row case, `list[dict]` is N rows. The
 # read side already depends on both — `contexts/projection.py::table_arrays` normalizes a
 # bare dict into a one-element array before fanning rows out — so restricting this to `dict`
 # made the multi-row values the extraction grid exists to display unwritable. Kept last in

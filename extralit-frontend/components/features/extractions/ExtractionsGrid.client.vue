@@ -11,7 +11,7 @@ import type { WorkspaceProjection, ProjectionGridCell } from "~/v1/domain/entiti
 import { toPerspectiveData, cellAt, bandParity } from "~/v1/domain/entities/projection/grid-adapter";
 
 /**
- * Vue wrapper around `<perspective-viewer>` (§3.1/§3.3 extraction grid). The `.client.vue`
+ * Vue wrapper around `<perspective-viewer>` (extraction grid). The `.client.vue`
  * suffix stops Nuxt from ever SSR-evaluating this file: perspective-viewer/-datagrid boot
  * WASM + a Web Component the moment they're imported, which only exists client-side.
  *
