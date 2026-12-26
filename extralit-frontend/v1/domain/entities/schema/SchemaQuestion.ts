@@ -1,14 +1,4 @@
-// The schema-slice question entity, distinct from the annotation `Question`
-// (`~/v1/domain/entities/question/Question.ts`) and its `QuestionType`, which is a
-// `class QuestionType extends String` rather than a union. Both live under
-// `v1/domain/entities/` since the v2 fold, so these carry the `Schema` prefix for the
-// same reason `SchemaRecord` does — otherwise the two are reachable by absolute imports
-// differing only by directory and an IDE auto-import offers either one.
-//
-// The server's QuestionType enum also includes "span", but span questions are rejected
-// on write and are out of scope for the review slice, so the domain type
-// omits it. SchemaRepository.toQuestion casts the API value knowing "span" will never
-// reach this entity in practice.
+// The server also has "span", which this type leaves out and the schema pages do not handle.
 export type SchemaQuestionType = "text" | "rating" | "label_selection" | "multi_label_selection" | "ranking" | "table";
 
 export interface SchemaQuestionOption {

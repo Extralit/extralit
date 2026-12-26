@@ -58,26 +58,9 @@ def derive_column_fields(
 
 
 async def _next_version_number(db: AsyncSession, dataset_id: UUID) -> int:
-    """Allocate the next version number, serializing concurrent publishes on PostgreSQL.
+    """Allocate the next version number under a row lock held until the transaction ends.
 
-    The `SELECT ... FOR UPDATE` is what makes the allocation safe, and it must be held for
-    the rest of the transaction. Without it two concurrent publishes read the same max and
-    both derive the same `object_key` from it, so both `put_object` to the SAME key: the
-    write that lands second overwrites the first's body even after the first publisher's
-    `SchemaVersion` row -- carrying a checksum computed from its own body -- has committed.
-    The committed row would then point at content that does not match its checksum, breaking
-    the immutability this model exists to provide. The unique constraint alone does not save
-    us: it fires at `db.flush()`, long after the object was overwritten.
-
-    **The guarantee is PostgreSQL-only.** SQLAlchemy's SQLite dialect compiles the row lock
-    away entirely -- the emitted SQL is a bare SELECT, not an error -- and pysqlite opens
-    transactions DEFERRED, so a read takes no lock either. Two concurrent publishes on SQLite
-    therefore still read the same max and still overwrite each other's object; the losing
-    INSERT then fails on the unique constraint or with `database is locked`, by which point
-    the object is already corrupt. SQLite is the default `database_url` (settings.py), so
-    this is a real gap on a default deployment, not a test-only artifact -- it is simply not
-    closed by this function. Closing it needs a dialect-conditional `BEGIN IMMEDIATE` (or
-    moving allocation into the INSERT), deferred as its own design question.
+    PostgreSQL only: SQLite drops the lock, so concurrent publishes there can overwrite each other's object.
     """
     await db.execute(select(Dataset.id).where(Dataset.id == dataset_id).with_for_update())
 
@@ -88,23 +71,7 @@ async def _next_version_number(db: AsyncSession, dataset_id: UUID) -> int:
 async def _reject_incompatible_columns(
     db: AsyncSession, dataset: Dataset, field_payloads: list[dict[str, Any]]
 ) -> None:
-    """Reject a body that cannot be reconciled with the dataset's existing `Field` rows.
-
-    Three rules, checked in one pass before any write so a rejected publish leaves behind
-    neither a version row nor an S3 object:
-
-    * A column must not collide with an annotation field. `Field.upsert_many` keys on
-      `(name, dataset_id)`, so an upsert over a `text`/`image`/`chat`/`custom`/`table` field
-      of the same name would rewrite its settings into a column -- silently dropping it from
-      record value validation, since column fields are deliberately not value-validated.
-    * A column's dtype is immutable once published, the same property LanceDB has.
-    * A republish must not introduce a new column once the dataset is `ready`. The search
-      index is created with `"dynamic": "strict"` on the draft -> ready transition and
-      nothing evolves its mapping afterwards, so a new column would leave the dataset
-      unwritable: the next record write carries `fields.<new_column>` into a strict index
-      with no mapping for it and is rejected outright. Rejecting here keeps the failure at
-      the call that caused it. Lifting this needs `put_mapping` on republish.
-    """
+    """Reject a body that conflicts with existing fields. Must run before any write."""
     stmt = select(Field.name, Field.settings).where(Field.dataset_id == dataset.id)
     existing = dict((await db.execute(stmt)).all())
 

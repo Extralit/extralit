@@ -279,10 +279,7 @@ class TestVersionAllocationLocking:
     """
 
     def test_the_row_lock_reaches_postgresql_and_is_dropped_by_sqlite(self):
-        # This asymmetry IS the documented gap: SQLAlchemy compiles `with_for_update()` away
-        # on SQLite silently rather than raising, so the allocation is serialized on
-        # PostgreSQL only. If SQLite ever gains a rendering for it, this fails and the
-        # caveat in `_next_version_number` should be revisited.
+        # If SQLite ever renders the lock, revisit the caveat in `_next_version_number`.
         stmt = select(Dataset.id).with_for_update()
         assert "FOR UPDATE" in str(stmt.compile(dialect=postgresql.dialect()))
         assert "FOR UPDATE" not in str(stmt.compile(dialect=sqlite.dialect()))

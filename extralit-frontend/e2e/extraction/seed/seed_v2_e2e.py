@@ -27,8 +27,7 @@ BODY = pa.DataFrameSchema(
     }
 ).to_json()
 
-# Coverage-map schema: one question, zero records — proves the grid still
-# renders a column for a schema nobody has annotated yet.
+# Seeded without records: the grid must still show its column.
 EMPTY_BODY = pa.DataFrameSchema(
     columns={
         "notes": pa.Column(pa.String, nullable=True),
