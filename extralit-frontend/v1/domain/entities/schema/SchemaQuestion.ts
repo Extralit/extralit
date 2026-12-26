@@ -25,7 +25,6 @@ export class SchemaQuestion {
     public readonly title: string,
     public readonly description: string | null,
     public readonly type: SchemaQuestionType,
-    // From `settings.columns`; null when the question is unbound.
     public readonly columns: Array<string> | null,
     public readonly settings: Record<string, unknown>,
     public readonly required: boolean
