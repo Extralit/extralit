@@ -13,7 +13,7 @@ tags: [schemas, records, jobs, orchestration]
 
 ## Summary
 
-In the context of an agent that fills in records from papers, facing no process that creates those records, we chose a scheduled check that works out from the database which records are due over adding a task on each change, to achieve records created in order and under the schemas' conditions whatever caused the change, accepting a delay of up to one interval per level of schemas.
+In the context of an agent that fills in records from papers, facing no process that creates those records, we chose a scheduled check that works out from the database which records are due over adding a task on each change, to achieve records created in order and under the schemas' conditions whatever caused the change, accepting a delay of about one interval per level of schemas, and more when a backlog exceeds one batch.
 
 ## What the extraction agent needs from this
 
@@ -73,13 +73,13 @@ The decision rests on these rules. None of them is in the code yet.
 ### B. A scheduled check works out what is due (chosen)
 
 - G1: + due work is worked out from the database, so a lost job or a dead worker's step is found again
-- G2: + within one interval, about a minute
+- G2: + within one interval, about a minute, unless more is due than one batch holds
 - G3: + the condition is part of the query
-- G4: + the query's limit sets the batch, and batch per interval sets the pace
+- G4: 0 the query's limit sets the batch and RQ can cap concurrent jobs, but starts per minute are not limited: a backlog can start at once
 - G5: 0 jobs are queued in selection order, but start order is not guaranteed in every case (below)
 - Reversible: yes, drop the outcomes table
 
-One scheduled job loops over the schemas, parents first. For each, where the conditions hold, it does two things:
+One scheduled job loops over the schemas, parents first. For each, where the conditions hold and the reference has chunks, it does two things:
 
 1. Creates a record for each reference that has none.
 2. Queues agent jobs for records whose extraction has no finished outcome, whoever created the record.
@@ -97,7 +97,7 @@ The manual `retrieval backfill` command shows only the first part of this: it wo
 - G1: + tasks outlive Redis
 - G2: + at once, in the same transaction as the change
 - G3: 0 every action that can make a condition true must add or release a task
-- G4: + the dispatcher releases tasks in batches
+- G4: 0 the dispatcher releases tasks in batches, with the same limits as B
 - G5: 0 tasks are released by selection time, with the same limits as B
 - Reversible: partly, the hooks spread through the code
 
@@ -108,7 +108,7 @@ Saving an answer, finishing a document, or publishing a schema each write tasks.
 | | B. Scheduled check | C. Task on each change |
 |---|---|---|
 | A path nobody hooked, such as an import | found on the next check | missed |
-| Delay | up to one interval per level of schemas | none |
+| Delay before work is queued | about one interval per level of schemas, more with a backlog | none, unless there is a backlog |
 | A schema or link changes | the next check uses the new state | waiting tasks must be found and rewritten |
 | Cost when idle | one query per schema each interval | none |
 
@@ -125,7 +125,8 @@ B, decided by the maintainer on 2026-12-27. It finds due work whatever caused it
 
 Consequences accepted:
 
-- A record can wait up to one interval for each level of schemas above it.
+- A record waits up to one interval at each level of schemas, and longer when more is due than one batch holds.
+- A strict limit on starts per minute needs a limiter in the worker. This decision does not add one.
 - Every interval costs one query per schema, even when nothing is due. This was not measured.
 - Checks can overlap, and running two schedulers repeats every tick. So the one-record constraint must exist before the check creates anything. Without claims, an LLM call could be paid for twice.
 - A step that outlives its claim can run twice. The agent's contract allows this.
