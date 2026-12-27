@@ -126,13 +126,9 @@ def _match_pdfs_to_dataframe(df: pl.DataFrame, pdf_folder: Path, console: Consol
             .explode("entry")
             .with_columns(pl.col("entry").str.strip_chars())
             .filter(pl.col("entry") != "")
-            .with_columns(parts=pl.col("entry").str.split(":"))
-            .with_columns(
-                path=pl.when(pl.col("parts").list.len() >= 2)
-                .then(pl.col("parts").list.get(1))
-                .otherwise(pl.col("parts").list.get(0))
-            )
-            .with_columns(file_name=pl.col("path").str.replace(r"^.*/", ""))
+            # Read the basename before the optional MIME type. A drive letter also contains a colon,
+            # and the exported paths may use different separators than the machine importing them.
+            .with_columns(file_name=pl.col("entry").str.extract(r"(?i)^(?:.*[:/\\])?([^:/\\]+\.pdf)(?::[^:]*)?$"))
         )
         via_tag = entries.join(pdf_files_by_name, on="file_name", how="inner", maintain_order="left").select(
             "_idx", "pdf"
