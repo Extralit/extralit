@@ -38,8 +38,8 @@ The decision rests on these rules. None of them is in the code yet.
 
 - **Entry schema.** A workspace that extracts data has one. It must include `reference` and `selected`. An entry record cannot be created without a reference; `selected` is answered afterwards.
 - **Selection.** `selected` is a yes/no question that a person answers. The time of the answer sets the order.
-- **Order.** Document jobs, then the entry record once the chunks exist, then child records. Work starts in selection order among references that are ready; a slow document does not hold up the rest.
-- **Links.** A table links parent and child datasets, with an optional condition. All parents must be satisfied.
+- **Order.** Document jobs, then the entry record once the chunks exist, then child records. FIFO means start order, not completion order: within a schema, extraction starts in selection order among references that are ready. A slow document does not hold up the rest.
+- **Links.** A table links parent and child datasets, with an optional condition. All parents must be satisfied. Links form an acyclic graph: creating or changing a link that would close a cycle is rejected.
 - **Conditions.** `selected` counts only when a person submitted it. Other conditions read the response, else the suggestion. A child is never deleted when its condition stops holding; it gets no new work.
 - **One record.** A database constraint enforces it. An upsert on an existing reference updates its record. Existing duplicates are reported, not merged.
 - **Failures.** A step is tried three times, then shown as failed.
@@ -72,14 +72,25 @@ The decision rests on these rules. None of them is in the code yet.
 
 ### B. A scheduled check works out what is due (chosen)
 
-- G1: + due work is worked out from the database, so a lost job is found again
+- G1: + due work is worked out from the database, so a lost job or a dead worker's step is found again
 - G2: + within one interval, about a minute
 - G3: + the condition is part of the query
 - G4: + the query's limit sets the batch, and batch per interval sets the pace
-- G5: + the query sorts by selection time
+- G5: 0 jobs are queued in selection order, but start order is not guaranteed in every case (below)
 - Reversible: yes, drop the outcomes table
 
-One scheduled job loops over the schemas, parents first. For each, it finds references whose conditions hold and that have no record, creates the records, and queues agent jobs with their ids. A small table stores attempts and outcomes, so a step that failed or found nothing is not repeated forever. `retrieval backfill` already works this way for chunks.
+One scheduled job loops over the schemas, parents first. For each, where the conditions hold, it does two things:
+
+1. Creates a record for each reference that has none.
+2. Queues agent jobs for records whose extraction has no finished outcome, whoever created the record.
+
+The second query does not depend on the first. If a record is created but its job is never queued, or is lost, the next check finds it.
+
+A small table stores claims, attempts and outcomes. A finished outcome is: written, found nothing, or failed after the third try. A worker claims a step before running it, and a job whose step is already claimed or finished stops. A claim expires, so a dead worker's step becomes due again.
+
+**Start order.** Jobs go on one queue in selection order, and RQ starts them in that order. This holds while each job carries one record and one check runs at a time. It is not guaranteed when a job carries several records and several workers run, when checks overlap, or for a retried step.
+
+The manual `retrieval backfill` command shows only the first part of this: it works out stale chunks from current state, then queues jobs. It is not scheduled and stores no outcomes.
 
 ### C. Each change adds a task to a table
 
@@ -87,7 +98,7 @@ One scheduled job loops over the schemas, parents first. For each, it finds refe
 - G2: + at once, in the same transaction as the change
 - G3: 0 every action that can make a condition true must add or release a task
 - G4: + the dispatcher releases tasks in batches
-- G5: + tasks are released by selection time
+- G5: 0 tasks are released by selection time, with the same limits as B
 - Reversible: partly, the hooks spread through the code
 
 Saving an answer, finishing a document, or publishing a schema each write tasks. A dispatcher queues the agent jobs.
@@ -116,7 +127,10 @@ Consequences accepted:
 
 - A record can wait up to one interval for each level of schemas above it.
 - Every interval costs one query per schema, even when nothing is due. This was not measured.
-- Checks can overlap, and running two schedulers repeats every tick. So the one-record constraint must exist before the check creates anything, and a worker must claim a step before running it, or an LLM call could be paid for twice.
+- Checks can overlap, and running two schedulers repeats every tick. So the one-record constraint must exist before the check creates anything. Without claims, an LLM call could be paid for twice.
+- A step that outlives its claim can run twice. The agent's contract allows this.
+- Start order is best effort in the cases listed under B.
+- Records that already exist when the check is turned on are due too, if their conditions hold.
 - The outcomes table must be kept in step with the work it describes.
 - Creating a record before extraction needs the rule against empty records relaxed, or a starting value. Which one is not decided here.
 
