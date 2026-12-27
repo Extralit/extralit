@@ -101,6 +101,11 @@ def run_migrations_online() -> None:
     for attempt in range(MAX_RETRIES):
         try:
             with connectable.connect() as connection:
+                if connection.dialect.name == "sqlite":
+                    # Batch mode drops the old table, which would cascade to its child rows. No effect inside a transaction.
+                    connection.exec_driver_sql("PRAGMA foreign_keys = OFF")
+                    connection.commit()
+
                 context.configure(connection=connection, target_metadata=target_metadata)
 
                 with context.begin_transaction():

@@ -9,6 +9,26 @@ This guide covers the update process for Extralit across different deployment op
 - Check the Extralit release notes for any specific update instructions or breaking changes.
 - After updating, verify that all services are functioning correctly and that data is accessible.
 
+### SQLite Databases
+
+SQLite is the default database. Stop the server and copy the database file before you upgrade:
+
+```bash
+cp ~/.extralit/extralit.db ~/.extralit/extralit.db.bak
+```
+
+If you set `EXTRALIT_HOME_PATH` or `EXTRALIT_DATABASE_URL`, copy the file from that location instead.
+
+!!! warning "Upgrading to v0.8.1 or earlier can delete dataset contents on SQLite"
+    These upgrades keep the datasets but delete their records, fields, questions, responses, suggestions, vectors and metadata properties, without an error:
+
+    - from v0.6.1 or earlier to v0.7.0 - v0.8.1
+    - from v0.2.x to v0.3.0 - v0.6.1
+
+    Upgrading from v0.7.0 to v0.7.1 - v0.8.1 keeps those rows but clears each dataset's current schema version.
+
+    Upgrade directly to a version later than v0.8.1 instead. It cannot restore data that is already deleted; restore that from a backup. PostgreSQL is not affected.
+
 ### Quickstart Deployment Update
 
 1. Pull the latest Extralit image:
