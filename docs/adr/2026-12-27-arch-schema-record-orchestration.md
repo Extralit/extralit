@@ -36,7 +36,7 @@ In the context of an agent that fills in records from papers, facing no process 
 
 The decision rests on these rules. None of them is in the code yet.
 
-- **Entry schema.** A workspace that extracts data has one. It requires `reference` and `selected`. This changes the [data model](2026-07-26-data-extraction-data-model.md) rule that columns are never required; the rest of that record stands.
+- **Entry schema.** A workspace that extracts data has one. It must include `reference` and `selected`. An entry record cannot be created without a reference; `selected` is answered afterwards.
 - **Selection.** `selected` is a yes/no question that a person answers. The time of the answer sets the order.
 - **Order.** Document jobs, then the entry record once the chunks exist, then child records. Work starts in selection order among references that are ready; a slow document does not hold up the rest.
 - **Links.** A table links parent and child datasets, with an optional condition. All parents must be satisfied.
