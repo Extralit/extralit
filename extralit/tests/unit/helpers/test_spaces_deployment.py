@@ -1,7 +1,7 @@
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, create_autospec, patch
 
 import pytest
-from huggingface_hub import SpaceStage
+from huggingface_hub import HfApi, SpaceStage
 
 from extralit.client import Extralit
 
@@ -16,7 +16,7 @@ class TestSpacesDeploymentMixin:
     @patch("extralit.client.Extralit.__init__", return_value=None)
     def test_deploy_on_spaces(self, mock_argilla_init, mock_get_token, mock_hf_api, extralit_client_class):
         mock_get_token.return_value = "fake_token"
-        mock_api = Mock()
+        mock_api = create_autospec(HfApi, instance=True)
         mock_hf_api.return_value = mock_api
         mock_api.whoami.return_value = {"name": "test_user"}
         mock_api.repo_exists.return_value = False
@@ -25,7 +25,7 @@ class TestSpacesDeploymentMixin:
         result = extralit_client_class.deploy_on_spaces(api_key="12345678")
 
         assert isinstance(result, Extralit)
-        mock_api.duplicate_space.assert_called_once()
+        mock_api.duplicate_repo.assert_called_once()
         mock_api.create_repo.assert_called_once()
         mock_argilla_init.assert_called_once()
 

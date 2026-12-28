@@ -57,8 +57,8 @@ Extralit is a free, open-source, self-hosted tool. This means you need to deploy
     authenticated_client = ex.Extralit.deploy_on_spaces(api_key="<api_key>")
     ```
 
-    !!! warning "Persistent storage `SMALL`"
-        Not setting persistent storage to `SMALL` means that **you will loose your data when the Space restarts**. Spaces get restarted due to maintenance, inactivity, and every time you change your Spaces settings. If you want to **use the Space just for testing** you can use `FREE` temporarily.
+    !!! warning "Persistent storage"
+        Without persistent storage **you will lose your data when the Space restarts**. Spaces get restarted due to maintenance, inactivity, and every time you change your Spaces settings. To keep your data, pass `space_volumes` with a [Hugging Face volume](https://huggingface.co/docs/huggingface_hub/guides/manage-spaces) mounted at `/data`.
 
 !!! tip "Extralit API Key"
     Your Extralit API key can be found in the `My Settings` page of your Extralit Space. Take a look at the [sign in to the UI section](#sign-in-into-the-extralit-ui) to learn how to retrieve it.
