@@ -1,3 +1,4 @@
+from pathlib import Path
 from types import SimpleNamespace
 
 from rich.console import Console
@@ -31,7 +32,7 @@ def test_parse_match_and_payload(tmp_path):
 
     matched = _match_pdfs_to_dataframe(df, pdfs, console)
     files = dict(zip(matched["reference"], matched["files"], strict=True))
-    assert files["smith2020"].endswith("sub/smith2020_main.pdf")
+    assert Path(files["smith2020"]) == pdfs / "sub" / "smith2020_main.pdf"
     assert files["jones2021"].endswith("jones2021_paper.pdf")
     assert files["lee2019"] == ""
 
@@ -53,3 +54,26 @@ def test_empty_bib_gives_empty_payload(tmp_path):
     console = Console(quiet=True)
     df = _match_pdfs_to_dataframe(_parse_bibtex_to_dataframe(tmp_path / "refs.bib", console), tmp_path, console)
     assert _build_documents_payload(df, SimpleNamespace(id="ws"), None) == {}
+
+
+def test_match_explicit_files_across_platforms(tmp_path):
+    bib = tmp_path / "refs.bib"
+    bib.write_text(
+        r"""
+@article{key1, file={papers/one.pdf}}
+@article{key4, file={Description:papers/one.pdf:application/octet-stream}}
+@article{key2, file={C:\papers\two.pdf}}
+@article{key3, file={Full Text:C:\papers\three.pdf:application/pdf;Supplement:C:/papers/four.pdf:PDF}}
+"""
+    )
+    for name in ("one.pdf", "two.pdf", "three.pdf", "four.pdf", "key2_unrelated.pdf"):
+        (tmp_path / name).touch()
+    console = Console(quiet=True)
+
+    matched = _match_pdfs_to_dataframe(_parse_bibtex_to_dataframe(bib, console), tmp_path, console)
+
+    files = dict(zip(matched["reference"], matched["files"], strict=True))
+    assert files["key1"] == str(tmp_path / "one.pdf")
+    assert files["key4"] == str(tmp_path / "one.pdf")
+    assert files["key2"] == str(tmp_path / "two.pdf")
+    assert files["key3"] == f"{tmp_path / 'three.pdf'}; {tmp_path / 'four.pdf'}"
