@@ -1,9 +1,10 @@
-from unittest.mock import patch
+from unittest.mock import create_autospec, patch
 
 import pytest
 from typer.testing import CliRunner
 
 from extralit.cli.app import app
+from extralit.datasets import Dataset
 
 
 @pytest.fixture
@@ -99,19 +100,19 @@ def test_datasets_delete(mock_delete_dataset, runner):
     mock_delete_dataset.assert_called_once()
 
 
-@patch("extralit.cli.datasets.__main__.push_to_huggingface")
-@pytest.mark.skip(reason="Test temporarily disabled")
-def test_datasets_push_to_hf(mock_push_to_hf, runner):
+@patch("extralit.cli.datasets.__main__.init_callback")
+def test_datasets_push_to_hf(mock_init_callback, runner):
     """Test the 'push-to-huggingface' command functionality."""
-    # Mock the push_to_huggingface function
-    mock_push_to_hf.return_value = {"dataset": "test-dataset", "hf_repo": "username/test-dataset", "status": "success"}
+    client = mock_init_callback.return_value
+    dataset = create_autospec(Dataset, instance=True)
+    dataset.name = "test-dataset"
+    client.datasets.return_value = dataset
 
     result = runner.invoke(
         app,
         [
             "datasets",
             "push-to-huggingface",
-            "--name",
             "test-dataset",
             "--workspace",
             "research",
@@ -122,6 +123,6 @@ def test_datasets_push_to_hf(mock_push_to_hf, runner):
     )
 
     assert result.exit_code == 0
-    assert "Dataset pushed to HuggingFace" in result.stdout
     assert "username/test-dataset" in result.stdout
-    mock_push_to_hf.assert_called_once()
+    client.datasets.assert_called_once_with(name="test-dataset", workspace="research")
+    dataset.to_hub.assert_called_once_with(repo_id="username/test-dataset", private=True, token=None)
