@@ -14,6 +14,7 @@ from extralit_server.api.schemas.v1.document.layout import DocumentLayoutOut
 from extralit_server.api.schemas.v1.documents import DocumentCreate, DocumentDelete, DocumentListItem, DocumentUpdate
 from extralit_server.api.schemas.v1.imports import DocumentsBulkCreate, DocumentsBulkResponse
 from extralit_server.contexts import files, imports
+from extralit_server.contexts.document.metadata import replace_user_metadata
 from extralit_server.contexts.ocr import storage as layout_storage
 from extralit_server.contexts.ocr.projection import project_layout
 from extralit_server.database import get_async_db
@@ -180,7 +181,7 @@ async def update_document(
     db: AsyncSession = Depends(get_async_db),
     current_user: User = Security(auth.get_current_user),
 ):
-    query = await db.execute(select(Document).where(Document.id == id))
+    query = await db.execute(select(Document).where(Document.id == id).with_for_update())
     result = query.fetchone()
 
     if result is None or len(result) == 0:
@@ -193,6 +194,8 @@ async def update_document(
     await authorize(current_user, DocumentPolicy.update(document.workspace_id))
 
     update_data = document_update.model_dump(exclude_unset=True)
+    if "metadata" in update_data:
+        update_data["metadata_"] = replace_user_metadata(document.metadata_, update_data.pop("metadata"))
     for field, value in update_data.items():
         if hasattr(document, field):
             setattr(document, field, value)

@@ -50,6 +50,16 @@ class TestUpdateProcessingMetadata:
         assert metadata.layout_metadata is not None
         assert metadata.workflow_status == "completed"
 
+    async def test_keeps_the_keys_a_user_added(self, db: AsyncSession):
+        workspace = await WorkspaceFactory.create()
+        document = await DocumentFactory.create(workspace=workspace, metadata_={"source": "bib_import"})
+
+        await update_processing_metadata(db, document.id, lambda m: setattr(m, "workflow_status", "completed"))
+
+        await db.refresh(document)
+        assert document.metadata_["source"] == "bib_import"
+        assert document.metadata_["workflow_status"] == "completed"
+
     async def test_returns_none_when_the_document_is_gone(self, db: AsyncSession):
         from uuid import uuid4
 

@@ -5,6 +5,7 @@ from uuid import UUID, uuid4
 
 import pytest
 
+from extralit._api._documents import DocumentsAPI
 from extralit._api._workspaces import WorkspacesAPI
 from extralit._models._document import DocumentModel
 from extralit.documents import Document
@@ -151,6 +152,15 @@ class TestDocumentResourceCRUD:
 
         # Verify result
         assert result is doc
+
+    def test_document_update_sends_metadata(self, sample_document_model):
+        http_client = MagicMock()
+        http_client.patch.return_value.json.return_value = sample_document_model.model_dump()
+        sample_document_model.metadata = {"collection": "new"}
+
+        DocumentsAPI(http_client=http_client).update(sample_document_model)
+
+        assert http_client.patch.call_args.kwargs["json"]["metadata"] == {"collection": "new"}
 
     def test_document_delete(self, mock_client, sample_document_id, sample_workspace_id):
         """Test Document.delete() method."""

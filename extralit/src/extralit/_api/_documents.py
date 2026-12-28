@@ -162,6 +162,7 @@ class DocumentsAPI(ResourceAPI):
             "pmid": model.pmid,
             "doi": model.doi,
             "file_name": model.file_name,
+            "metadata": model.metadata,
         }
         # Remove None values
         update_data = {k: v for k, v in update_data.items() if v is not None}
