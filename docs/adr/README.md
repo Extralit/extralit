@@ -17,6 +17,7 @@ These rules apply to humans and agents alike. Agents also follow [For agents](#f
 | [2026-11-08-data-document-retrieval](2026-11-08-data-document-retrieval.md) | Derive search chunks from a stored `DoclingDocument`, in Lance, searched through DuckDB | accepted |
 | [2026-12-22-arch-pdf-parser-strategy](2026-12-22-arch-pdf-parser-strategy.md) | Keep PDF parsers swappable, and judge each by the same checks | accepted |
 | [2026-12-22-data-external-corpus-integration](2026-12-22-data-external-corpus-integration.md) | How an instance searches an external Lance corpus next to its own tables | proposed |
+| [2026-12-28-arch-extraction-agent](2026-12-28-arch-extraction-agent.md) | How the extraction agent fills in a record from a paper, with citations | proposed |
 
 Records dated before 2026-12 were written in 2026-12 from older design docs and merged PRs. They describe what the code did then, and say so where a reason was not recorded.
 
