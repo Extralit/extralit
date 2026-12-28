@@ -129,9 +129,7 @@ def push_to_huggingface(
         )
 
         with Live(spinner, refresh_per_second=20):
-            client.push_dataset_to_huggingface(
-                name=dataset.name, repo_id=repo_id, private=private, token=token, workspace=dataset.workspace
-            )
+            dataset.to_hub(repo_id=repo_id, private=private, token=token)
 
         panel = get_themed_panel(
             f"Dataset successfully pushed to the HuggingFace Hub at https://huggingface.co/{repo_id}",
