@@ -4,7 +4,9 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from tests.factories import WorkspaceFactory
+from extralit_server.enums import DatasetStatus
+from extralit_server.search_engine import SearchEngine
+from tests.factories import DatasetFactory, WorkspaceFactory
 
 
 @pytest.mark.asyncio
@@ -54,6 +56,37 @@ class TestWorkspaceDoctor:
             storage_check = next(c for c in data["checks"] if c["check_name"] == "storage")
             assert storage_check["status"] == "error"
             assert storage_check["fixed"] is False
+
+    @pytest.mark.parametrize(
+        ("dataset_status", "index_exists", "expected_status"),
+        [
+            (DatasetStatus.ready, True, "ok"),
+            (DatasetStatus.ready, False, "warning"),
+            (DatasetStatus.draft, False, "ok"),
+        ],
+    )
+    async def test_workspace_doctor_dataset_indexes(
+        self,
+        async_client: AsyncClient,
+        mock_search_engine: SearchEngine,
+        owner_auth_header: dict,
+        dataset_status: DatasetStatus,
+        index_exists: bool,
+        expected_status: str,
+    ):
+        dataset = await DatasetFactory.create(status=dataset_status)
+        mock_search_engine.index_exists.return_value = index_exists
+
+        with (
+            patch("extralit_server.contexts.files.ObjectStorage.healthy", AsyncMock(return_value=True)),
+            patch("extralit_server.jobs.queues.DEFAULT_QUEUE"),
+        ):
+            response = await async_client.post(self.url(str(dataset.workspace_id)), headers=owner_auth_header)
+
+        assert response.status_code == 200
+        index_check = next(c for c in response.json()["checks"] if c["check_name"] == "elasticsearch_indexes")
+        assert index_check["status"] == expected_status
+        assert (dataset.name in index_check["message"]) is (expected_status == "warning")
 
     async def test_workspace_doctor_without_authentication(self, db: AsyncSession, async_client: AsyncClient):
         workspace = await WorkspaceFactory.create()

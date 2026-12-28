@@ -54,6 +54,7 @@ These are the section headers that we use:
 - `GET /jobs/?document_id=` and `?reference=` no longer return 500 once a workflow's RQ group has expired: a job's `status` may now also be `expired` or `error`. ([#404](https://github.com/Extralit/extralit/issues/404))
 - Raised the `asyncpg` floor to 0.31, so statements are unnamed with the cache off and can't collide on transaction-mode poolers such as Supabase port 6543.
 - `extralit_server worker` now listens on `high` before `default` by default. RQ takes jobs from queues in the order listed, so webhook jobs on `high` were waiting behind document processing.
+- `POST /workspaces/{workspace_id}/doctor` now checks the search indexes of published datasets. Before, any workspace with a dataset got the warning "Could not check Elasticsearch indexes".
 - Username authentication is now case-insensitive, allowing users to login with any case variation of their username.
 - Improved database connection pool configuration to prevent connection timeout issues after periods of inactivity.
 - Added `wait` parameter to the POST /workflows/start endpoint to waiting for the workflow to complete and return the final status.
