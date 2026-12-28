@@ -9,7 +9,7 @@ from huggingface_hub.hf_api import RepoUrl
 from extralit._helpers._log import LoggingMixin
 
 if TYPE_CHECKING:
-    from huggingface_hub.hf_api import RepoUrl, SpaceHardware, SpaceStorage
+    from huggingface_hub import SpaceHardware, Volume
 
     from extralit.client import Extralit
 
@@ -25,7 +25,7 @@ class SpacesDeploymentMixin(LoggingMixin):
         repo_name: Optional[str] = "extralit",
         org_name: Optional[str] = None,
         hf_token: Optional[str] = None,
-        space_storage: Optional[Union[str, "SpaceStorage", Literal["small", "medium", "large"]]] = None,
+        space_volumes: Optional[list["Volume"]] = None,
         space_hardware: Optional[Union[str, "SpaceHardware", Literal["cpu-basic", "cpu-upgrade"]]] = "cpu-basic",
         private: Optional[Union[bool, None]] = False,
     ) -> "Extralit":
@@ -37,7 +37,7 @@ class SpacesDeploymentMixin(LoggingMixin):
             repo_name (Optional[str]): The ID of the repository where Extralit will be deployed. Defaults to "extralit".
             org_name (Optional[str]): The name of the organization where Extralit will be deployed. Defaults to None.
             hf_token (Optional[Union[str, None]]): The Hugging Face authentication token. Defaults to None.
-            space_storage (Optional[Union[str, SpaceStorage]]): The persistent storage size for the space. Defaults to None without persistent storage.
+            space_volumes (Optional[list[Volume]]): The Hugging Face volumes to mount in the space. Extralit keeps its data in `/data`. Defaults to None without persistent storage.
             space_hardware (Optional[Union[str, SpaceHardware]]): The hardware configuration for the space. Defaults to "cpu-basic" with downtime after 48 hours of inactivity.
             private (Optional[Union[bool, None]]): Whether the space should be private. Defaults to False.
 
@@ -80,17 +80,18 @@ class SpacesDeploymentMixin(LoggingMixin):
                 stacklevel=2,
             )
         else:
-            if space_storage is None:
+            if space_volumes is None:
                 cls._space_storage_warning()
 
-            hf_api.duplicate_space(
+            hf_api.duplicate_repo(
                 from_id=_EXTRALIT_SPACE_TEMPLATE_REPO,
                 to_id=repo_id,
+                repo_type="space",
                 private=private,
                 exist_ok=True,
-                hardware=space_hardware,
-                storage=space_storage,
-                secrets=secrets,
+                space_hardware=space_hardware,
+                space_secrets=secrets,
+                space_volumes=space_volumes,
             )
 
         repo_url: RepoUrl = hf_api.create_repo(repo_id=repo_id, repo_type="space", exist_ok=True, space_sdk="docker")
