@@ -18,6 +18,15 @@ from extralit_server.api.schemas.v1.document.metadata import DocumentProcessingM
 from extralit_server.models.database import Document
 
 
+def replace_user_metadata(stored: Optional[dict], user_metadata: Optional[dict]) -> dict:
+    """Replace the user's keys in `stored`. The pipeline's keys are kept, and ignored in `user_metadata`."""
+    pipeline_keys = DocumentProcessingMetadata.model_fields
+    return {
+        **{key: value for key, value in (user_metadata or {}).items() if key not in pipeline_keys},
+        **{key: value for key, value in (stored or {}).items() if key in pipeline_keys},
+    }
+
+
 async def update_processing_metadata(
     db: AsyncSession,
     document_id: UUID,

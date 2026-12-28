@@ -470,6 +470,27 @@ class TestDocumentWorkspaceAccess:
         assert response.status_code == 200
         assert response.json()["reference"] == "changed"
 
+    async def test_update_document_metadata_keeps_the_pipeline_keys(
+        self, async_client: AsyncClient, db: AsyncSession, owner_auth_header: dict
+    ):
+        layout = {"layout_url": "documents/x/1.docling.json"}
+        workspace = await WorkspaceFactory.create()
+        document = await DocumentFactory.create(
+            workspace=workspace, metadata_={"source": "old", "layout_metadata": layout}
+        )
+
+        response = await async_client.patch(
+            f"/api/v1/documents/{document.id}",
+            json={"metadata": {"collection": "new", "layout_metadata": None}},
+            headers=owner_auth_header,
+        )
+
+        assert response.status_code == 200
+        expected = {"collection": "new", "layout_metadata": layout}
+        assert response.json()["metadata"] == expected
+        await db.refresh(document)
+        assert document.metadata_ == expected
+
     async def test_add_document_outside_the_workspace_is_denied(self, async_client: AsyncClient):
         workspace = await WorkspaceFactory.create()
         outsider = await AnnotatorFactory.create()

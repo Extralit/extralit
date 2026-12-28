@@ -20,6 +20,7 @@ These are the section headers that we use:
 - Added dynamic mimetypes support for document uploads based on file extension or UploadFile types.
 
 ### Fixed
+- Fixed `Document.update()`, which did not send changes to `metadata`.
 - Fixed single document uploads via CLI (`extralit documents add`) to start PDF workflow.
 - Fixed `extralit workspaces add-user`, which always failed with an `ImportError`. Its `--role` option is removed: a role belongs to the user, not to a workspace.
 - Fixed exporting records with two or more image fields to a Hugging Face dataset: only the last field was cast to `Image`, and a missing file in it left every field as a string.

@@ -2,7 +2,7 @@
 
 from typing import Any, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class OCRQualityMetadata(BaseModel):
@@ -107,6 +107,9 @@ class LayoutMetadata(BaseModel):
 
 class DocumentProcessingMetadata(BaseModel):
     """Complete document processing metadata stored in documents.metadata_."""
+
+    # Users store their own keys in the same column.
+    model_config = ConfigDict(extra="allow")
 
     workflow_id: Optional[str] = Field(None, description="Workflow ID for tracking")
     analysis_metadata: Optional[AnalysisMetadata] = Field(None, description="Analysis results")
