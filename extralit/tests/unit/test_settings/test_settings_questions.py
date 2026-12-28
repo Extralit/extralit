@@ -22,6 +22,11 @@ class TestQuestions:
         assert question.name == "rating_question"
         assert question.values == [1, 2, 3]
 
+    def test_rating_question_values_setter(self):
+        question = ex.RatingQuestion(name="rating_question", values=[1, 2, 3])
+        question.values = [1, 2, 3, 4, 5]
+        assert question.values == [1, 2, 3, 4, 5]
+
     def test_text_question_init(self):
         question = ex.TextQuestion(name="text_question", use_markdown=True)
         assert question.name == "text_question"

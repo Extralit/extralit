@@ -326,7 +326,7 @@ class RatingQuestion(QuestionBase):
 
     @values.setter
     def values(self, values: list[int]) -> None:
-        self._model.values = self._render_values_as_options(values)
+        self._model.settings.options = self._render_values_as_options(values)
 
     @classmethod
     def from_model(cls, model: QuestionModel) -> "Self":
