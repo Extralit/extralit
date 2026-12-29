@@ -62,9 +62,9 @@ In the context of records that wait for values from a paper, facing no job that 
 ### B. One search and one model call per question
 
 - G1 (must): + the call sees only the search results, so citations can be checked against them
-- G2 (must): + suggestions are replaced, and errors are caught per question
+- G2 (must): + a question that has a suggestion is skipped, and errors are caught per question
 - G3: − there is no second search
-- G4: 0 one call per question, plus retries for invalid answers, so the total grows with the number of questions
+- G4: 0 one call per question, plus a fixed number of retries for an invalid answer, so the total grows with the number of questions
 - G5: + through the interface
 - G6: + each question is separate
 - Reversible: yes
@@ -74,7 +74,7 @@ The question's title and description become the search query. This is the simple
 ### C. One agent run per record (leaning)
 
 - G1 (must): + the code keeps the chunks returned in the run and rejects a citation to any other
-- G2 (must): + suggestions are replaced, and a run that stops early is `failed`
+- G2 (must): + a question that has a suggestion is skipped, and a run that stops early is `failed`
 - G3: + the model can search again with other words, or look only at tables
 - G4: + one limit covers the whole record
 - G5: + through the interface
@@ -102,15 +102,16 @@ Dropped before scoring: putting the whole paper in the prompt. Every record of a
 
 ## Proposed design
 
-This holds for B, C and D, apart from the limit on model calls, which B does not need.
+This holds for B, C and D, apart from the limit on model calls per record. B limits the retries per question instead.
 
-**Citations.** Add a nullable text column, `comment`, to suggestions: in the model, the migration, the API and the SDK. It must also be one of the columns an upsert updates, or replacing a suggestion would keep the old citation. The agent writes markdown links into it:
+**Citations.** Add a nullable text column, `comment`, to suggestions: in the model, the migration, the API and the SDK. It must also be one of the columns an upsert updates, or replacing a suggestion through the API would keep the old citation. The agent writes markdown links into it:
 
 ```markdown
 [p. 4](#document=<document_id>&page=4&chunk=<chunk_id>)
 ```
 
 - The code builds the link from the search result. The model only picks chunks.
+- A chunk has no page number when the parser gave no position for it. The agent's search leaves these chunks out, because a citation to them could not name a page.
 - The link names the document because a reference can have several.
 - Chunk ids can change when a paper is parsed again. The document and page still lead a reader to the source.
 - A table is one suggestion, so its citations cover the whole table. Labels per row can be added to the text later without a migration.
@@ -120,12 +121,17 @@ This holds for B, C and D, apart from the limit on model calls, which B does not
 | Status | When |
 |---|---|
 | `written` | the run finished, and this or an earlier try wrote at least one suggestion |
-| `nothing_found` | the run finished, and no try wrote any |
-| `failed` | the record has no reference or no chunks, the provider failed, or the run reached its limit |
+| `nothing_found` | the run finished and looked for at least one value, and no try wrote any |
+| `skipped` | no question was left for the agent, and no try wrote any |
+| `failed` | the record has no reference or no chunks with a page number, the provider failed, or the run reached its limit |
+
+#440 has no `skipped`. It would count as finished there, so the record is not queued again. Without it, a record whose questions all have imported suggestions would be reported as `nothing_found`, although nobody searched the paper.
 
 The result also has the record id, the ids of the suggestions written, and the reason for a failure. A `failed` record keeps the suggestions already written. A retry asks only the questions that still have none, so its limit goes to what is left, and the record is `written` if any try wrote a suggestion. The job sets no RQ retries of its own, because the scheduler counts the tries.
 
 **Which questions it answers.** All except `selected`, spans, questions a person has already answered in a submitted response, and questions that already have a suggestion. The last rule lets a retry continue where the failed run stopped. It also protects imported suggestions, because #440 also queues records that existed before the check was turned on.
+
+Checking this at the start is not enough, because another source can add a suggestion during the run. So the agent writes with one statement that inserts a suggestion only if the question has none. The unique constraint on record and question makes this safe. Today's upsert would replace the other suggestion.
 
 **Model and queue.** One new setting holds a pydantic-ai model string, like the embedding model's. It is empty by default, which leaves the agent off. A second setting limits model calls per record, using pydantic-ai's [`request_limit`][limits]. Its default is TBD, from the comparison described under Decision. The jobs use their own queue, so the number of workers on it limits calls to the provider, as with embedding.
 
@@ -144,6 +150,7 @@ Consequences to accept if C is chosen:
 - A deployment needs a worker on the new queue, or nothing is extracted.
 - Providers other than OpenAI-compatible ones need another pydantic-ai extra installed.
 - A suggestion is never refreshed, for example after its paper is parsed again, unless it is deleted first.
+- A value that appears only in chunks without a page number is not found.
 - The citation links do nothing until the UI handles them. Today the document view takes its document and page from the record's metadata.
 - The claim in #440 must last longer than the job's timeout. Otherwise a slow record runs twice and is paid for twice.
 
@@ -153,6 +160,7 @@ Consequences to accept if C is chosen:
 2. Is one list of citations per table enough for the first version?
 3. No endpoint returns a chunk by its id, so even with UI support a link can open the right page but not highlight the exact box. Should the link also carry the layout item, or should we add that endpoint?
 4. Should the agent be able to replace existing suggestions, its own or from other sources, instead of leaving them?
+5. Can #440 accept `skipped` as a fourth outcome?
 
 ## References
 
