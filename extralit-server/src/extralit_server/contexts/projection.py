@@ -131,6 +131,57 @@ table_arrays AS (
     SELECT reference, record_id, question_id, schema_name, question_name, source, agent, score,
            CASE WHEN json_type(value) = 'ARRAY'
                 THEN value
+                WHEN json_type(value) = 'OBJECT'
+                     AND json_type(json_extract(value, '$.data')) = 'ARRAY'
+                     AND json_type(json_extract(value, '$.schema')) = 'OBJECT'
+                     AND json_type(json_extract(value, '$.schema.primaryKey')) = 'ARRAY'
+                     AND json_type(json_extract(value, '$.schema.fields')) = 'ARRAY'
+                     AND (
+                         json_extract(value, '$.reference') IS NULL
+                         OR json_type(json_extract(value, '$.reference')) IN ('VARCHAR', 'NULL')
+                     )
+                     AND (
+                         json_extract(value, '$.validation') IS NULL
+                         OR json_type(json_extract(value, '$.validation')) IN ('OBJECT', 'NULL')
+                     )
+                     AND NOT EXISTS (
+                         SELECT 1
+                         FROM (SELECT unnest(json_extract(value, '$.data[*]')) AS elem) d
+                         WHERE json_type(d.elem) <> 'OBJECT'
+                     )
+                     AND NOT EXISTS (
+                         SELECT 1
+                         FROM (SELECT unnest(json_keys(value)) AS top_key) tk
+                         JOIN question_columns qc
+                           ON qc.question_id = resolved.question_id
+                          AND qc.sub_column = tk.top_key
+                         WHERE tk.top_key NOT IN ('data', 'schema', 'reference', 'validation')
+                     )
+                     AND (
+                         NOT EXISTS (
+                             SELECT 1
+                             FROM question_columns qc
+                             WHERE qc.question_id = resolved.question_id
+                               AND qc.sub_column IN ('data', 'schema', 'reference', 'validation')
+                         )
+                         OR json_array_length(json_extract(value, '$.data')) = 0
+                         OR EXISTS (
+                             SELECT 1
+                             FROM (SELECT unnest(json_extract(value, '$.data[*]')) AS elem) d
+                             JOIN question_columns qc
+                               ON qc.question_id = resolved.question_id
+                              AND list_contains(json_keys(d.elem), qc.sub_column)
+                         )
+                         OR EXISTS (
+                             SELECT 1
+                             FROM (SELECT unnest(json_extract(value, '$.schema.fields[*]')) AS field) f
+                             JOIN question_columns qc
+                               ON qc.question_id = resolved.question_id
+                              AND json_type(f.field) = 'OBJECT'
+                              AND json_extract_string(f.field, '$.name') = qc.sub_column
+                         )
+                     )
+                THEN json_extract(value, '$.data')
                 ELSE CAST('[' || CAST(value AS VARCHAR) || ']' AS JSON)
            END AS arr
     FROM resolved
