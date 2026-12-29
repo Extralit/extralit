@@ -448,3 +448,108 @@ async def test_datasets_are_ordered_by_name(db):
         await QuestionFactory.create(dataset=dataset, name="q", settings={"type": "text", "columns": ["c"]})
     projection = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=10)
     assert [c.dataset_name for c in projection.columns] == ["alpha", "zeta"]
+
+
+async def test_table_data_envelope_single_row_projects_cells(db):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    await _add_question(dataset, "results", qtype=QuestionType.table, columns=["value", "unit"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    user = await UserFactory.create()
+    await ResponseFactory.create(
+        record=rec,
+        user=user,
+        status=ResponseStatus.submitted,
+        values={
+            "results": {
+                "value": {
+                    "data": [{"value": "12%", "unit": "pct"}],
+                    "schema": {"primaryKey": [], "fields": []},
+                }
+            }
+        },
+    )
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 1
+    assert view.rows[0].row_index == 0
+    assert view.rows[0].cells["Outcomes.results.value"].value == "12%"
+    assert view.rows[0].cells["Outcomes.results.unit"].value == "pct"
+
+
+async def test_table_data_envelope_multi_row_fans_out(db):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    await _add_question(dataset, "results", qtype=QuestionType.table, columns=["value", "unit"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    user = await UserFactory.create()
+    await ResponseFactory.create(
+        record=rec,
+        user=user,
+        status=ResponseStatus.submitted,
+        values={
+            "results": {
+                "value": {
+                    "data": [
+                        {"value": "12%", "unit": "pct"},
+                        {"value": "8%", "unit": "pct"},
+                    ],
+                    "schema": {"primaryKey": [], "fields": []},
+                }
+            }
+        },
+    )
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 2
+    assert [r.row_index for r in view.rows] == [0, 1]
+    assert [r.cells["Outcomes.results.value"].value for r in view.rows] == ["12%", "8%"]
+    assert [r.cells["Outcomes.results.unit"].value for r in view.rows] == ["pct", "pct"]
+
+
+async def test_table_data_envelope_empty_data_produces_empty_cells(db):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    await _add_question(dataset, "results", qtype=QuestionType.table, columns=["value", "unit"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    user = await UserFactory.create()
+    await ResponseFactory.create(
+        record=rec,
+        user=user,
+        status=ResponseStatus.submitted,
+        values={
+            "results": {
+                "value": {
+                    "data": [],
+                    "schema": {"primaryKey": [], "fields": []},
+                }
+            }
+        },
+    )
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 1
+    assert view.rows[0].row_index == 0
+    assert view.rows[0].cells == {}
+
+
+async def test_single_row_dict_with_data_column_without_schema_is_not_unwrapped(db):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    await _add_question(dataset, "results", qtype=QuestionType.table, columns=["data"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    user = await UserFactory.create()
+    await ResponseFactory.create(
+        record=rec,
+        user=user,
+        status=ResponseStatus.submitted,
+        values={"results": {"value": {"data": ["raw-item"]}}},
+    )
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 1
+    assert view.rows[0].cells["Outcomes.results.data"].value == ["raw-item"]

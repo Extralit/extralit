@@ -46,6 +46,7 @@ These are the section headers that we use:
 
 ### Fixed
 
+- Workspace projection (`build_workspace_view`) now unwraps `TableQuestion` responses stored in the `{data, schema}` `TableData` envelope instead of dropping their cells. Ordinary single-row `dict` and `list[dict]` payloads are unchanged.
 - Database migrations on SQLite no longer delete the records, fields, questions, responses and other rows that belong to a dataset, or clear the current schema version of a dataset. PostgreSQL was not affected. This does not restore rows that an earlier upgrade already deleted: restore those from a backup. Back up the SQLite file before you upgrade.
 - Rating, label, multi-label and ranking questions now keep `settings.columns` on create, update and read, with the same checks as text questions. Before, the binding was dropped without an error. ([#438](https://github.com/Extralit/extralit/pull/438))
 - Publishing two schema versions of a dataset at the same time on SQLite no longer overwrites the stored schema of the first one. The second request fails instead. ([#437](https://github.com/Extralit/extralit/pull/437))

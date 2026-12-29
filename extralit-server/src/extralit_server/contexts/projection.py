@@ -131,6 +131,10 @@ table_arrays AS (
     SELECT reference, record_id, question_id, schema_name, question_name, source, agent, score,
            CASE WHEN json_type(value) = 'ARRAY'
                 THEN value
+                WHEN json_type(value) = 'OBJECT'
+                     AND json_type(json_extract(value, '$.data')) = 'ARRAY'
+                     AND json_type(json_extract(value, '$.schema')) = 'OBJECT'
+                THEN json_extract(value, '$.data')
                 ELSE CAST('[' || CAST(value AS VARCHAR) || ']' AS JSON)
            END AS arr
     FROM resolved
