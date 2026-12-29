@@ -127,7 +127,9 @@ This holds for B, C and D, apart from the limit on model calls per record. B lim
 
 #440 has no `skipped`. It would count as finished there, so the record is not queued again. Without it, a record whose questions all have imported suggestions would be reported as `nothing_found`, although nobody searched the paper.
 
-The result also has the record id, the ids of the suggestions written, and the reason for a failure. A `failed` record keeps the suggestions already written. A retry asks only the questions that still have none, so its limit goes to what is left, and the record is `written` if any try wrote a suggestion. The job sets no RQ retries of its own, because the scheduler counts the tries.
+The job first checks whether any question is left. A record with none is `written` or `skipped`, even if it also has no reference, because a retry would have nothing to do.
+
+The result also has the record id, the ids of the suggestions written, and the reason for a failure. A `failed` record keeps the suggestions already written. A retry asks only the questions that still have none, so its limit goes to what is left, and the record is `written` if any try wrote a suggestion. The job knows this from the suggestions themselves: the agent saves each one under its own fixed agent name, which imports must not use. This also works after a job was interrupted. The job sets no RQ retries of its own, because the scheduler counts the tries.
 
 **Which questions it answers.** All except `selected`, spans, questions a person has already answered in a submitted response, and questions that already have a suggestion. The last rule lets a retry continue where the failed run stopped. It also protects imported suggestions, because #440 also queues records that existed before the check was turned on.
 
@@ -137,13 +139,7 @@ Checking this at the start is not enough, because another source can add a sugge
 
 **Shared code.** Search hides the chunks of deleted documents, but that step is inside the API endpoint. It moves to the retrieval code, so the endpoint and the agent both use it.
 
-## Decision
-
-Not decided yet. Leaning as of 2026-12-28: C. B cannot recover from a poor first search, and D pays for the same searches several times. C's weak point is G6, which writing each answer at once reduces.
-
-How much better C's answers are than B's has not been measured, and that could change the outcome. Before deciding, run both on a few papers that people have already reviewed, and compare correct values, correct citations and model calls.
-
-Consequences to accept if C is chosen:
+**Consequences of this design:**
 
 - With a hosted model, text from papers leaves the instance. An administrator has to set a model for that to happen, and can point it at a local one that has an OpenAI-compatible API.
 - A paper's text could contain instructions aimed at the model. The agent can only search that reference and write suggestions, which a person reviews.
@@ -161,6 +157,12 @@ Consequences to accept if C is chosen:
 3. No endpoint returns a chunk by its id, so even with UI support a link can open the right page but not highlight the exact box. Should the link also carry the layout item, or should we add that endpoint?
 4. Should the agent be able to replace existing suggestions, its own or from other sources, instead of leaving them?
 5. Can #440 accept `skipped` as a fourth outcome?
+
+## Decision
+
+Not decided yet. Leaning as of 2026-12-28: C. B cannot recover from a poor first search, and D pays for the same searches several times. C's weak point is G6, which writing each answer at once reduces.
+
+How much better C's answers are than B's has not been measured, and that could change the outcome. Before deciding, run both on a few papers that people have already reviewed, and compare correct values, correct citations and model calls.
 
 ## References
 
