@@ -137,9 +137,33 @@ table_arrays AS (
                      AND json_type(json_extract(value, '$.schema.primaryKey')) = 'ARRAY'
                      AND json_type(json_extract(value, '$.schema.fields')) = 'ARRAY'
                      AND NOT EXISTS (
-                         SELECT 1 FROM question_columns qc
-                         WHERE qc.question_id = resolved.question_id
-                           AND qc.sub_column IN ('data', 'schema')
+                         SELECT 1
+                         FROM (SELECT unnest(json_extract(value, '$.data[*]')) AS elem) d
+                         WHERE json_type(d.elem) <> 'OBJECT'
+                     )
+                     AND NOT EXISTS (
+                         SELECT 1
+                         FROM (SELECT unnest(json_keys(value)) AS top_key) tk
+                         JOIN question_columns qc
+                           ON qc.question_id = resolved.question_id
+                          AND qc.sub_column = tk.top_key
+                         WHERE tk.top_key NOT IN ('data', 'schema')
+                     )
+                     AND (
+                         NOT EXISTS (
+                             SELECT 1
+                             FROM question_columns qc
+                             WHERE qc.question_id = resolved.question_id
+                               AND qc.sub_column IN ('data', 'schema')
+                         )
+                         OR json_array_length(json_extract(value, '$.data')) = 0
+                         OR EXISTS (
+                             SELECT 1
+                             FROM (SELECT unnest(json_extract(value, '$.data[*]')) AS elem) d
+                             JOIN question_columns qc
+                               ON qc.question_id = resolved.question_id
+                              AND list_contains(json_keys(d.elem), qc.sub_column)
+                         )
                      )
                 THEN json_extract(value, '$.data')
                 ELSE CAST('[' || CAST(value AS VARCHAR) || ']' AS JSON)
