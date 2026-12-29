@@ -134,6 +134,13 @@ table_arrays AS (
                 WHEN json_type(value) = 'OBJECT'
                      AND json_type(json_extract(value, '$.data')) = 'ARRAY'
                      AND json_type(json_extract(value, '$.schema')) = 'OBJECT'
+                     AND json_type(json_extract(value, '$.schema.primaryKey')) = 'ARRAY'
+                     AND json_type(json_extract(value, '$.schema.fields')) = 'ARRAY'
+                     AND NOT EXISTS (
+                         SELECT 1 FROM question_columns qc
+                         WHERE qc.question_id = resolved.question_id
+                           AND qc.sub_column IN ('data', 'schema')
+                     )
                 THEN json_extract(value, '$.data')
                 ELSE CAST('[' || CAST(value AS VARCHAR) || ']' AS JSON)
            END AS arr
