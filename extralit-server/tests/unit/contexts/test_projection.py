@@ -733,3 +733,108 @@ async def test_single_row_dict_with_object_data_not_matching_bound_columns_is_no
     assert len(view.rows) == 1
     assert view.rows[0].cells["Outcomes.results.data"].value == [{"nested": "raw"}]
     assert view.rows[0].cells["Outcomes.results.schema"].value == schema_payload
+
+
+@pytest.mark.parametrize("source", ["response", "suggestion"])
+async def test_table_data_envelope_with_metadata_and_bound_reference_unwraps(db, source):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    q = await _add_question(dataset, "results", qtype=QuestionType.table, columns=["value", "reference"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    payload = {
+        "data": [
+            {"value": "12%", "reference": "row-1"},
+            {"value": "8%", "reference": "row-2"},
+        ],
+        "schema": {
+            "primaryKey": [],
+            "fields": [
+                {"name": "value", "type": "string"},
+                {"name": "reference", "type": "string"},
+            ],
+        },
+        "reference": "doc-1",
+        "validation": {"columns": {}},
+    }
+    if source == "response":
+        user = await UserFactory.create()
+        await ResponseFactory.create(
+            record=rec,
+            user=user,
+            status=ResponseStatus.submitted,
+            values={"results": {"value": payload}},
+        )
+    else:
+        await SuggestionFactory.create(record=rec, question=q, value=payload)
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 2
+    assert [r.row_index for r in view.rows] == [0, 1]
+    assert [r.cells["Outcomes.results.value"].value for r in view.rows] == ["12%", "8%"]
+    assert [r.cells["Outcomes.results.reference"].value for r in view.rows] == ["row-1", "row-2"]
+    assert all(r.cells["Outcomes.results.value"].source == source for r in view.rows)
+
+
+@pytest.mark.parametrize("source", ["response", "suggestion"])
+async def test_table_data_envelope_with_rows_omitting_all_bound_keys_projects_two_rows(db, source):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    q = await _add_question(dataset, "results", qtype=QuestionType.table, columns=["data"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    payload = {
+        "data": [{}, {}],
+        "schema": {
+            "primaryKey": [],
+            "fields": [{"name": "data", "type": "string"}],
+        },
+    }
+    if source == "response":
+        user = await UserFactory.create()
+        await ResponseFactory.create(
+            record=rec,
+            user=user,
+            status=ResponseStatus.submitted,
+            values={"results": {"value": payload}},
+        )
+    else:
+        await SuggestionFactory.create(record=rec, question=q, value=payload)
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 2
+    assert [r.row_index for r in view.rows] == [0, 1]
+    assert [r.cells for r in view.rows] == [{}, {}]
+
+
+@pytest.mark.parametrize("source", ["response", "suggestion"])
+async def test_single_row_dict_with_object_data_schema_shape_and_note_sibling_is_not_unwrapped(db, source):
+    workspace = await WorkspaceFactory.create()
+    dataset = await schema_backed_dataset(workspace, name="Outcomes")
+    q = await _add_question(dataset, "results", qtype=QuestionType.table, columns=["data", "schema", "note"])
+    rec = await RecordFactory.create(dataset=dataset, reference="10.1/a")
+    data_payload = [{"data": "nested-val", "schema": "nested-schema"}]
+    schema_payload = {"primaryKey": [], "fields": [{"name": "col", "type": "string"}]}
+    payload = {
+        "data": data_payload,
+        "schema": schema_payload,
+        "note": "keep",
+    }
+    if source == "response":
+        user = await UserFactory.create()
+        await ResponseFactory.create(
+            record=rec,
+            user=user,
+            status=ResponseStatus.submitted,
+            values={"results": {"value": payload}},
+        )
+    else:
+        await SuggestionFactory.create(record=rec, question=q, value=payload)
+
+    view = await projection_ctx.build_workspace_view(db, workspace_id=workspace.id, offset=0, limit=50)
+
+    assert len(view.rows) == 1
+    assert view.rows[0].cells["Outcomes.results.data"].value == data_payload
+    assert view.rows[0].cells["Outcomes.results.schema"].value == schema_payload
+    assert view.rows[0].cells["Outcomes.results.note"].value == "keep"
+    assert view.rows[0].cells["Outcomes.results.data"].source == source
