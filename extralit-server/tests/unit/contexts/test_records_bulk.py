@@ -5,14 +5,115 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from extralit_server.api.schemas.v1.records import RecordUpsert
 from extralit_server.api.schemas.v1.records_bulk import RecordsBulkUpsert
+from extralit_server.api.schemas.v1.responses import UserDraftResponseCreate
+from extralit_server.api.schemas.v1.suggestions import SuggestionCreate
 from extralit_server.contexts.records_bulk import UpsertRecordsBulk
 from extralit_server.enums import DatasetStatus
-from extralit_server.models import Record
+from extralit_server.models import Record, Response, Suggestion, Vector
 from extralit_server.search_engine import SearchEngine
-from tests.factories import DatasetFactory, RecordFactory, TextFieldFactory
+from tests.factories import (
+    DatasetFactory,
+    RecordFactory,
+    TextFieldFactory,
+    TextQuestionFactory,
+    UserFactory,
+    VectorSettingsFactory,
+)
 
 
 class TestUpsertRecordsBulk:
+    async def test_upsert_records_bulk_handles_all_invalid_rows(
+        self, db: AsyncSession, mock_search_engine: SearchEngine
+    ):
+        dataset = await DatasetFactory.create(status=DatasetStatus.ready)
+        items = [
+            RecordUpsert(external_id="invalid-row-1", fields={"text": "invalid row 1"}),
+            RecordUpsert(external_id="invalid-row-2", fields={"text": "invalid row 2"}),
+        ]
+
+        upsert_bulk = UpsertRecordsBulk(db, mock_search_engine)
+        with patch(
+            "extralit_server.contexts.records_bulk.RecordUpsertValidator.validate",
+            new=AsyncMock(side_effect=[ValueError("invalid row 1"), ValueError("invalid row 2")]),
+        ):
+            result = await upsert_bulk.upsert_records_bulk(
+                dataset,
+                RecordsBulkUpsert(items=items),
+                raise_on_error=False,
+            )
+
+        assert result.items == []
+        assert (await db.execute(select(func.count(Record.id)))).scalar_one() == 0
+
+    async def test_upsert_records_bulk_keeps_relationships_aligned_after_skipping_invalid_record(
+        self, db: AsyncSession, mock_search_engine: SearchEngine
+    ):
+        dataset = await DatasetFactory.create(status=DatasetStatus.ready)
+        question = await TextQuestionFactory.create(name="relationship-question", dataset=dataset)
+        user = await UserFactory.create()
+        vector_settings = await VectorSettingsFactory.create(name="relationship-vector", dimensions=2, dataset=dataset)
+        await dataset.awaitable_attrs.vectors_settings
+
+        invalid_item = RecordUpsert(
+            external_id="invalid-row",
+            fields={"text": "invalid row"},
+            suggestions=[SuggestionCreate(question_id=question.id, value="suggestion-from-invalid-row")],
+            responses=[
+                UserDraftResponseCreate(
+                    user_id=user.id,
+                    values={question.name: {"value": "response-from-invalid-row"}},
+                    status="draft",
+                )
+            ],
+            vectors={vector_settings.name: [0.1, 0.2]},
+        )
+        valid_item = RecordUpsert(
+            external_id="valid-row",
+            fields={"text": "valid row"},
+            suggestions=[SuggestionCreate(question_id=question.id, value="suggestion-for-valid-row")],
+            responses=[
+                UserDraftResponseCreate(
+                    user_id=user.id,
+                    values={question.name: {"value": "response-for-valid-row"}},
+                    status="draft",
+                )
+            ],
+            vectors={vector_settings.name: [0.3, 0.4]},
+        )
+
+        upsert_bulk = UpsertRecordsBulk(db, mock_search_engine)
+        with patch(
+            "extralit_server.contexts.records_bulk.RecordUpsertValidator.validate",
+            new=AsyncMock(side_effect=[ValueError("invalid row"), None]),
+        ):
+            result = await upsert_bulk.upsert_records_bulk(
+                dataset,
+                RecordsBulkUpsert(items=[invalid_item, valid_item]),
+                raise_on_error=False,
+            )
+
+        assert [record.external_id for record in result.items] == ["valid-row"]
+        record = result.items[0]
+
+        suggestion = (await db.execute(select(Suggestion).where(Suggestion.record_id == record.id))).scalar_one()
+        assert suggestion.value == "suggestion-for-valid-row"
+
+        responses = (await db.execute(select(Response))).scalars().all()
+        assert len(responses) == 1
+        response = responses[0]
+        assert response.record_id == record.id
+        assert response.values == {question.name: {"value": "response-for-valid-row"}}
+
+        vectors = (await db.execute(select(Vector))).scalars().all()
+        assert len(vectors) == 1
+        vector = vectors[0]
+        assert vector.record_id == record.id
+        assert vector.value == [0.3, 0.4]
+
+        assert suggestion.value != "suggestion-from-invalid-row"
+        assert response.values != {question.name: {"value": "response-from-invalid-row"}}
+        assert vector.value != [0.1, 0.2]
+
     @patch("extralit_server.contexts.records_bulk.RecordUpsertValidator.validate")
     async def test_upsert_records_bulk_with_existing_external_id(
         self, mock_validate, db: AsyncSession, mock_search_engine: SearchEngine

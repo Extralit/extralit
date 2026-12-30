@@ -64,7 +64,9 @@ class CreateRecordsBulk:
 
         return RecordsBulk(items=records)
 
-    async def _upsert_records_relationships(self, records: list[Record], records_create: list[RecordCreate]) -> None:
+    async def _upsert_records_relationships(
+        self, records: list[Record], records_create: Sequence[RecordCreate]
+    ) -> None:
         records_and_suggestions = list(zip(records, [r.suggestions for r in records_create], strict=False))
         records_and_responses = list(zip(records, [r.responses for r in records_create], strict=False))
         records_and_vectors = list(zip(records, [r.vectors for r in records_create], strict=False))
@@ -148,7 +150,8 @@ class UpsertRecordsBulk(CreateRecordsBulk):
     ) -> RecordsBulkWithUpdatedItemIds:
         found_records = await self._fetch_existing_dataset_records(dataset, bulk_upsert.items)
 
-        records = []
+        records: list[Record] = []
+        accepted_record_upserts: list[RecordUpsert] = []
         for idx, record_upsert in enumerate(bulk_upsert.items):
             record = found_records.get(record_upsert.id) or found_records.get(record_upsert.external_id)
 
@@ -181,10 +184,11 @@ class UpsertRecordsBulk(CreateRecordsBulk):
                     record.updated_at = datetime.utcnow()
 
             records.append(record)
+            accepted_record_upserts.append(record_upsert)
 
         self._db.add_all(records)
         await self._db.flush(records)
-        await self._upsert_records_relationships(records, bulk_upsert.items)
+        await self._upsert_records_relationships(records, accepted_record_upserts)
         await distribution.unsafe_update_records_status(self._db, records)
 
         await self._db.commit()
