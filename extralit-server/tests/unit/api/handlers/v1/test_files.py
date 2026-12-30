@@ -5,7 +5,9 @@ from unittest.mock import patch
 import pytest
 
 from extralit_server.constants import API_KEY_HEADER_NAME
+from extralit_server.contexts import files
 from extralit_server.contexts.files import ListObjectsResponse, ObjectMetadata
+from extralit_server.helpers import shared_resources
 from tests.factories import (
     MinioFileFactory,
     UserFactory,
@@ -15,6 +17,14 @@ from tests.factories import (
 
 if TYPE_CHECKING:
     from httpx import AsyncClient
+
+
+@pytest.fixture
+def local_storage(tmp_path, monkeypatch):
+    monkeypatch.setattr(files.settings, "storage_url", tmp_path.as_uri())
+    storage = files.ObjectStorage()
+    monkeypatch.setitem(shared_resources, "storage", storage)
+    return storage
 
 
 @pytest.mark.asyncio
@@ -90,6 +100,43 @@ async def test_list_objects(async_client: "AsyncClient", owner_auth_header: dict
 
         assert response.status_code == 200
         assert response.json() == mock_response.dict()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("range_header", "status_code", "content_range", "content"),
+    [
+        ("bytes=-3", 206, "bytes 7-9/10", b"789"),
+        ("bytes=-10", 206, "bytes 0-9/10", b"0123456789"),
+        ("bytes=-0", 416, "bytes */10", b""),
+        ("bytes=0-2", 206, "bytes 0-2/10", b"012"),
+        ("bytes=7-", 206, "bytes 7-9/10", b"789"),
+        ("bytes=8-10", 206, "bytes 8-9/10", b"89"),
+        ("bytes=10-20", 416, "bytes */10", b""),
+        ("items=0-2", 200, None, b"0123456789"),
+    ],
+)
+async def test_get_file_byte_ranges(
+    async_client: "AsyncClient",
+    owner_auth_header: dict,
+    local_storage,
+    range_header: str,
+    status_code: int,
+    content_range: str | None,
+    content: bytes,
+):
+    workspace = "range-workspace"
+    object_name = "ten-bytes.bin"
+    await files.put_object(local_storage, workspace, object_name, b"0123456789")
+
+    response = await async_client.get(
+        f"/api/v1/file/{workspace}/{object_name}",
+        headers={**owner_auth_header, "Range": range_header},
+    )
+
+    assert response.status_code == status_code
+    assert response.headers.get("content-range") == content_range
+    assert response.content == content
 
 
 @pytest.mark.asyncio

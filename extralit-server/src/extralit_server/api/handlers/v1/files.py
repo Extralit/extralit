@@ -62,13 +62,37 @@ async def get_file(
         # Handle range requests for partial content
         if range_header and content_length:
             try:
-                # Parse range header (e.g., "bytes=0-1023")
-                range_match = range_header.replace("bytes=", "").split("-")
-                start = int(range_match[0]) if range_match[0] else 0
-                end = int(range_match[1]) if range_match[1] else content_length - 1
+                # Parse a single byte range (e.g., "bytes=0-1023" or "bytes=-1023").
+                range_unit, separator, range_spec = range_header.partition("=")
+                if not separator or range_unit != "bytes":
+                    raise ValueError("Unsupported range unit")
+
+                first_pos, separator, last_pos = range_spec.partition("-")
+                if not separator:
+                    raise ValueError("Invalid byte range")
+
+                if not first_pos:
+                    suffix_length = int(last_pos)
+                    if suffix_length < 0:
+                        raise ValueError("Invalid suffix length")
+                    if suffix_length == 0:
+                        headers["Content-Range"] = f"bytes */{content_length}"
+                        return Response(status_code=416, headers=headers)
+
+                    start = max(content_length - suffix_length, 0)
+                    end = content_length - 1
+                else:
+                    start = int(first_pos)
+                    end = int(last_pos) if last_pos else content_length - 1
+
+                    if start >= content_length:
+                        headers["Content-Range"] = f"bytes */{content_length}"
+                        return Response(status_code=416, headers=headers)
+
+                    end = min(end, content_length - 1)
 
                 # Validate range
-                if start >= content_length or end >= content_length or start > end:
+                if start > end:
                     headers["Content-Range"] = f"bytes */{content_length}"
                     return Response(status_code=416, headers=headers)
 
