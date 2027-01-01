@@ -17,7 +17,7 @@ In the context of an agent that fills in records from papers, facing no process 
 
 ## What the extraction agent needs from this
 
-**The agent's contract:** given a list of record ids, read the chunks of each record's reference and write suggestions with citations. It works in the order given, can safely run twice on the same record, and reports for each one: written, found nothing, or failed.
+**The agent's contract:** given a list of record ids, read the chunks of each record's reference and write suggestions with citations. It works in the order given, can safely run twice on the same record, and reports for each one: written, found nothing, skipped, or failed. Skipped means the record had no question left for the agent, so nothing was searched.
 
 **It can be built now.** Nothing in this decision blocks it. Records made through the API are enough to develop against. Chunk search by reference, question settings and suggestion upserts exist. A suggestion has no place for citations yet; adding one is part of the agent's work.
 
@@ -42,7 +42,7 @@ The decision rests on these rules. None of them is in the code yet.
 - **Links.** A table links parent and child datasets, with an optional condition. All parents must be satisfied. Links form an acyclic graph: creating or changing a link that would close a cycle is rejected.
 - **Conditions.** `selected` counts only when a person submitted it. Other conditions read the response, else the suggestion. A child is never deleted when its condition stops holding; it gets no new work.
 - **One record.** A database constraint enforces it. An upsert on an existing reference updates its record. Existing duplicates are reported, not merged.
-- **Failures.** A step is tried three times, then shown as failed.
+- **Failures.** A step that fails, or whose worker dies, is tried up to three times in total, then shown as failed. The other outcomes are not retried.
 - **Schema changes.** Work queued under an old version is dropped and checked again.
 - **Field shape** (value, list or table) is defined by the schema.
 
@@ -86,7 +86,7 @@ One scheduled job loops over the schemas, parents first. For each, where the con
 
 The second query does not depend on the first. If a record is created but its job is never queued, or is lost, the next check finds it.
 
-A small table stores claims, attempts and outcomes. A finished outcome is: written, found nothing, or failed after the third try. A worker claims a step before running it, and a job whose step is already claimed or finished stops. A claim expires, so a dead worker's step becomes due again.
+A small table stores claims, attempts and outcomes. A finished outcome is: written, found nothing, skipped, or failed after the third try. A finished step is not queued again. A worker claims a step before running it, and a job whose step is already claimed or finished stops. A claim expires, so a dead worker's step becomes due again. It must last longer than the job timeout, or a slow job would run twice.
 
 **Start order.** Jobs go on one queue in selection order, and RQ starts them in that order. This holds while each job carries one record and one check runs at a time. It is not guaranteed when a job carries several records and several workers run, when checks overlap, or for a retried step.
 
@@ -129,7 +129,7 @@ Consequences accepted:
 - A strict limit on starts per minute needs a limiter in the worker. This decision does not add one.
 - Every interval costs one query per schema, even when nothing is due. This was not measured.
 - Checks can overlap, and running two schedulers repeats every tick. So the one-record constraint must exist before the check creates anything. Without claims, an LLM call could be paid for twice.
-- A step that outlives its claim can run twice. The agent's contract allows this.
+- A step can still run twice when a worker dies before storing the outcome. The agent's contract allows this.
 - Start order is best effort in the cases listed under B.
 - Records that already exist when the check is turned on are due too, if their conditions hold.
 - The outcomes table must be kept in step with the work it describes.
