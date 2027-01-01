@@ -81,3 +81,4 @@ Consequences accepted:
 
 - [#236](https://github.com/Extralit/extralit/pull/236) the fold, [#244](https://github.com/Extralit/extralit/pull/244) version identity without S3 versioning, [#438](https://github.com/Extralit/extralit/pull/438) column bindings for four more question types
 - [#219](https://github.com/Extralit/extralit/pull/219), [#227](https://github.com/Extralit/extralit/pull/227), [#229](https://github.com/Extralit/extralit/pull/229) the replaced v2 tables
+- [2026-12-27-arch-schema-record-orchestration](2026-12-27-arch-schema-record-orchestration.md) what creates records, and the entry schema they start from
